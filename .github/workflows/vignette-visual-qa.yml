@@ -1,0 +1,72 @@
+name: Vignette visual QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/otto-tile-studio-aEiRd]
+    paths: ['vignette-v2/**', '.github/workflows/vignette-visual-qa.yml']
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser dependencies
+        run: |
+          npm install --no-save three@0.160.1 gsap@3.12.5 playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Capture and test preview
+        run: |
+          python3 -m http.server 8000 > /tmp/otto-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          await fs.mkdir('qa', {recursive:true});
+          const browser = await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
+          const results=[];
+          try{
+            for (const [name,width,height] of [['mobile',390,844],['compact',360,640],['desktop',1440,900]]) {
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:name!=='desktop',hasTouch:name!=='desktop'});
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
+                const path=new URL(route.request().url()).pathname;
+                const local=path.replace('/npm/three@0.160.1/','/node_modules/three/').replace('/npm/gsap@3.12.5/','/node_modules/gsap/');
+                if(local.startsWith('/node_modules/')) {const response=await page.request.get('http://127.0.0.1:8000'+local);await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'*'}});}
+                else await route.continue();
+              });
+              await page.goto('http://127.0.0.1:8000/vignette-v2/',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:60000});
+              const renderer=await page.locator('html').getAttribute('data-renderer');
+              const frames=[];
+              const seek=async p=>{await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.renderedProgress)-v)<5,p,{timeout:45000});};
+              for(const p of [0,250,500,750,1000]){
+                await seek(p);
+                frames.push({p,decor:await page.locator('#stage').getAttribute('data-visible-decor')});
+                await page.screenshot({path:'qa/'+name+'-'+p+'.png'});
+              }
+              await seek(500);
+              const labels=await page.locator('#labels text').count();
+              if(name!=='desktop')await page.locator('#tools').click();
+              await page.locator('#flip').click();
+              await page.waitForTimeout(500);
+              await page.screenshot({path:'qa/'+name+'-flip.png'});
+              await page.locator('#reset').click();
+              await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.renderedProgress)<5,null,{timeout:45000});
+              const reset=await page.locator('#progress').inputValue();
+              const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+              results.push({name,renderer,labels,reset,overflow,errors,frames});
+              await page.close();
+            }
+          }finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(results,null,2));}
+          if(results.length!==3||results.some(r=>r.renderer!=='webgl'||r.labels!==6||r.reset!=='0'||r.overflow||r.errors.length||(r.name!=='desktop'&&r.frames.some(f=>f.decor?.split(',').includes('0')||f.decor?.split(',').includes('2')))))process.exitCode=1;
+          JS
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vignette-visual-qa
+          path: qa/

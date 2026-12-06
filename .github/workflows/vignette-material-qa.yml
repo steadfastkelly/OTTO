@@ -1,0 +1,110 @@
+name: Vignette V3 mobile material QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/otto-tile-studio-aEiRd]
+    paths: ['vignette-v3/**', '.github/workflows/vignette-material-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: vignette-v3-material-qa
+  cancel-in-progress: true
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - viewport: phone
+            width: 390
+            height: 844
+          - viewport: compact
+            width: 360
+            height: 640
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser dependencies
+        run: |
+          npm install --no-save three@0.160.1 gsap@3.12.5 playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Render mobile views
+        env:
+          VIEWPORT: ${{ matrix.viewport }}
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+        run: |
+          mkdir -p qa
+          python3 -m http.server 8000 > /tmp/otto-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const name=process.env.VIEWPORT, width=+process.env.WIDTH,height=+process.env.HEIGHT;
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
+          const errors=[], consoleErrors=[], checks=[];
+          let result={name,width,height,errors,consoleErrors,checks};
+          try{
+            const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});
+            await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
+              const path=new URL(route.request().url()).pathname;
+              const local=path.replace('/npm/three@0.160.1/','/node_modules/three/').replace('/npm/gsap@3.12.5/','/node_modules/gsap/');
+              if(local.startsWith('/node_modules/')) {
+                const response=await page.request.get('http://127.0.0.1:8000'+local);
+                await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'*'}});
+              }else await route.continue();
+            });
+            await page.goto('http://127.0.0.1:8000/vignette-v3/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:90000});
+            result.renderer=await page.locator('html').getAttribute('data-renderer');
+            result.build=await page.locator('html').getAttribute('data-build');
+            if(result.renderer!=='webgl')throw Error('WebGL renderer failed');
+            const seek=async p=>{
+              await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);
+              await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.renderedProgress)-v)<5,p,{timeout:60000});
+            };
+            for(const p of [0,250,500,750,1000]){
+              await seek(p);
+              await page.screenshot({path:'qa/'+name+'-'+p+'.png',timeout:60000});
+              const c=await page.evaluate(()=>{
+                const stage=document.getElementById('stage');
+                const copy=document.querySelector('.copy').getBoundingClientRect();
+                const footer=document.querySelector('footer').getBoundingClientRect();
+                const labelRects=[...document.querySelectorAll('#labels text')].map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
+                return {renderedProgress:Number(stage.dataset.renderedProgress),decor:stage.dataset.visibleDecor,labels:labelRects.length,labelsFit:labelRects.every(r=>r.left>=-1&&r.right<=innerWidth+1&&r.top>=copy.bottom&&r.bottom<=footer.top+1),overflow:document.documentElement.scrollWidth>innerWidth};
+              });
+              checks.push({p,...c});
+            }
+            result.motion=[];
+            for(const p of [680,700,720,730,740,750,760,770,780,800,820,800,780,760,750,740,730,720,700,680]){
+              await seek(p);
+              const state=JSON.parse(await page.locator('#stage').getAttribute('data-motion'));
+              result.motion.push({requested:p,...state});
+              if([700,730,760,800].includes(p)&&result.motion.length<=11)await page.screenshot({path:'qa/'+name+'-motion-'+p+'.png',timeout:60000});
+            }
+            result.motionPassed=result.motion.every((v,i,a)=>v.decor.every(n=>n===0)&&(!i||(Math.abs(v.scale-a[i-1].scale)<.065&&Math.abs(v.y-a[i-1].y)<2.5)));
+            await seek(500);
+            await page.locator('#tools').click();
+            result.toolsExpanded=await page.locator('#tools').getAttribute('aria-expanded');
+            await page.locator('#flip').click();
+            await page.waitForTimeout(700);
+            await page.screenshot({path:'qa/'+name+'-flip.png',timeout:60000});
+            await page.locator('#reset').click();
+            await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.renderedProgress)<5,null,{timeout:60000});
+            result.reset=await page.locator('#progress').inputValue();
+            result.passed=result.motionPassed&&checks.length===5&&checks.every(c=>!c.overflow&&c.labelsFit&&!c.decor?.split(',').some(i=>i==='0'||i==='2'))&&checks.find(c=>c.p===500)?.labels===6&&result.toolsExpanded==='true'&&result.reset==='0'&&!errors.length;
+          }catch(e){result.error=String(e);result.passed=false}
+          finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2))}
+          if(!result.passed)process.exitCode=1;
+          JS
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vignette-v3-${{ matrix.viewport }}
+          path: qa/

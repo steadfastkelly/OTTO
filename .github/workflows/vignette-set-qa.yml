@@ -1,0 +1,136 @@
+name: Vignette V4 hero and Set QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/otto-tile-studio-aEiRd]
+    paths: ['vignette-v4/**', '.github/workflows/vignette-set-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: vignette-v4-qa
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone
+            width: 390
+            height: 844
+          - name: compact
+            width: 360
+            height: 640
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned Unslop skill
+        uses: actions/checkout@v4
+        with:
+          repository: erkamyaman/unslop-anything
+          ref: d215579afbd14c100fc141a4fc18e7abf2278164
+          path: .qa-unslop
+          persist-credentials: false
+      - name: Scan Vignette source with Unslop
+        run: |
+          mkdir -p qa
+          set +e
+          node .qa-unslop/skills/unslop-anything/scripts/detect.js vignette-v4 --platform web --json > qa/unslop.json
+          code=$?
+          set -e
+          cat qa/unslop.json
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save three@0.160.1 gsap@3.12.5 playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Verify and capture hero and Set
+        env:
+          VIEWPORT: ${{ matrix.name }}
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+        run: |
+          mkdir -p qa
+          python3 -m http.server 8000 >/tmp/otto-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const name=process.env.VIEWPORT,width=+process.env.WIDTH,height=+process.env.HEIGHT;
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
+          const result={name,width,height,errors:[],consoleErrors:[],hero:[],set:[]};
+          try{
+            const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            page.on('pageerror',e=>result.errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push(m.text())});
+            await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
+              const path=new URL(route.request().url()).pathname;
+              const local=path.replace('/npm/three@0.160.1/','/node_modules/three/').replace('/npm/gsap@3.12.5/','/node_modules/gsap/');
+              if(local.startsWith('/node_modules/')) {
+                const response=await page.request.get('http://127.0.0.1:8000'+local);
+                await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'*'}});
+              }else await route.continue();
+            });
+            await page.goto('http://127.0.0.1:8000/vignette-v4/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:90000});
+            result.renderer=await page.locator('html').getAttribute('data-renderer');
+            result.frontRecess=Number(await page.locator('#stage').getAttribute('data-front-recess'));result.reverseRecess=Number(await page.locator('#stage').getAttribute('data-reverse-recess'));result.reverseFillet=Number(await page.locator('#stage').getAttribute('data-reverse-fillet'));result.frontFillet=Number(await page.locator('#stage').getAttribute('data-front-fillet'));result.cavitySamples=Number(await page.locator('#stage').getAttribute('data-cavity-samples'));result.reversePaint=await page.locator('#stage').getAttribute('data-reverse-paint');
+            if(result.renderer!=='webgl')throw Error('WebGL unavailable');
+            const heroSeek=async p=>{
+              await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);
+              await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.renderedProgress)-v)<5&&Number(document.getElementById('stage').dataset.setProgress)<5,p,{timeout:60000});
+            };
+            for(const p of [0,500,1000]){
+              await heroSeek(p);
+              await page.screenshot({path:'qa/'+name+'-hero-'+p+'.png',timeout:60000});
+              result.hero.push(await page.evaluate(()=>({p:+document.querySelector('#stage').dataset.renderedProgress,mode:document.querySelector('#stage').dataset.mode,decor:document.querySelector('#stage').dataset.visibleDecor,labels:document.querySelectorAll('#labels text').length,lighting:JSON.parse(document.querySelector('#stage').dataset.lighting)})));
+            }
+            for(const p of [800,850,900,950,975]){await heroSeek(p);await page.screenshot({path:'qa/'+name+'-reverse-'+p+'.png',timeout:60000});}
+            await page.waitForFunction(()=>['true','error'].includes(document.getElementById('stage').dataset.setReady),null,{timeout:90000});
+            if(await page.locator('#stage').getAttribute('data-set-ready')!=='true')throw Error('Set failed to load approved artwork');
+            result.families=JSON.parse(await page.locator('#stage').getAttribute('data-set-families'));
+            const setSeek=async q=>{
+              await page.evaluate(q=>{const st=document.querySelector('#stage'),story=document.querySelector('#story'),h=st.offsetHeight,hero=h*2.8,len=story.offsetHeight-h-hero;window.scrollTo(0,story.offsetTop+hero+len*q)},q);
+              await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.setProgress)-v*1000)<6,q,{timeout:60000});
+            };
+            for(const q of [.025,.065,.10,.12,.145,.17,.20,.32,.42,.52,.62,.72,.82,.90,.955,.98,1]){
+              await setSeek(q);
+              if([.065,.145,.20,.42,.62,.82,.98,1].includes(q))await page.screenshot({path:'qa/'+name+'-set-'+Math.round(q*100)+'.png',timeout:60000});
+              result.set.push(await page.evaluate(()=>({q:+document.querySelector('#stage').dataset.setProgress,count:+document.querySelector('#stage').dataset.setCount,intact:document.querySelector('#stage').dataset.setIntact==='true',mode:document.querySelector('#stage').dataset.mode,controlsHidden:document.querySelector('footer').inert,facing:document.querySelector('#stage').dataset.setFacing==='true',gap:Number(document.querySelector('#stage').dataset.setGap),overlap:Number(document.querySelector('#stage').dataset.setOverlap),clearance:Number(document.querySelector('#stage').dataset.setClearance),orbit:document.querySelector('#stage').dataset.setOrbit==='true',leadIdentity:document.querySelector('#stage').dataset.leadIdentity==='true',leadScale:Number(document.querySelector('#stage').dataset.leadScale),leadVisible:document.querySelector('#stage').dataset.leadVisible==='true',join:Number(document.querySelector('#stage').dataset.join),arrival:Number(document.querySelector('#stage').dataset.arrival),phase:Number(document.querySelector('#stage').dataset.orbitPhase),recesses:JSON.parse(document.querySelector('#stage').dataset.setRecesses),soap:document.querySelector('#stage').dataset.soapVisible==='true',loop:document.querySelector('#stage').dataset.loopVisible==='true',pool:Number(document.querySelector('#stage').dataset.poolCount),visible:Number(document.querySelector('#stage').dataset.orbitVisible),stickyTop:document.querySelector('#stage').getBoundingClientRect().top,logoBottom:Number(document.querySelector('#stage').dataset.logoBottom),lighting:JSON.parse(document.querySelector('#stage').dataset.lighting),bounds:JSON.parse(document.querySelector('#stage').dataset.setBounds),overflow:document.documentElement.scrollWidth>innerWidth})));
+            }
+            result.release=[];
+            for(const q of [1.025,1.07,1.13]){
+              await setSeek(q);
+              const state=await page.evaluate(()=>{const st=document.querySelector('#stage'),r=st.getBoundingClientRect(),bounds=JSON.parse(st.dataset.setBounds);return {q:+st.dataset.setProgress,phase:+st.dataset.orbitPhase,top:r.top,visible:+st.dataset.orbitVisible,loop:st.dataset.loopVisible==='true',pool:+st.dataset.poolCount,onScreen:bounds.some(b=>b.bottom+r.top>0&&b.top+r.top<innerHeight)}});
+              result.release.push(state);
+              await page.screenshot({path:'qa/'+name+'-release-'+Math.round(q*1000)+'.png',timeout:60000});
+            }
+            result.stickyReleased=result.release.every(r=>r.top<-10&&r.visible>0&&r.pool===16)&&result.release[0].onScreen&&result.release.every((r,i,a)=>!i||r.phase>a[i-1].phase&&r.top<a[i-1].top);
+            result.details=[];
+            for(const name of ['engraving','profile','reverse','family']){
+              const shot=page.locator('canvas[data-shot="'+name+'"]');
+              await shot.scrollIntoViewIfNeeded();
+              await page.waitForFunction(n=>document.querySelector('canvas[data-shot="'+n+'"]')?.dataset.rendered==='true',name,{timeout:90000});
+              await shot.locator('..').screenshot({path:'qa/'+process.env.VIEWPORT+'-detail-'+name+'.png',timeout:60000});
+              result.details.push({name,contrast:Number(await shot.getAttribute('data-contrast'))});
+            }
+            result.detailsPassed=result.details.length===4&&result.details.every(d=>d.contrast>=12);
+            result.logoClear=result.set.filter(r=>r.q>=145).every(r=>r.bounds.every(b=>b.top>=r.logoBottom+8));
+            await setSeek(.42);
+            result.stable=JSON.stringify(result.families)===await page.locator('#stage').getAttribute('data-set-families');
+            await page.evaluate(()=>window.scrollTo(0,0));await page.waitForFunction(()=>document.querySelector('#stage').dataset.mode==='hero'&&Number(document.querySelector('#stage').dataset.setProgress)<5,null,{timeout:60000});
+            result.reverseScroll=true;
+            result.passed=result.detailsPassed&&result.logoClear&&result.renderer==='webgl'&&result.hero.length===3&&result.hero.every(r=>r.mode==='hero'&&!r.decor)&&result.hero[1].labels===6&&result.hero[0].lighting.key>2.7&&result.hero[0].lighting.rim>2.6&&result.hero[0].lighting.corner>2100&&result.hero[0].lighting.cornerShadow&&result.hero[0].lighting.keyX>20&&result.hero[0].lighting.cornerX>15&&result.hero[2].lighting.rim<.9&&result.hero.every(r=>r.lighting.setWash<.001)&&result.set.filter(r=>r.q>=320).every(r=>r.lighting.setWash>=2.24&&r.lighting.setWashShadow&&r.lighting.setWashMix===1)&&result.hero.every(r=>r.lighting.exposure===.86)&&result.families.length===8&&result.families.map(f=>f.family).join(',')==='Joker,Flower,Wind,Crak,Bam,Dot,Dragon,Soap'&&result.families.find(f=>f.family==='Soap')?.name==='SoapDragon'&&result.frontRecess>=.42&&result.reverseRecess>=.50&&result.reverseFillet===.125&&result.frontFillet===.095&&result.cavitySamples===18&&result.reversePaint==='none'&&result.set.length===17&&result.set.every(r=>r.recesses.length===8&&r.recesses.every(d=>d>=.41)&&(r.join<.999||r.arrival>.999))&&result.set.filter(r=>r.q>=100&&r.q<=200).every((r,i,a)=>i===0||r.phase>a[i-1].phase)&&result.set.every(r=>r.count===8&&r.intact&&r.facing&&r.orbit&&r.leadIdentity&&r.leadScale>0&&!r.overflow&&(r.q<200||r.clearance>=0)&&(r.q<40||r.controlsHidden&&r.mode==='set'))&&result.set.filter(r=>r.q<=200).every(r=>r.leadVisible)&&result.set.filter(r=>r.q>=980).every(r=>r.soap&&r.visible>0&&r.pool===16)&&result.stickyReleased&&result.release.some(r=>r.loop)&&new Set(result.set.flatMap(r=>r.bounds.map(b=>b.familyIndex))).size===8&&result.set.some(r=>r.overlap>.08)&&result.stable&&result.reverseScroll&&!result.errors.length&&!result.consoleErrors.length;
+          }catch(e){result.error=String(e);result.passed=false}
+          finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2))}
+          if(!result.passed)process.exitCode=1;
+          JS
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vignette-v4-${{ matrix.name }}
+          path: qa/
