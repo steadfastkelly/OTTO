@@ -18,7 +18,7 @@ export function installProductDetails(ctx){
   const joker=await face('Joker1');
   const studio=new THREE.Scene();studio.environment=scene.environment;
   const wood=name==='family',reverse=name==='reverse';
-  const surface=packaging?'#25232b':wood?'#594334':'#cbb89c';
+  const surface=packaging?'#cbb89c':wood?'#594334':'#cbb89c';
   studio.background=new THREE.Color(surface);
   const camera=new THREE.PerspectiveCamera(35,canvas.width/canvas.height,.1,450);
   const rig=new THREE.Group();studio.add(rig);
@@ -33,8 +33,9 @@ export function installProductDetails(ctx){
   }else if(reverse){
    const tile=add(hero,0,0,0,-.12,joker);tile.rotation.y=Math.PI;camera.position.set(18,-12,47);camera.lookAt(0,0,4);camera.fov=35;
   }else if(packaging){
-   packageModel=await makePackaging({THREE,studio,hero,face,geos,getFan,art,markImage,shot:name});floorZ=0;camera.far=1800;
-   if(packageModel.closed){camera.position.set(190,-340,440);camera.lookAt(0,0,20);camera.fov=36}else{camera.position.set(210,-480,475);camera.lookAt(0,26,86);camera.fov=38}
+   packageModel=await makePackaging({THREE,studio,hero,geos,markImage,shot:name});floorZ=0;camera.far=1800;
+   camera.up.set(0,0,1);
+   if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
   }else{
    const fan=getFan();if(fan.length!==8)throw Error('Eight tile families are not available');
    fan.forEach((tile,i)=>add(tile,(i%4-1.5)*23.6,(.5-Math.floor(i/4))*33.1,0,0,i===0?joker:null));
@@ -43,23 +44,25 @@ export function installProductDetails(ctx){
   camera.updateProjectionMatrix();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(packaging?2000:480,packaging?2000:480),new THREE.MeshStandardMaterial({color:surface,roughness:.89,metalness:0}));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
-  const key=new THREE.DirectionalLight('#fff1df',reverse?3.0:2.5);key.position.set(40,48,38);if(packaging)key.position.multiplyScalar(7);
+  const key=new THREE.DirectionalLight('#fff1df',reverse?3.0:2.5);key.position.set(40,48,38);
+  // The box is photographed from the front, so its key light comes over the camera's left shoulder.
+  if(packaging)key.position.set(-300,-360,640);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);
   const extent=packaging?340:wood?75:40;
   Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:packaging?1400:230});key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias=-.000055;key.shadow.normalBias=packaging?.04:.009;
   studio.add(key,key.target);
   const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);studio.add(rim);
-  const fill=new THREE.DirectionalLight('#e1d8c8',reverse?.85:.42);fill.position.set(-30,-15,30);studio.add(fill);
-  studio.add(new THREE.AmbientLight('#c5b7a6',.12));
+  const fill=new THREE.DirectionalLight('#e1d8c8',reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(packaging)fill.position.set(30,-25,18);studio.add(fill);
+  studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:.12));
   const savedDirection=cutLightDirection.clone(),savedSpot=cutSpotPosition.clone(),savedMix=cutSpotMix.value,savedWash=setWashMix.value;
   const oldSize=renderer.getSize(new THREE.Vector2()),oldDpr=renderer.getPixelRatio();
   try{
    cutLightDirection.copy(key.position).normalize();cutSpotPosition.copy(key.position);cutSpotMix.value=0;setWashMix.value=0;
    renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false);
-   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?36:6;
+   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:6;
    // Accumulate a small area-light sample set for soft penumbras; exact physical contacts are retained.
-   const offsets=packaging?[[0,0],[-1,-1],[1,1]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+   const offsets=packaging?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4],[0,1.4],[-1.4,0],[1.4,0]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
    for(let i=0;i<offsets.length;i++){const [x,y]=offsets[i];key.position.copy(origin).add(new THREE.Vector3(x*delta,y*delta,0));cutLightDirection.copy(key.position).normalize();renderer.render(studio,camera);context.globalAlpha=1/(i+1);context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height)}context.globalAlpha=1;
    // A readback check records actual image contrast, not only a successful function call.
    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let lo=255,hi=0;
@@ -78,8 +81,9 @@ export function installProductDetails(ctx){
   if(canvas.dataset.rendered)return;
   canvas.dataset.rendered='loading';
   queue=queue.then(()=>new Promise(resolve=>requestAnimationFrame(resolve))).then(()=>capture(canvas)).catch(e=>{
-   canvas.dataset.rendered='error';console.error('Product detail:',e);
-   const message=document.createElement('p');message.textContent='This product view could not be rendered on your device.';canvas.replaceWith(message);
+   // The canvas stays in place so the cause remains inspectable; the note sits beside it.
+   canvas.dataset.rendered='error';canvas.dataset.error=String(e?.message||e);console.error('Product detail:',e);
+   const message=document.createElement('p');message.className='shot-error';message.textContent='This product view could not be rendered on your device.';canvas.hidden=true;canvas.after(message);
   });
  };
  if('IntersectionObserver' in window){

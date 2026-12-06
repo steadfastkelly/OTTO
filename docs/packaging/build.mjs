@@ -316,11 +316,9 @@ const decisions = [
   ['Shufflers', 'Two, plastic, navy, 5 × 7 in', `Stacked beneath the sleeve at an assumed ${dm(S.shuffler.t)} each. I’d make them matte navy ABS with a blind Otto mark: cheap to mould and it matches the box.`],
   ['Flowers', 'Solid only', 'The 8 solid flowers. The stroke set is out.'],
   ['Zip pouch', 'Carries all 160 tiles', `Kept at ${dm(S.pouch.w, S.pouch.h)}. Loose, the set packs as four layers of ten by four: ${dm(load.w, load.h, load.t)}.`],
+  ['Jokers', 'Jokers 1 to 8', 'Jokers 1 to 4 ride with the Craks, 5 to 8 with the winds, dragons and flowers. Jokers 9 and 10 stay out of the set.'],
   ['Outside', 'Navy', 'Navy soft-touch, blind mark.'],
   ['Inside the lid', 'One table, three others', 'Set as “One Table. Three Others.” to match your footer line.'],
-];
-const questions = [
-  ['Which 8 of your 10 jokers?', qDesigns(), 'Your approved artwork has 10 joker designs and the set holds 8. Tell me which two to leave out. Until then the renders use Joker 1 to 8. Flowers are settled: the 8 solid ones.'],
 ];
 const figure = (title, body, cap) => `<figure><h3>${title}</h3>${body}<figcaption>${cap}</figcaption></figure>`;
 const html = `<!DOCTYPE html>
@@ -393,8 +391,8 @@ ${decisions.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>
 
 <section>
 <span class="eyebrow">Still open</span>
-<h2>One thing I need from you</h2>
-${questions.map(([title, pic, body], i) => `<div class="q"><h3><i>Q${i + 1}</i>${title}</h3>${pic}<p>${body}</p></div>`).join('\n')}
+<h2>Nothing is waiting on you</h2>
+<p>Every question from the earlier rounds is answered. The 3D renders on the site are now built to these numbers. Three things are still my assumptions and need a factory or a sample to confirm: the shuffler thickness, the rod diameter, and whether the zip pouch can close on all 160 tiles.</p>
 </section>
 
 <section>
