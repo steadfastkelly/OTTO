@@ -14,6 +14,7 @@ const S = {
   lidGap: 2, lid: 3, flap: 45,
   rod: { len: 152.4, dia: 6, count: 4, channel: 7, rib: 9 }, // drinking-straw thickness, 6 in long
   sleeve: { w: 184, h: 133, t: 5 }, card: { w: 127, h: 177.8 },
+  shuffler: { w: 177.8, h: 127, t: 2.5, count: 2 }, // 5 x 7 in, under the sleeve; count and thickness assumed
   dealer: { t: 5 }, die: 16,
 };
 S.packW = S.cols * tile.w + 2 * S.film;
@@ -42,7 +43,7 @@ const rodChannels = [0, 1, 2, 3].map(i => ({ x: rodsX + (i % 2) * (rodW + 10), y
 const rodsTop = rodChannels.at(-1).y + S.rod.channel;
 const zoneY = rodsTop + 10, zoneMid = zoneY + (S.trayH - 10 - zoneY) / 2;
 const wells = {
-  sleeve: { x: 34, y: zoneMid - 137 / 2, w: 188, h: 137, d: 6 },
+  sleeve: { x: 34, y: zoneMid - 137 / 2, w: 188, h: 137, d: S.sleeve.t + S.shuffler.count * S.shuffler.t + 1 },
   pouch: { x: 246, y: zoneMid - 95 / 2, w: 80, h: 95, d: 22 },
   dealer: { x: 346, y: zoneMid - 34.5 / 2, w: 25, h: 34.5, d: S.dealer.t + 1 },
 };
@@ -64,6 +65,7 @@ check(wells.sleeve.w >= S.sleeve.w + 4 && wells.sleeve.h >= S.sleeve.h + 4, 'sle
 check(S.sleeve.w >= S.card.h + 5 && S.sleeve.h >= S.card.w + 5, 'sleeve must hold a 5 x 7 inch card');
 check(wells.dealer.w >= tile.w + 2 && wells.dealer.h >= tile.h + 2, 'dealer tile clearance');
 check(S.die + 4 <= wells.pouch.d, 'dice pouch height');
+check(S.shuffler.w <= S.sleeve.w && S.shuffler.h <= S.sleeve.h, 'shufflers must sit inside the sleeve footprint');
 packs.forEach(p => check(p.parts.reduce((t, x) => t + x[1], 0) === 40, `${p.name} must hold 40`));
 const count = kind => packs.flatMap(p => p.parts).filter(x => x[2] === kind).reduce((t, x) => t + x[1], 0);
 check(count('suit') === 108 && count('wind') === 16 && count('dragon') === 12 && count('flower') === 8 && count('joker') === 8 && count('blank') === 8, 'set must be 152 playing tiles plus 8 blanks');
@@ -96,7 +98,9 @@ function traySection(tx, top, k) {
   for (const c of rodChannels.filter((c, i) => i % 2 === 0)) { b += rect(tx + c.y * k, top, c.h * k, c.d * k, C.paper, { sw: 0.5 }); b += `<circle cx="${n(tx + (c.y + c.h / 2) * k, 2)}" cy="${n(top + (c.d - S.rod.dia / 2) * k, 2)}" r="${S.rod.dia / 2 * k}" fill="${C.bone}" stroke="${C.line}" stroke-width="0.6"/>`; }
   const sw = wells.sleeve;
   b += rect(tx + sw.y * k, top, sw.h * k, sw.d * k, C.paper, { sw: 0.5 });
-  b += rect(tx + (sw.y + 2) * k, top + (sw.d - S.sleeve.t) * k, S.sleeve.h * k, S.sleeve.t * k, C.board, { sw: 0.5 });
+  const stackT = S.shuffler.count * S.shuffler.t;
+  b += rect(tx + (sw.y + 2) * k, top + (sw.d - stackT - S.sleeve.t) * k, S.sleeve.h * k, S.sleeve.t * k, C.board, { sw: 0.5 });
+  for (let i = 0; i < S.shuffler.count; i++) b += rect(tx + (sw.y + 2 + (S.sleeve.h - S.shuffler.h) / 2) * k, top + (sw.d - stackT + i * S.shuffler.t) * k, S.shuffler.h * k, S.shuffler.t * k, C.bone, { sw: 0.4 });
   return b;
 }
 
@@ -136,9 +140,10 @@ function exploded() {
   b += callout(2, cx, lidY + 34, ox + W + 8, lidY + 30);
   b += callout(3, 22, lidY + 50, ox - 6, lidY + 50);
   b += callout(14, cx, zipY + 6, zx + zw - 6, zipY + 6);
-  b += callout(4, cx, trayY + th - 4, tx + tw - 6, trayY + th - 8);
+  b += callout(4, cx, trayY + th + 4, tx + tw - 6, trayY + th - 6);
   b += callout(5, 22, trayY + 8, tx + (rodChannels[0].y + 3.5) * k, trayY + 6);
-  b += callout(6, cx, trayY + 2, tx + (sw.y + sw.h - 8) * k, trayY + 5);
+  b += callout(6, cx, trayY - 6, tx + (sw.y + sw.h - 8) * k, trayY + 4);
+  b += callout(15, cx, trayY + 14, tx + (sw.y + sw.h - 14) * k, trayY + (sw.d - 2.5) * k);
   b += callout(7, cx, packY + S.packT * k, px + pw, packY + S.packT * k / 2);
   b += callout(8, cx, foamY + fh - 6, inner + fw - 8, foamY + fh - 6);
   b += callout(9, cx, foamY + 8, inner + (S.frontMargin + S.wellH + S.notchR / 2) * k, foamY + 14);
@@ -289,7 +294,8 @@ const parts = [
   [14, 'Zip tile pouch', `Navy leather-look pouch, ${dm(S.pouch.w, S.pouch.h)}, packed flat on the tray at ${dm(S.pouch.t)}. Blind Otto mark.`],
   [4, 'Accessory tray', `${dm(S.trayW, S.trayH, S.trayD)}. Charcoal foam with a flocked face on a ${dm(S.trayFloor)} board. Rests on the foam rim and divider, never on tile faces.`],
   [5, 'Four rods', `Bone silicone, ${dm(S.rod.len)} long and ${dm(S.rod.dia)} across, the thickness of a regular drinking straw. For nudging tiles across a mat. Each has its own channel.`],
-  [6, 'Guide sleeve', `${dm(S.sleeve.w, S.sleeve.h, S.sleeve.t)} navy sleeve with a blind-embossed mark. Holds four 5 × 7 in cards.`],
+  [6, 'Guide sleeve', `${dm(S.sleeve.w, S.sleeve.h, S.sleeve.t)} navy sleeve with a blind-embossed mark. Holds four 5 × 7 in cards. Sits on top of the shufflers.`],
+  [15, 'Tile shufflers', `${S.shuffler.count} branded Otto shufflers, each ${dm(S.shuffler.w, S.shuffler.h, S.shuffler.t)}, stacked under the sleeve in the same well. That well is now ${dm(wells.sleeve.d)} deep. Count, thickness and material are my assumptions.`],
   [7, 'Tile packs', `Four shrink-wrapped packs of 40. Each ${dm(S.packW, S.packH, S.packT)}: tiles touching, upright, 8 across and 5 deep.`],
   [8, 'Foam insert', `${dm(S.innerW, S.innerH, S.foamT)} charcoal foam. Two wells of ${dm(S.wellW, S.wellH, S.wellD)}, a ${dm(S.divider)} divider and a ${dm(S.foamFloor)} floor under the tiles.`],
   [9, 'Finger notches', `${dm(2 * S.notchR)} across, full depth, on the rear edge of each tile well only, as in your reference. ${dm(S.rearMargin - S.notchR)} of foam left behind each. The sleeve, dealer tile and rods get a smaller rear notch.`],
@@ -306,10 +312,20 @@ const decisions = [
   ['Spare slots', 'Jokers, flowers or blanks', 'Four jokers join the Craks. Blanks fill the Bams and Dots packs.'],
   ['Tile direction', 'Upright as the box opens', `8 across, 5 deep. The box is ${dm(S.outerW, S.outerH)}.`],
   ['Dice', '16 mm', `Drawn at ${dm(S.die)}.`],
+  ['Shufflers', 'Branded, 5 × 7 in, under the sleeve', `Stacked beneath the sleeve. The box did not grow: the sleeve well is deeper, at ${dm(wells.sleeve.d)}.`],
   ['Outside', 'Navy', 'Navy soft-touch, blind mark.'],
   ['Inside the lid', 'One table, three others', 'Set as “One Table. Three Others.” to match your footer line.'],
 ];
+function qShuffler() {
+  const k = 1.7, x = 30; let b = '', y = 16;
+  b += rect(x, y, S.sleeve.w * k, S.sleeve.t * k, C.board, { sw: 0.5 }) + text(x + S.sleeve.w * k / 2, y + 6.5, 'sleeve with four guides', { size: 8.5, fill: C.paper });
+  y += S.sleeve.t * k + 3;
+  for (let i = 0; i < S.shuffler.count; i++) { b += rect(x + (S.sleeve.w - S.shuffler.w) / 2 * k, y, S.shuffler.w * k, S.shuffler.t * k, C.bone, { sw: 0.5 }); y += S.shuffler.t * k + 3; }
+  b += text(x + S.sleeve.w * k / 2, y + 12, `${S.shuffler.count} shufflers, ${ds(S.shuffler.t)} each: how many, how thick, what material?`, { size: 10, fill: C.ask });
+  return mini(x * 2 + S.sleeve.w * k, y + 22, 'Side view of the sleeve resting on two shufflers', b);
+}
 const questions = [
+  ['How many shufflers, and what are they made of?', qShuffler(), `I've drawn ${S.shuffler.count} at ${dm(S.shuffler.t)} each, which is what the earlier brief proposed. The tray has room for a stack up to ${dm(S.trayD - S.trayFloor - S.sleeve.t - 1)} under the sleeve before the box has to grow. Tell me the count, the thickness and the material (acrylic, wood, silicone).`],
   ['Which 8 jokers and which 8 flowers?', qDesigns(), 'Your approved artwork has more designs than the set has slots. I need your pick of 8 jokers from 10, and solid or stroke flowers, before the renders show faces. Until then I’ll show Joker 1 to 8 and the solid flowers.'],
   ['Is the pouch meant to carry all 160 tiles?', qPouch(), `I've sized it at ${dm(S.pouch.w, S.pouch.h)} so it lies flat inside the walls. With a gusset that carries the full set. If it's only for accessories, it can be much smaller.`],
 ];
@@ -361,14 +377,14 @@ th{font-weight:600}
 <body>
 <main>
 <header>
-<span class="eyebrow">Otto Mahjong / Vignette / packaging fit study / revision 3</span>
+<span class="eyebrow">Otto Mahjong / Vignette / packaging fit study / revision 4</span>
 <h1>Vignette box anatomy</h1>
 <p>Every part of the presentation box, drawn to scale from the tile outward, with your comments applied. Every size is given in millimetres and inches; on the drawings the two are split by a slash. The tile size is yours and fixed. Sizes built around it are my proposal until a supplier samples them.</p>
 <div class="facts">
 <div><b>${[S.outerW, S.outerH, S.total].map(inch).join(' × ')}</b><span>box outside, inches (${S.outerW} × ${S.outerH} × ${S.total} mm)</span></div>
 <div><b>160</b><span>tiles, 4 packs of 40, upright</span></div>
 <div><b>${n(grams(14, 1.18) * 160 / 453.592, 1)} lb</b><span>tiles alone (${n(grams(14, 1.18) * 160 / 1000, 2)} kg), cast acrylic</span></div>
-<div><b>2</b><span>questions left for you</span></div>
+<div><b>3</b><span>questions left for you</span></div>
 </div>
 </header>
 
@@ -384,7 +400,7 @@ ${decisions.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>
 
 <section>
 <span class="eyebrow">Still open</span>
-<h2>Two things I need from you</h2>
+<h2>Three things I need from you</h2>
 ${questions.map(([title, pic, body], i) => `<div class="q"><h3><i>Q${i + 1}</i>${title}</h3>${pic}<p>${body}</p></div>`).join('\n')}
 </section>
 
@@ -397,7 +413,7 @@ ${figure('What is in each pack', manifest(), 'A playing set is 152 tiles. The 8 
 
 <section>
 <span class="eyebrow">The whole box</span>
-<h2>Fourteen parts, top to bottom</h2>
+<h2>Fifteen parts, top to bottom</h2>
 ${figure('Exploded cross-section, front to back', exploded(), 'The box pulled apart in the order you would unpack it. Numbers match the list below. The dashed outlines are shrink film and the rear finger notch.')}
 <ol class="parts">${parts.map(([num, name, body]) => `<li><span class="num">${num}</span><span><b>${name}.</b> ${body}</span></li>`).join('')}</ol>
 </section>
@@ -421,15 +437,16 @@ ${figure('Accessory tray, seen from above', trayPlan(), 'Each piece has its own 
 <tr><th>Part</th><th>Millimetres</th><th>Inches</th><th>Finish</th><th>Source</th></tr>
 <tr><td>Tile</td><td>${tile.w} × ${tile.h} × ${tile.t}</td><td>${[tile.w, tile.h, tile.t].map(inch).join(' × ')}</td><td>Three acrylic layers</td><td><span class="tag you">Yours</span></td></tr>
 <tr><td>Tile pack, × 4</td><td>${n(S.packW)} × ${n(S.packH)} × ${n(S.packT)}</td><td>${[S.packW, S.packH, S.packT].map(inch).join(' × ')}</td><td>Upright, 8 × 5, clear film assumed</td><td><span class="tag you">Yours</span></td></tr>
-<tr><td>Pack contents</td><td>4 × 40 tiles</td><td></td><td>See the pack chart</td><td><span class="tag open">Q1</span></td></tr>
+<tr><td>Pack contents</td><td>4 × 40 tiles</td><td></td><td>See the pack chart</td><td><span class="tag open">Q2</span></td></tr>
 <tr><td>Foam well, × 2</td><td>${S.wellW} × ${S.wellH} × ${S.wellD}</td><td>${[S.wellW, S.wellH, S.wellD].map(inch).join(' × ')}</td><td>Charcoal foam, flocked</td><td><span class="tag mine">Proposed</span></td></tr>
 <tr><td>Foam insert</td><td>${S.innerW} × ${S.innerH} × ${S.foamT}</td><td>${[S.innerW, S.innerH, S.foamT].map(inch).join(' × ')}</td><td>Floor ${dm(S.foamFloor)}, divider ${dm(S.divider)}</td><td><span class="tag mine">Proposed</span></td></tr>
 <tr><td>Box outside</td><td>${S.outerW} × ${S.outerH} × ${S.total}</td><td>${[S.outerW, S.outerH, S.total].map(inch).join(' × ')}</td><td>Navy soft-touch, blind mark</td><td><span class="tag you">Yours</span></td></tr>
 <tr><td>Lid interior</td><td></td><td></td><td>“One Table. Three Others.”</td><td><span class="tag you">Yours</span></td></tr>
-<tr><td>Zip tile pouch</td><td>${S.pouch.w} × ${S.pouch.h} × ${S.pouch.t} flat</td><td>${[S.pouch.w, S.pouch.h, S.pouch.t].map(inch).join(' × ')}</td><td>Navy leather-look, blind mark</td><td><span class="tag open">Q2</span></td></tr>
+<tr><td>Zip tile pouch</td><td>${S.pouch.w} × ${S.pouch.h} × ${S.pouch.t} flat</td><td>${[S.pouch.w, S.pouch.h, S.pouch.t].map(inch).join(' × ')}</td><td>Navy leather-look, blind mark</td><td><span class="tag open">Q3</span></td></tr>
 <tr><td>Accessory tray</td><td>${S.trayW} × ${S.trayH} × ${S.trayD}</td><td>${[S.trayW, S.trayH, S.trayD].map(inch).join(' × ')}</td><td>Foam on board, two lift tabs</td><td><span class="tag mine">Proposed</span></td></tr>
 <tr><td>Guide sleeve</td><td>${S.sleeve.w} × ${S.sleeve.h} × ${S.sleeve.t}</td><td>${[S.sleeve.w, S.sleeve.h, S.sleeve.t].map(inch).join(' × ')}</td><td>Navy, blind-embossed mark</td><td><span class="tag you">Yours</span></td></tr>
 <tr><td>Guide cards, × 4</td><td>${S.card.w} × ${S.card.h}</td><td>${[S.card.w, S.card.h].map(inch).join(' × ')}</td><td>5 × 7 in</td><td><span class="tag you">Yours</span></td></tr>
+<tr><td>Tile shufflers, × ${S.shuffler.count}</td><td>${S.shuffler.w} × ${S.shuffler.h} × ${S.shuffler.t}</td><td>${[S.shuffler.w, S.shuffler.h, S.shuffler.t].map(inch).join(' × ')}</td><td>Branded Otto, under the sleeve</td><td><span class="tag open">Q1</span></td></tr>
 <tr><td>Rods, × 4</td><td>${S.rod.len} long, ${S.rod.dia} across</td><td>${inch(S.rod.len)} long, ${inch(S.rod.dia)} across</td><td>Bone silicone, straw thickness</td><td><span class="tag you">Yours</span></td></tr>
 <tr><td>Dice, × 2</td><td>${S.die} cube</td><td>${inch(S.die)} cube</td><td>Navy, bronze-filled pips</td><td><span class="tag you">Yours</span></td></tr>
 <tr><td>Dealer tile</td><td>${tile.w} × ${tile.h} × ${S.dealer.t}</td><td>${[tile.w, tile.h, S.dealer.t].map(inch).join(' × ')}</td><td>Bronze-finished stainless, engraved both faces</td><td><span class="tag you">Yours</span></td></tr>
