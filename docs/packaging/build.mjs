@@ -84,7 +84,7 @@ const rect = (x, y, w, h, fill, o = {}) => `<rect x="${n(x, 2)}" y="${n(y, 2)}" 
 const text = (x, y, s, o = {}) => `<text x="${n(x, 2)}" y="${n(y, 2)}" font-size="${o.size ?? 10}" text-anchor="${o.anchor ?? 'middle'}" fill="${o.fill ?? C.ink}"${o.bold ? ' font-weight="600"' : ''}${o.rot ? ` transform="rotate(${o.rot} ${n(x, 2)} ${n(y, 2)})"` : ''}>${esc(s)}</text>`;
 const line = (x1, y1, x2, y2, o = {}) => `<line x1="${n(x1, 2)}" y1="${n(y1, 2)}" x2="${n(x2, 2)}" y2="${n(y2, 2)}" stroke="${o.stroke ?? C.line}" stroke-width="${o.sw ?? 0.7}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
 const tick = (x, y, vertical) => vertical ? line(x - 3, y, x + 3, y) : line(x, y - 3, x, y + 3);
-const dimH = (x1, x2, y, label, o = {}) => line(x1, y, x2, y, { stroke: C.bronze }) + tick(x1, y) + tick(x2, y) + text((x1 + x2) / 2, y + (o.above ? -4 : 11), label, { size: o.size ?? 9.5, fill: C.ink });
+const dimH = (x1, x2, y, label, o = {}) => line(x1, y, x2, y, { stroke: C.bronze }) + tick(x1, y) + tick(x2, y) + text((x1 + x2) / 2, y + (o.above ? -4 : 11), label, { size: o.size ?? 9.5, fill: o.fill ?? C.ink });
 const dimV = (x, y1, y2, label, o = {}) => line(x, y1, x, y2, { stroke: C.bronze }) + tick(x, y1, true) + tick(x, y2, true) + text(x + (o.left ? -5 : 5), (y1 + y2) / 2 + 3, label, { size: o.size ?? 9.5, anchor: o.left ? 'end' : 'start' });
 const callout = (num, x, y, tx, ty) => (tx === undefined ? '' : line(x, y, tx, ty, { stroke: C.ink, sw: 0.6 }) + `<circle cx="${n(tx, 2)}" cy="${n(ty, 2)}" r="1.6" fill="${C.ink}"/>`) + `<circle cx="${n(x, 2)}" cy="${n(y, 2)}" r="8.5" fill="${C.paper}" stroke="${C.ink}" stroke-width="1"/>` + text(x, y + 3.6, num, { size: 10, bold: true });
 const svg = (w, h, label, body, minWidth = 560) => `<div class="scroll"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" style="min-width:${minWidth}px" font-family="Jost, 'Avenir Next', Futura, sans-serif">${body}</svg></div>`;
@@ -248,7 +248,7 @@ function trayPlan() {
   b += dimV(bx + 16, oy, by, ds(S.trayH));
   b += dimH(X(sw.x), X(sw.x + sw.w), oy - 8, `${ds(sw.w, sw.h)} sleeve well`, { above: true });
   b += dimH(X(pw.x), X(pw.x + pw.w), oy - 8, ds(pw.w, pw.h), { above: true });
-  b += dimH(X(r0.x + 2), X(r0.x + 2 + S.rod.len), Y(rodsTop) - 9, `${ds(S.rod.len)} rod`, { above: true });
+  b += dimH(X(r0.x + 2), X(r0.x + 2 + S.rod.len), Y(rodsTop) - 9, `${ds(S.rod.len)} rod`, { above: true, fill: C.paper });
   b += callout(6, X(sw.x + 26), Y(sw.y + sw.h - 22));
   b += callout(11, X(pw.x + pw.w / 2), Y(pw.y + pw.h + 1) - 12, X(pw.x + pw.w / 2), Y(pw.y + pw.h - 14));
   b += callout(12, X(dw.x + dw.w / 2), Y(dw.y + dw.h) - 16, X(dw.x + dw.w / 2), Y(dw.y + dw.h - 8));
