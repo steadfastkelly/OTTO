@@ -51,7 +51,7 @@ function drawWalnut(fine){
 }
 // Product photography uses the approved live tile meshes, not generated imagery.
 export function installProductDetails(ctx){
- const {THREE,renderer,scene,cam,hero,face,geos,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty}=ctx;
+ const {THREE,renderer,scene,cam,hero,face,geos,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,bevelSeamMix,markDirty}=ctx;
  const shots=[...document.querySelectorAll('.product-shot')];
  const phone=matchMedia('(max-width:700px)');
  let queue=Promise.resolve(),walnut=null;
@@ -172,7 +172,9 @@ export function installProductDetails(ctx){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshStandardMaterial(finish));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
   const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:flat?2.3:2.5);key.position.set(40,48,38);
-  if(reverse)key.position.set(-26,17,67);
+  // The reverse key sits about 2.6 degrees off the camera's mirror direction on the back face, toward the lower right of the frame. Exactly on it, the frosted face
+  // and the bronze both peak over the mark as a cream glare; further off to the left, the right half of the bronze goes dark.
+  if(reverse)key.position.set(-23,16,68);
   // The box is photographed from the front, so its key light comes over the camera's left shoulder.
   if(packaging)key.position.set(-300,-360,640);
   // The flat lay is lit from high on the upper left, so each tile drops a short shadow into the gap beside it and none onto its neighbour's face.
@@ -185,12 +187,12 @@ export function installProductDetails(ctx){
   const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);studio.add(rim);
   const fill=new THREE.DirectionalLight('#e1d8c8',flat?.7:reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(packaging)fill.position.set(30,-25,18);studio.add(fill);
   studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:flat?.26:.12));
-  const savedDirection=cutLightDirection.clone(),savedSpot=cutSpotPosition.clone(),savedMix=cutSpotMix.value,savedWash=setWashMix.value;
+  const savedDirection=cutLightDirection.clone(),savedSpot=cutSpotPosition.clone(),savedMix=cutSpotMix.value,savedWash=setWashMix.value,savedSeam=bevelSeamMix.value;
   const oldSize=renderer.getSize(new THREE.Vector2()),oldDpr=renderer.getPixelRatio();
   try{
-   cutLightDirection.copy(key.position).normalize();cutSpotPosition.copy(key.position);cutSpotMix.value=0;setWashMix.value=0;
+   cutLightDirection.copy(key.position).normalize();cutSpotPosition.copy(key.position);cutSpotMix.value=0;setWashMix.value=0;bevelSeamMix.value=0;
    renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false);
-   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:flat?10:6;
+   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:flat?10:reverse?12:6;
    // Accumulate a small area-light sample set for soft penumbras; exact physical contacts are retained.
    const offsets=packaging?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4],[0,1.4],[-1.4,0],[1.4,0]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
    for(let i=0;i<offsets.length;i++){const [x,y]=offsets[i];key.position.copy(origin).add(new THREE.Vector3(x*delta,y*delta,0));cutLightDirection.copy(key.position).normalize();renderer.render(studio,camera);context.globalAlpha=1/(i+1);context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height)}context.globalAlpha=1;
@@ -201,7 +203,7 @@ export function installProductDetails(ctx){
    if(packageModel)canvas.dataset.packagingFit=JSON.stringify(packageModel.fit);
    canvas.dataset.contrast=String(Math.round(hi-lo));canvas.dataset.rendered='true';
   }finally{
-   cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;
+   cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;bevelSeamMix.value=savedSeam;
    renderer.setPixelRatio(oldDpr);renderer.setSize(oldSize.x,oldSize.y,false);
    if(document.querySelector('#stage').getBoundingClientRect().bottom>0)renderer.render(scene,cam);markDirty();
    ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();packageModel?.dispose();lay?.dispose();fineMaps?.colour.dispose();fineMaps?.relief.dispose();

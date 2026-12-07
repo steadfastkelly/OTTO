@@ -129,6 +129,70 @@ Owner: "The amber tile material is missing the thin bronze underlay... add this.
 Overall tile stays 22.225 x 31.75 x 14 mm with three equal layers; the plate sits inside the amber layer. Plate thickness, inset and how it is made (foil, PVD or sheet) are render choices, not factory specs: ask the factory.
 Checked in Chromium with software WebGL at 390 and 1440, three capture rounds. Not cleared: bronze reads dark brown from the front in the exploded view; bright spot on the bronze in the reverse still; not seen on a real iPhone.
 
+#### Changed 2026-12-07 (tile-render loop, rounds 1 to 3): brushed bronze, frost, seam and reverse still
+Files: `vignette-v4/index.html` and the `reverse` branch of `vignette-v4/product-details.js`. Baseline for every comparison is HEAD cc421d2, exported with `git archive` and captured to `loops/.out/head/`. Locked values, `glass`, `glassEdge`, `lightHero()`, `frame()`, plate inset .8 and thickness .3, bronze colour `#b87a52`, the mark artwork and the reverse cap geometry (`recessedCap`, step .045, depth .55, fillet .125) are unchanged.
+
+Causes found by capture (throwaway copies outside the repo, 390 hero p 1 first):
+- Right seam hairline: the key light's direct highlight on the rear bevel. Gone with the key off and with specular off; unchanged with the environment off, the plate hidden, the cap hidden, and frost .075 (thinner only).
+- Cream back face at 1440 hero p 1 and the cream patch in the still: the frosted face's own highlight (veil), not the bronze.
+- Round 1's dark line on the top seam (round 2): the halved seen-through roughness on the cap (removed altogether in round 3). At half, the dark ground beyond the plate edge is no longer blurred into the face, so the face stays bright up to the seam and the bevel beside it reads as a hard dark band. With the full value back, 390 column x 140 steps 20 levels at most (round 1: 39; HEAD: 17). `bevelSeam` off, or the cap back at specular 1 and clearcoat .22, changed the step by under 10 levels.
+
+| Value | HEAD cc421d2 | Now |
+|---|---|---|
+| Bronze grain canvas | 170 + two sines + column noise x 28 | the same plus 8 x (streak 4.6 texels wide + .8 x streak 8.3 + .7 x streak 16), about 0.4, 0.7 and 1.4 mm, each fading along its length (round 1 used 16, round 2 used 12) |
+| Bronze, side facing the navy | metalness 1 | metalness .6 on `gl_FrontFacing` only; the side seen through the amber stays 1 |
+| Bronze cache key | `otto-underlay-mark-shadow-v1` | `-v2` |
+| `reverse.specularIntensity` | 1 (default) | .25 |
+| `reverse.clearcoat` | .22 | .1 |
+| Cap flat roughness (frost) | .22, +.08 in the groove | unchanged |
+| Seen-through roughness on the cap | equal to the surface roughness (.22 flat) | unchanged (round 2 halved it away from the face's edge; round 3 took that out, see below) |
+| Cavity cache key suffix (reverse) | `-footprint` | unchanged; `cavityMaterial` has no diff against HEAD |
+| Cap shading normal | per fragment from the height texture | unchanged |
+| `glassBevel` cache key | `otto-rear-bevel-blend-v4` | `-v5` |
+| `glassBevel` direct light | true bevel normal everywhere | blend factor smoothstep(.75,1,-normal.z) x facing: at the seam the lights' highlight is the face's own (flat normal, x `uBevelSpecular` .25), on the true normal from 41 degrees round the edge. Multiplied by the new shared uniform `bevelSeamMix`: 1 in the hero, 0 while a still renders |
+| `uBevelEnv` | .87 | .87 x .25 (follows the cap) |
+| `uBevelClearcoat`, `uBevelRoughness` | .22, 56/255 | .1 (follows `reverse.clearcoat`), 56/255 unchanged |
+| Reverse still key position | (-26,17,67), on the mirror direction | (-23,16,68), about 2.6 degrees off it toward the lower right of the frame (round 1 used (-34,18,63), 7.2 degrees) |
+| Reverse still area-light spread | 6 | 12 (other stills unchanged) |
+| Reverse still key intensity | 1.7 | unchanged |
+| `bevelSeamMix` in the stills | not present | `product-details.js` sets it to 0 for every still and restores it after, beside `cutSpotMix` and `setWashMix`. No material is written |
+
+Tried and removed, not in the working tree:
+- Round 1 built the reverse cap as a Delaunay mesh from the `art.mark` path (`markCap()`, 13352 vertices, mesh normals). Removed in round 2: it left three single grey pixels in the 1440 hero ((844,331), (689,373), (772,376)), the mark read as a flat darker band with one soft wall, and the notches stayed because they are in the outline. The cap is HEAD's height grid again, so the mark's shape, size, position and wall shading code equal HEAD.
+- Full specular on the cut walls only (round 2, copy): drew a thin white outline round the whole mark in the still. Not kept.
+- Rear shell rows by equal arc angle, and moving the hero key at full reverse (round 1, copy): neither removed the seam line.
+- Still key at (-34,18,63): right half of the back face dark red-brown, (145,83,46) at (620,500). At (-30,17.5,65), (-28,17,66) and (-26,17,67) with spread 12 the lower right stayed at or under (182,118,76); at (-26,17,67) with spread 6 the glare came back (342 pixels with blue over 200).
+
+Round 3, what changed and why:
+- Seen-through roughness split removed. It was the main source of the stripes in the macro still: detrended row y 520, x 240 to 559 of the reverse canvas (cubic fit removed), std and peak to peak: HEAD 1.14 and 7.3; round 2 2.33 and 13.0; streak gain 8 with the split 2.10 and 11.2; gain 0 with the split 2.03 and 14.3; gain 8 without the split 1.56 and 7.1 (kept); gain 12 without the split 1.87 and 9.0. In the hero the split mattered less than the gain: `390-hero-p1.png` row y 560, x 120 to 259: HEAD .51, round 2 .84, now .72; `1440-hero-p1.png` row y 240, x 680 to 839: HEAD .35, now .58. The frost is HEAD's again: one roughness (.22, +.08 in the groove) for the surface highlight and for what is seen through it.
+- `bevelSeamMix`: the dark left and top bevel band in the still was the bevel's own highlight line, which the seam blend removes. With the blend off in the stills the line is back: row y 300, x 203, 206, 209, 212, 215 now (116,69,45), (138,96,63), (105,72,49), (119,87,62), (101,60,44); round 2 (104,62,44), (90,59,44), (95,66,47), (113,80,56), (98,59,44); HEAD (152,102,70), (160,118,82), (128,93,66), (151,122,99), (149,114,93). The hero keeps the blend, so the right seam stays clean.
+- `uBevelEnv` stays .87 x .25. The reviewer's fix (.87) was captured in the working tree and put back: in `390-hero-p1.png` it drew a pale band along the bottom and right seams with a straight inner edge (column x 200, y 599 to 602: 159 to 170 where round 2 ran 159 to 156; row y 560, x 294 to 297: 152 to 158), and lifted the still's band by only 14 levels at x 203.
+
+Tried in round 3 and not kept (throwaway copy, 390): full specular and clearcoat .22 on the cut walls only (wall range 60 to 67 and 51 to 53, but a thin pale outline round the whole mark); an environment lift in the middle of the bevel, .33 and .6 (no change at the sampled pixels); still key back at (-26,17,67) with spread 12 (band +12, lower right of the face (182,118,76)); spread 8 (cream returns: mark floor (246,207,159), peak (252,224,182)); seam blend narrowed to the first 26 or 18 degrees for the hero too (hairline returns on the right seam, blue +9 to +18 and +25 to +31 at 390 y 310 to 370).
+
+Supersedes, for the reverse only (the specification file is not edited): the bronze texture formula and the `reverse` clearcoat in 4.3 and 4.4, and the reverse still key in section 9. Section 5.2 and the .045 reverse mesh step in 5.1 stand again, since the mesh cap was removed. The "per-mesh flags only" rule for the stills now has one named exception: the stills set the shared uniform `bevelSeamMix` to 0 and restore it, as they already do for `cutSpotMix` and `setWashMix`. Memory lines superseded: `bronze.roughness=.62` and `uBevelRoughness` 19/255 (owner's table above), `glassBevel` cache key v4, the old reverse still key values (-26,17,67) and spread 6. The 248508 vertex count holds again. `lightHero()` is not changed.
+
+Departure from the plan, stated: the plan asked for the cap to be built from the mark's path with mesh normals. It was built, measured and taken out (above). The seam fix is a blend of two highlight evaluations on the bevel, not geometry, a frost fade or a `lightHero` term.
+
+Measured in round 3, working tree against `loops/.out/head/` (5x5 means unless a row or column is given; widened site check exit 0, pass true, overflow 0, no failed stills, no errors at 390 and 1440):
+- Right seam, `390-hero-p1.png` y 340, x 226 to 247: largest one-pixel step (mean of three channels) 16.7 at HEAD, 1.0 now. `1440-hero-p1.png` y 260, x 862 to 889: 6.7 at HEAD, 1.3 now.
+- Other sides at 390 hero p 1, largest one-pixel step: column x 140, y 325 to 399: HEAD 15.3, now 20.3 (as round 2); column x 200, y 560 to 611 (bottom): .7 and 3.0; row y 420, x 96 to 139: 25.3 and 25.0; row y 500, x 112 to 149: 25.0 and 25.0.
+- Hero p .9: test pixels identical at 390 (y 450, x 123 to 128) and at 1440 (y 300, x 710 to 716); whole 390 frame differs in 1706 px, max 20 levels, all inside x 118 to 173.
+- Plate at p .55: 1440 (960,480) (49,16,6) to (122,59,28); 390 (250,500) (58,22,9) to (128,63,31), (260,540) (45,15,5) to (119,57,27).
+- Reverse still canvas, identical at both widths (800 x 600). Back face, x 240 to 600, y 100 to 560: highest blue 219 at HEAD, 134 now, no pixel over 200. 126 pixels over 200 remain, all on the left bevel's highlight line (x 195 to 200, y 121 to 208); HEAD has 147 there. Mark floor (420,290) (250,233,212) to (230,173,120). Face: (250,200) (224,156,99), (250,400) (224,157,100), (500,150) (212,156,104), (560,250) (219,165,115), (600,350) (225,166,106), (620,500) (195,130,82), (560,560) (194,131,82). HEAD at the last two: (204,130,70), (203,133,80).
+- Mark wall range in the still (mean of three channels): row y 300, x 240 to 300: HEAD 80.3, round 2 60.0, now 57.3; row y 330, x 360 to 520: 71.3, 51.3, 51.0. Row y 300 at HEAD runs face (244,194,134), wall (211,132,69), floor (248,215,175); now face (230,162,98), wall (196,108,48), floor (228,167,111). The wall is as far under the face as at HEAD (33 and 34 red); the lost range is the cream floor, which was the glare.
+- `cmp` identical to HEAD: 390 hero p 0; engraving, profile, package-closed and package-covered canvases at both widths; 390 family canvas. 1440 family canvas differs in 1 px (8 levels); package-open in 5 px (9 levels) at both widths. 390 hero p .55 differs in 8685 px (the plate, x 158 to 322, max 77 levels). 390 hero p 1.4 differs because the fan's faces are random per load.
+- Reverse still render time 23.2 s at 390 and 20.3 s at 1440.
+
+Not cleared:
+- Mark: the walls are notched where the trace has one-unit jogs (0.067 mm, about 1 px), in both reverse stills at 3x and faintly in the heroes, as at HEAD. Shader passes (three rounds) and a mesh built from the path (round 1) did not remove them: they are the outline itself. No mark code changed in round 3. Needs the owner: a true vector file of the mark, or leave to refit the outline within half a trace unit (0.034 mm).
+- The mark in the reverse still has a smaller wall range than at HEAD (57 against 80, 51 against 71, rows above). The shadowed wall is as deep as at HEAD; the floor is no longer cream and the lip no longer catches the key, so it reads as a quieter cut. Stripes through it are back near HEAD (peak to peak 7.1 against 7.3, std 1.56 against 1.14).
+- Reverse still, left and top bevel band: the highlight line is back, but the band is still up to 36 levels under HEAD at x 203 and 212 (figures above), because the face beside it no longer glares. The lower right of the face, (620,500) and (560,560), sits at the bottom of the hero p 1 family: green 130 and 131, blue 82, against a floor of (190,132,83).
+- Top seam at 390 hero p 1, column x 140, steps 5 levels more than HEAD. No line shows at 1x.
+- 1440 hero p 1 still has a pale patch at the upper right of the back, (255,243,223) at (850,200), HEAD (255,242,219).
+- Brush streak strength (8) is a judgement call against specification 4.3. In the hero the lines are faint at 1x (std .72 against .51 at 390).
+- Checked in Chromium with software WebGL at 390 and 1440 only. Nothing is claimed about real iPhones.
+
 ### Changed 2026-12-07 (owner): heading typeface and load order
 - Headings (h1 and all h2) are Poiret One. Owner first chose Young Serif, then replaced it the same hour with Poiret One. Body serif stays Cormorant, labels and UI stay Jost. Claude's note to the owner: Poiret One is Art Deco, thin, and has one weight; watch it on a real phone in daylight.
 - The Set (seven more tiles) now builds about a second after the hero is ready, with a frame between tiles, and its shaders and textures are warmed off screen. Before, it all started at p > .35, mid-scroll. Measured in Chromium at 390: blocking after the scroll went from 763 ms plus seven tasks of about 100 ms to one task (the frame itself). Not yet confirmed on the owner's iPhone.
