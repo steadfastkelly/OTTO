@@ -48,8 +48,8 @@ Overnight run 2026-12-07 finished: queue items 1 to 4 are closed as described ab
 
 ## Owner comments on the preview, 2026-12-07 (new queue, replaces the finished one)
 Done: bronze plate and frosted amber on every tile; engraving still macro and its background bands; footer weave seam.
-1. Hero stalls on first scroll on the owner's iPhone, then the second half arrives at once. Likely cause: `prepareSet()` and the stills build on the main thread at p > .35. Fix before more visuals.
-2. Section 04: flat lay of the tiles on the same walnut table as the box (owner comment). Needs the walnut scale fixed first; it striped at 1440 last time.
-3. Section 06: replace the drawn overhead table with a 3D render (owner comment).
-4. Section 05 pouch: owner wants a bag with a top zip and a bronze bar pull engraved "Vignette". The fabric word in the comment is unclear ("baby tweet"); ask. Changes approved packaging, so the spec in `docs/packaging/` must change with it.
-5. Headings: owner asks to consider a mid-century typeface for h1 to h3. Offer options; Cormorant stays until chosen.
+1. Hero stall on first scroll: fix shipped 2026-12-07 (Set builds on the first screen). Waiting for the owner to confirm on iPhone.
+2. Section 04: flat lay of one of each tile design on the same walnut table as the box. Fix the walnut scale first; it striped at 1440 last time.
+3. Section 06: replace the drawn overhead table with a 3D render.
+4. Section 05 pouch: tweed bag with a top zip and a bronze bar pull engraved "Vignette". Changes approved packaging, so `docs/packaging/` and the RFQ change with it; check it still fits the 75 mm box height.
+5. Headings: done, Poiret One.

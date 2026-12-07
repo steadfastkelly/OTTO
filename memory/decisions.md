@@ -128,3 +128,8 @@ Owner: "The amber tile material is missing the thin bronze underlay... add this.
 | Footer weave | 24 px tile clipped at its top edge, strip height varied | tile repeats cleanly, strip 48 px |
 Overall tile stays 22.225 x 31.75 x 14 mm with three equal layers; the plate sits inside the amber layer. Plate thickness, inset and how it is made (foil, PVD or sheet) are render choices, not factory specs: ask the factory.
 Checked in Chromium with software WebGL at 390 and 1440, three capture rounds. Not cleared: bronze reads dark brown from the front in the exploded view; bright spot on the bronze in the reverse still; not seen on a real iPhone.
+
+### Changed 2026-12-07 (owner): heading typeface and load order
+- Headings (h1 and all h2) are Poiret One. Owner first chose Young Serif, then replaced it the same hour with Poiret One. Body serif stays Cormorant, labels and UI stay Jost. Claude's note to the owner: Poiret One is Art Deco, thin, and has one weight; watch it on a real phone in daylight.
+- The Set (seven more tiles) now builds about a second after the hero is ready, with a frame between tiles, and its shaders and textures are warmed off screen. Before, it all started at p > .35, mid-scroll. Measured in Chromium at 390: blocking after the scroll went from 763 ms plus seven tasks of about 100 ms to one task (the frame itself). Not yet confirmed on the owner's iPhone.
+- Owner answers: pouch fabric is tweed; the section 04 flat lay shows one of each design.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong</title><meta name="robots" content="noindex"><meta name="description" content="Vignette is an American Mahjong set by Otto: 160 tiles in ivory, midnight navy and amber acrylic, made for the table.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Poiret+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c101a;color:#f5eddf;font-family:Jost,Arial,sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #b18d7559;background:#141923;padding:9px 13px;border-radius:0;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d5a896;outline-offset:3px}#story{height:380svh}#stage{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 60% 35%,#373033 0,#181b28 41%,#090d16 85%)}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,#c6a27c07 0px,#c6a27c07 1px,transparent 1px,transparent 4px);pointer-events:none}#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{width:100%;height:100%;display:block;touch-action:pan-y}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 5%;z-index:3;pointer-events:none}#logo{width:146px;height:50px;object-fit:contain;object-position:left center}header span{font-size:11px;letter-spacing:.16em;color:#d5a896}.copy{position:absolute;left:5%;top:26%;width:30%;pointer-events:none;z-index:2}.kicker{font-size:11px;letter-spacing:.16em;color:#d5a896;margin:0 0 16px}h1{font:400 clamp(46px,7vw,104px)/.95 Jost,sans-serif;letter-spacing:-.045em;margin:0 0 14px}#sub{font:italic 400 clamp(24px,3.1vw,42px)/1.12 'Cormorant Garamond',Georgia,serif;color:#e9d8c4;margin:0}#desc{font:400 16px/1.5 'Cormorant Garamond',Georgia,serif;max-width:240px;color:#c8b9ab;margin:24px 0 0}.rule{width:42px;height:1px;background:#af6b4f;margin-top:24px}#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}#labels path{fill:none;stroke:#c5ac95;stroke-width:.8}#labels circle{fill:#d5a896}#labels text{font-family:Jost,Arial,sans-serif;font-size:12px;fill:#f5eddf}#labels .detail{font-size:10px;fill:#cfb7a3}footer{position:absolute;bottom:0;left:5%;right:5%;z-index:3;padding-bottom:20px}.spec{display:flex;gap:15px;flex-wrap:wrap;border-bottom:1px solid #b694743d;padding-bottom:12px;font-size:12px;color:#d7c8b7}.spec span b{font-weight:500;color:#f5eddf}.controls{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap;font-size:12px}.controls input{accent-color:#af6b4f;flex:1;min-width:60px}.controls label{color:#d5a896}.controls select{max-width:140px}#status{position:absolute;top:90px;right:5%;font-size:12px;color:#d5a896;z-index:4;max-width:220px;text-align:right}#fallback{position:absolute;inset:20% 20% 25%;display:grid;place-items:center;pointer-events:none;opacity:0}#fallback img{max-height:100%;max-width:65%;background:#f5eddf;border-radius:8%;padding:20px;box-shadow:6px 6px 0 #1a2137,12px 12px 0 #af6b4f,0 0 70px #c28c5d40}#end{padding:70px 6%;background:#f5eddf;color:#1a2137}#end h2{font-size:42px;font-weight:400;margin:0 0 15px}#end p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0;max-width:650px}@media(max-width:700px){header{padding:18px 5%}#logo{width:104px;height:38px}.copy{top:12%;width:90%}h1{font-size:48px}#sub{font-size:25px}#desc,.rule{display:none}footer{padding-bottom:12px}.spec{gap:6px 13px;font-size:10px}.controls{gap:7px;font-size:11px}.controls select{max-width:104px}button,select{padding:8px}#status{top:65px;font-size:10px}#labels text{font-size:10px}#labels .detail{font-size:9px}}@media(prefers-reduced-motion:reduce){#story{height:240svh}}
 
@@ -143,6 +143,10 @@ header nav a:focus-visible,.waitlist a:focus-visible{outline:2px solid #d5a896;o
  #purchase .split{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
  #purchase .waitlist{padding-top:0;border-top:0;padding-left:6vw;border-left:1px solid #1a213733;max-width:none}
 }
+/* Headings in Poiret One (owner choice 2026-12-07). One light weight with thin strokes, so it is used at heading sizes only. */
+h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
+#set-copy h2{font:400 clamp(44px,8.4vw,90px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
+.product-story h2,#end .product-story h2,#system .product-story h2{font:400 clamp(36px,5.4vw,76px)/1.04 'Poiret One',Jost,sans-serif;letter-spacing:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -512,6 +516,8 @@ hero=await tile('Joker1');hero.root.traverse(m=>{if(m.isMesh){const materials=Ar
 const others=[]; // No decorative objects in the hero.
 let fan=[hero],repeatFan=[],fanNames=[],fanLoad=null,fanFailed=false; const leadUUID=hero.root.uuid;
 const families=[['Flower','Flower1','Flower2'],['Wind','NorthWind','EastWind','SouthWind'],['Crak','1Crak','5Crak'],['Bam','1Bam','5Bam'],['Dot','1Dot','5Dot'],['Dragon','RedDragon','GreenDragon'],['Soap','SoapDragon']];
+// Let a frame paint between heavy steps, so scrolling stays live while the Set builds.
+const breathe=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,24)));
 async function prepareSet(){
  if(fanLoad)return fanLoad;
  fanLoad=(async()=>{
@@ -522,8 +528,13 @@ async function prepareSet(){
   Object.assign(art,JSON.parse(new TextDecoder().decode(raw)));
   fanNames=[{family:'Joker',name:'Joker1'},...families.map(([family,...pool])=>({family,name:pool[Math.floor(Math.random()*pool.length)]}))];
   hero.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});
-  for(const item of fanNames.slice(1)){const o=await tile(item.name,512);o.root.visible=false;o.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});fan.push(o);await new Promise(resolve=>setTimeout(resolve,0))}
-  await updateCollectionChoice();for(const original of fan){const root=original.root.clone(true),spin=root.children[0],layers=spin.children,front=layers[0].children[1];root.visible=false;scene.add(root);repeatFan.push({root,spin,layers,front});}stage.dataset.setReady='true';dirty=true;
+  for(const item of fanNames.slice(1)){const o=await tile(item.name,512);o.root.visible=false;o.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});fan.push(o);await breathe()}
+  await updateCollectionChoice();for(const original of fan){const root=original.root.clone(true),spin=root.children[0],layers=spin.children,front=layers[0].children[1];root.visible=false;scene.add(root);repeatFan.push({root,spin,layers,front});}
+  // Compile the Set's shaders and upload its textures now, off screen, so the first frame that shows the fan does not stall on them.
+  const waiting=[...fan.slice(1),...repeatFan].map(o=>o.root);waiting.forEach(r=>r.visible=true);const compiled=renderer.compileAsync?renderer.compileAsync(scene,cam):null;waiting.forEach(r=>r.visible=false);
+  try{await compiled}catch(e){console.warn(e)}
+  for(const o of fan.slice(1)){const m=o.front.material;for(const k of ['map','roughnessMap','clearcoatMap','specularIntensityMap'])if(m[k])renderer.initTexture(m[k]);await breathe()}
+  stage.dataset.setReady='true';dirty=true;
  })().catch(e=>{fanFailed=true;stage.dataset.setReady='error';console.error(e);dirty=true});
  return fanLoad;
 }
@@ -606,6 +617,8 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||stage.getBo
 labels(q>0?0:exp);lightHero();renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
 status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-17-accessory-tray';sync();requestAnimationFrame(frame);
+// Build the Set while the visitor is still on the first screen, not in the middle of the scroll.
+(window.requestIdleCallback||(run=>setTimeout(run,900)))(()=>prepareSet(),{timeout:2500});
 import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script><script type="module" src="./waitlist.js"></script>
