@@ -308,7 +308,7 @@ function recessedCap(mask,w,h,sign,depth,step,channel,offset=0,range=255,weld=fa
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();g.userData.recess=maxDepth;g.userData.vertices=pos.length/3;return g;
 }
-const faceCache=new Map(),imageOf=s=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri(s)});
+const faceCache=new Map(),liveFaces=new Set(),imageOf=s=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri(s)});
 function texture(c,color=true){const t=new THREE.CanvasTexture(c);if(color)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 // Convert a softened height map to tangent-space normals in physical millimetres.
 function reliefNormal(source,depth,blur=1.4){
@@ -429,6 +429,8 @@ function cavityMaterial(m,profile,depth,side,fillet=0){
  m.customProgramCacheKey=()=> 'otto-cavity-visibility-v2-set-wash'+(fillet?'-footprint':'');m.needsUpdate=true;
  m.userData.cavity={depth,side,samples:18};return m;
 }
+// The flat lay and the table build about forty faces at five textures each; kept, they held roughly 370 MB of graphics memory and phones closed the tab. Each still frees its faces once drawn, except those the Set's fan is showing.
+function releaseFaces(){for(const [key,f] of faceCache)if(!key.endsWith('@1024')&&!liveFaces.has(key)){const m=f.material;for(const t of [m.map,m.roughnessMap,m.clearcoatMap,m.specularIntensityMap,m.userData.cutTexture])t?.dispose();m.dispose();f.cap.dispose();faceCache.delete(key)}}
 async function face(name,detail=1024){const key=name+'@'+detail;if(faceCache.has(key))return faceCache.get(key);const im=await imageOf(art[name]),src=document.createElement('canvas');src.height=detail===1024?1200:800;const vb=new DOMParser().parseFromString(art[name],'image/svg+xml').documentElement.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number);src.width=Math.round(src.height*(vb&&vb[2]>0&&vb[3]>0?vb[2]/vb[3]:im.naturalWidth/im.naturalHeight));const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(im,0,0,src.width,src.height);const img=s.getImageData(0,0,src.width,src.height);let minX=src.width,minY=src.height,maxX=0,maxY=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){let i=(y*src.width+x)*4;if(img.data[i+3]>15&&(img.data[i]<245||img.data[i+1]<245||img.data[i+2]<245)){minX=Math.min(x,minX);minY=Math.min(y,minY);maxX=Math.max(x,maxX);maxY=Math.max(y,maxY)}}
 const c=document.createElement('canvas');c.width=detail;c.height=Math.round(detail*H/W);const ctx=c.getContext('2d');ctx.fillStyle='#f0e4cf';ctx.fillRect(0,0,c.width,c.height);const ah=24.119/H*c.height,aw=ah*(maxX-minX+1)/(maxY-minY+1);ctx.drawImage(src,minX,minY,maxX-minX+1,maxY-minY+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
 // Derive paint coverage from the original vector alpha, not from its colour.
@@ -440,7 +442,7 @@ const bc=bump.getContext('2d'),sc=surface.getContext('2d'),qc=coat.getContext('2
 const bp=bc.createImageData(c.width,c.height),rp=sc.createImageData(c.width,c.height),cp=qc.createImageData(c.width,c.height),sp=pc.createImageData(c.width,c.height);
 for(let i=0;i<mask.data.length;i+=4){const m=mask.data[i+3]/255;const height=190-92*m;const rough=68-39*m;bp.data[i]=bp.data[i+1]=bp.data[i+2]=height;bp.data[i+3]=255;rp.data[i]=rp.data[i+1]=rp.data[i+2]=rough;rp.data[i+3]=255;cp.data[i]=cp.data[i+1]=cp.data[i+2]=Math.round(255*(.38+.62*m));cp.data[i+3]=255;sp.data[i]=sp.data[i+1]=sp.data[i+2]=255;sp.data[i+3]=Math.round(255*(.58+.42*m))}
 bc.putImageData(bp,0,0);sc.putImageData(rp,0,0);qc.putImageData(cp,0,0);pc.putImageData(sp,0,0);
-const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoat=.78;m.clearcoatRoughness=.095;m.clearcoatMap=texture(coat,false);m.specularIntensity=1;m.specularIntensityMap=texture(spec,false);m.envMapIntensity=.85;const frontFillet=.095,profile=cutProfile(mask.data,c.width,c.height,3,frontFillet);const cap=recessedCap(profile.data,c.width,c.height,1,.43,detail===1024?.045:.085,0);cap.userData.fillet=frontFillet;cavityMaterial(m,profile,.43,1);const result={material:m,cap};faceCache.set(key,result);return result}
+const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoat=.78;m.clearcoatRoughness=.095;m.clearcoatMap=texture(coat,false);m.specularIntensity=1;m.specularIntensityMap=texture(spec,false);m.envMapIntensity=.85;const frontFillet=.095,profile=cutProfile(mask.data,c.width,c.height,3,frontFillet);m.userData.cutTexture=profile.texture;const cap=recessedCap(profile.data,c.width,c.height,1,.43,detail===1024?.045:.085,0);cap.userData.fillet=frontFillet;cavityMaterial(m,profile,.43,1);const result={material:m,cap};faceCache.set(key,result);return result}
 // The supplied Otto mark drives an achromatic relief map on the outside of the clear cap.
 const markim=await imageOf(art.mark),mc=document.createElement('canvas');mc.width=1280;mc.height=Math.round(mc.width*H/W);const mx=mc.getContext('2d',{willReadFrequently:true});const mw=mc.width*.64;
 mx.save();mx.translate(mc.width,0);mx.scale(-1,1);mx.drawImage(markim,(mc.width-mw)/2,(mc.height-mw)/2,mw,mw);mx.restore();
@@ -549,7 +551,7 @@ async function updateCollectionChoice(){
  const family=name==='Joker1'?'Joker':name==='SoapDragon'?'Soap':name.endsWith('Wind')?'Wind':'Dragon';
  const records=fanNames.map((r,i)=>i===0?{family,name}:r);
  if(family!=='Joker'){const index=fanNames.findIndex((r,i)=>i>0&&r.family===family);if(index>0)records[index]={family:'Joker',name:'Joker1'}}
- const faces=await Promise.all(records.slice(1).map(r=>face(r.name,512)));
+ for(const r of records.slice(1))liveFaces.add(r.name+'@512');const faces=await Promise.all(records.slice(1).map(r=>face(r.name,512)));
  if(version!==choiceVersion)return;
  faces.forEach((f,i)=>{fan[i+1].front.geometry=f.cap;fan[i+1].front.material=f.material});
  repeatFan.forEach((o,i)=>{o.front.geometry=fan[i].front.geometry;o.front.material=fan[i].front.material});stage.dataset.setFamilies=JSON.stringify(records);dirty=true;
@@ -648,7 +650,7 @@ renderer.render(scene,cam);
 status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-17-accessory-tray';sync();requestAnimationFrame(frame);
 // Build the Set while the visitor is still on the first screen, not in the middle of the scroll.
 (window.requestIdleCallback||(run=>setTimeout(run,900)))(()=>prepareSet(),{timeout:2500});
-import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,bevelSeamMix,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
+import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,releaseFaces,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,bevelSeamMix,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script><script type="module" src="./waitlist.js"></script>
 </body></html>

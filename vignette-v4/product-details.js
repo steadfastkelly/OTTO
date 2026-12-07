@@ -2,6 +2,8 @@ import { makePackaging, packManifest, loadArtwork, fit } from './packaging.js';
 // Walnut tabletop drawn in code, no photograph. One tile is 768 mm along the grain and 384 mm across it, so the box stills and the flat lay show the same table at the same scale.
 const WALNUT={along:768,across:384,tone:'#78523a'};
 // Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians (none: straight down) and the lens's vertical field of view in degrees.
+// Faces for the flat lay and the table: a tile spans about 60 canvas px there, so 256 px faces still carry four texels per pixel at a quarter of the memory of 512.
+const STILL_FACE=256;
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
 const PHONE='(max-width:700px)';
@@ -164,7 +166,7 @@ export function installProductDetails(ctx){
    const blanks=faceUp.filter(item=>item.name===BLANK);
    for(const item of faceUp){
     if(item.name===BLANK)continue;
-    const tile=cloneTile(hero,await face(item.name,512));tile.position.set(item.x,item.y,0);
+    const tile=cloneTile(hero,await face(item.name,STILL_FACE));tile.position.set(item.x,item.y,0);
     tile.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});group.add(tile);
    }
    for(const item of blanks){
@@ -272,7 +274,7 @@ export function installProductDetails(ctx){
    // They lie face down on nothing, so the amber layer takes its plain closed shell and the reverse cap with the mark is hidden.
    const art=await loadArtwork(),faceUp=[...new Set([...exposed.flat(2),...discards])];
    for(const name of faceUp){if(!art[name])throw Error('No approved artwork for '+name);if(!ctx.art[name])ctx.art[name]=art[name]}
-   const faces=new Map();for(const name of faceUp)faces.set(name,await face(name,512));
+   const faces=new Map();for(const name of faceUp)faces.set(name,await face(name,STILL_FACE));
    const lay=(name,matrix)=>{
     const tile=cloneTile(hero,faces.get(name)),amber=tile.children[0].children[2];amber.children[0].geometry=geos[2];amber.children[2].visible=false;
     // The tile's own sides already throw its whole outline, so the dense face cap is left out of the shadow map; that saves a third of each pass.
@@ -447,7 +449,7 @@ export function installProductDetails(ctx){
    cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;bevelSeamMix.value=savedSeam;
    renderer.setPixelRatio(oldDpr);renderer.setSize(oldSize.x,oldSize.y,false);
    if(document.querySelector('#stage').getBoundingClientRect().bottom>0)renderer.render(scene,cam);markDirty();
-   ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();packageModel?.dispose();lay?.dispose();fineMaps?.colour.dispose();fineMaps?.relief.dispose();
+   ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();packageModel?.dispose();lay?.dispose();fineMaps?.colour.dispose();fineMaps?.relief.dispose();if(flat||table)ctx.releaseFaces();
   }
  }
  const enqueue=canvas=>{
