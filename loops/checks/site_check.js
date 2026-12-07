@@ -36,6 +36,8 @@ server.listen(0, '127.0.0.1', async () => {
     const errors = [], files = [];
     p.on('pageerror', e => errors.push(e.message));
     p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    // Stills render one at a time in a queue: log each data-rendered change so the report can give every still's own render time.
+    await p.addInitScript(() => { window.__stills = []; new MutationObserver(list => { for (const m of list) if (m.target.dataset.shot) window.__stills.push([m.target.dataset.shot, m.target.dataset.rendered, performance.now()]); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-rendered'] }); });
     try {
       await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(6000);
       for (const v of heroAt) {
@@ -61,9 +63,11 @@ server.listen(0, '127.0.0.1', async () => {
       files.push(`${w}-end.png`); await snap(p, files.at(-1));
     } catch (e) { errors.push('check stopped: ' + e.message.split('\n')[0]); }
     const state = await p.evaluate(() => ({ overflow: document.documentElement.scrollWidth - innerWidth, failedStills: [...document.querySelectorAll('.product-shot')].filter(c => c.dataset.rendered === 'error').map(c => c.dataset.shot), status: document.getElementById('status')?.textContent || '' })).catch(() => ({ overflow: -1, failedStills: [], status: 'page closed' }));
+    const stillSeconds = {}; let free = 0; const queued = {};
+    for (const [shot, value, t] of await p.evaluate(() => window.__stills || []).catch(() => [])) { if (value === 'loading') queued[shot] = t; else { stillSeconds[shot] = +((t - Math.max(queued[shot] ?? t, free)) / 1000).toFixed(1); free = t; } }
     const ok = state.overflow <= 0 && errors.length === 0 && state.failedStills.length === 0;
     if (!ok) report.pass = false;
-    report.widths.push({ width: w, pass: ok, ...state, errors, screenshots: files.map(f => 'loops/.out/' + f) });
+    report.widths.push({ width: w, pass: ok, ...state, errors, stillSeconds, screenshots: files.map(f => 'loops/.out/' + f) });
     await p.close();
   }
   await browser.close(); server.close();
