@@ -7,7 +7,7 @@ const STILL_FACE=256;
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
 const PHONE='(max-width:700px)';
-// The table still, in millimetres, seen from straight above. across is the owner's estimate of a 48 inch round table, not a specification. The table, chairs and rug are
+// The table still, in millimetres, seen from straight above. across is the side of the square table from the owner's first drawing, 1220 mm (48 in), with corner rounding its 12 in 256; not a specification. The table, chairs and rug are
 // render ground only and no part of the set. stacks is the number of two-high stacks in each of the four walls, wall is how far a wall's centre line sits from the middle,
 // height is the tabletop above the floor and clear is the share of the picture's width left free on each side of the table. Chair heights are measured from the tabletop.
 // plate is a render-only colour for this still's copy of the bronze underlay, chosen so the backs read as the hero's amber from straight above. It is no finish specification.
@@ -16,7 +16,7 @@ const PHONE='(max-width:700px)';
 // a lower step the hand stands on, leaning back a little (lean, radians), and a lip; each with its height. pusher is the walnut arm on the table between wall and rack,
 // joined to the rack by two short arms (at, from the rack's middle) across a gap. dealer places the dealer tile beside East's rack; dice.at are on the table off the end of
 // that rack. phone is the closer frame under 700 px: the width of table it shows and its centre, toward East's seat at the bottom of the picture.
-const TABLE={size:[1200,1200],across:1220,thick:32,stacks:19,wall:380,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#f2bf81',
+const TABLE={size:[1200,1200],across:1220,corner:57,thick:32,stacks:19,wall:380,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#f2bf81',
  chair:{colour:'#b5653a',width:460,front:380,seat:400,seatTop:-290,back:40,backTop:-100,round:50},
  rug:{size:2440,module:610,ground:'#ead9bd',square:'#2a3358',line:'#b0633c'},
  dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-262,-452,.3,Math.PI],[-286,-482,-.5,Math.PI]]},
@@ -69,7 +69,7 @@ function drawFabric(){
  return {colour,relief};
 }
 // fine doubles the texels across the grain for the flat lay, which sees the table from much closer than the box stills do.
-// round draws one piece of wood as wide and as long as the round table, so no board and no figure comes back anywhere on its top. The other two maps are one repeating tile.
+// round draws one piece of wood as wide and as long as the table, so no board and no figure comes back anywhere on its top. The other two maps are one repeating tile.
 function drawWalnut(fine,round){
  const N=1024,M=fine||round?2*N:N,colour=document.createElement('canvas'),relief=document.createElement('canvas');
  colour.width=relief.width=N;colour.height=relief.height=M;
@@ -189,7 +189,7 @@ export function installProductDetails(ctx){
   studio.add(group);
   return {count:items.length,width:(lines[0].length-1)*LAY.pitchX+fit.tileW,height:(lines.length-1)*LAY.pitchY+fit.tileH,dispose};
  }
- // A table in the middle of an American game: the round walnut top, four walnut racks with pushers, the walls with one curtsied, the hands standing on the racks,
+ // A table in the middle of an American game: the square walnut top, four walnut racks with pushers, the walls with one curtsied, the hands standing on the racks,
  // exposures on the rack ledges, discards face up in the middle, the two dice off the end of East's rack with the dealer tile beside it, four chairs and the rug.
  async function tableSetting(studio){
   const names=Object.values(packManifest).flat().filter(Boolean),W=fit.tileW,H=fit.tileH,T=fit.tileT,{stacks,rack,pusher}=TABLE;
@@ -215,12 +215,16 @@ export function installProductDetails(ctx){
   standing.forEach((hand,seat)=>{if(hand.length+exposed[seat].flat().length!==PLAY.hands[seat])throw Error('Seat '+seat+' does not hold '+PLAY.hands[seat])});
   const group=new THREE.Group(),owned=[],keep=item=>{owned.push(item);return item},dispose=()=>{for(const item of owned)item.dispose()};
   try{
-   // Tabletop: the top face carries its own walnut pair, drawn once across the whole disc. The repeating pair of the box stills showed the same four boards three times down a top this wide.
-   // The disc's cap maps the pair once over its diameter, u with x and v with y, as on the box stills' ground plane.
+   // Tabletop: the top face carries its own walnut pair, drawn once across the whole top. The repeating pair of the box stills showed the same four boards three times down a top this wide.
+   // The top face maps the pair once over its width, u with x and v with y, as on the box stills' ground plane.
    const {colour,relief}=walnutMaps(false,true),span=TABLE.across;keep(colour);keep(relief);
    const wood=keep(new THREE.MeshStandardMaterial({map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.68,metalness:0})),rim=keep(new THREE.MeshStandardMaterial({color:WALNUT.tone,roughness:.68,metalness:0}));
-   const top=new THREE.Mesh(keep(new THREE.CylinderGeometry(span/2,span/2,TABLE.thick,128)),[rim,wood,rim]);
-   top.rotation.set(Math.PI/2,Math.PI/2,0);top.position.z=-TABLE.thick/2;top.castShadow=top.receiveShadow=true;group.add(top);
+   // Square top with rounded corners (owner, 2026-12-07: the table of the first drawing). The walnut pair is drawn over the full square, so every vertex maps straight onto it.
+   const edge=span/2,c=TABLE.corner,square=new THREE.Shape();square.moveTo(-edge+c,-edge);
+   for(const [x,y,a] of [[edge-c,-edge+c,-Math.PI/2],[edge-c,edge-c,0],[-edge+c,edge-c,Math.PI/2],[-edge+c,-edge+c,Math.PI]])square.absarc(x,y,c,a,a+Math.PI/2,false);
+   const topSlab=keep(new THREE.ExtrudeGeometry(square,{depth:TABLE.thick,bevelEnabled:false,curveSegments:12})),uvs=topSlab.attributes.uv,pts=topSlab.attributes.position;
+   for(let i=0;i<pts.count;i++)uvs.setXY(i,(pts.getX(i)+edge)/span,(pts.getY(i)+edge)/span);
+   const top=new THREE.Mesh(topSlab,[wood,rim]);top.position.z=-TABLE.thick;top.castShadow=top.receiveShadow=true;group.add(top);
    const seats=[0,1,2,3].map(k=>new THREE.Matrix4().makeRotationZ(k*Math.PI/2)),place=(seat,...steps)=>steps.reduce((m,step)=>m.multiply(step),seats[seat].clone());
    const move=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),turnZ=a=>new THREE.Matrix4().makeRotationZ(a);
    // From the middle outward at each seat: wall, pusher, rack. inner is where each starts, in millimetres from the centre.
@@ -378,7 +382,7 @@ export function installProductDetails(ctx){
   }else if(table){
    lay=await tableSetting(studio);floorZ=-TABLE.height;
    canvas.dataset.tiles=String(lay.count);canvas.dataset.wall=String(lay.wall);canvas.dataset.hands=lay.hands;canvas.dataset.exposed=String(lay.exposed);canvas.dataset.discards=String(lay.discards);
-   // Straight down, so the table's outline stays a circle. Over 700 px the whole table, on its middle; on a phone a closer frame toward East's seat, where the faces
+   // Straight down, so the table's outline stays square. Over 700 px the whole table, on its middle; on a phone a closer frame toward East's seat, where the faces
    // read and the table's round edge still shows at the bottom. The near plane is pushed out to keep depth steps under the thickness of the bronze plate at this distance.
    const phone=matchMedia(PHONE).matches,[x,y]=phone?TABLE.phone.at:[0,0];canvas.dataset.frame=phone?'phone':'table';
    const distance=(phone?TABLE.phone.across/2:TABLE.across/2/(1-2*TABLE.clear))/Math.tan(THREE.MathUtils.degToRad(17.5));
@@ -419,7 +423,7 @@ export function installProductDetails(ctx){
   if(packaging)key.position.set(-300,-360,640);
   // The flat lay is lit from high on the upper left, so each tile drops a short shadow into the gap beside it and none onto its neighbour's face.
   if(flat)key.position.set(-150,150,170);
-  // The table is lit from the upper left like the flat lay, but from higher, so the round top drops a short shadow on the rug and the walls a thin one on the wood.
+  // The table is lit from the upper left like the flat lay, but from higher, so the top drops a short shadow on the rug and the walls a thin one on the wood.
   if(table)key.position.set(-660,825,2200);
   key.castShadow=true;key.shadow.mapSize.setScalar(flat||table?2048:1024);
   const extent=packaging?340:table?1100:flat?Math.ceil(Math.hypot(lay.width,lay.height)/2):40;
