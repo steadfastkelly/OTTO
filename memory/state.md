@@ -35,8 +35,11 @@ Last updated: 2026-12-07
 
 ## Priority queue for unattended work (set 2026-12-07, owner may reorder)
 1. tile-render loop: the "reverse" still in section 03 reads dark red-brown; make it read amber over bronze like the hero reverse. DONE 2026-12-07, met in round 1.
-2. tile-render loop: faint rectangular frame on the tile back and jagged edges on the mark.
+2. Stopped at round limit 2026-12-07, partial gain kept, not retried. Frame on the tile back is gone on three sides and in both stills. Still open: a light hairline on the right seam in the hero at p=1 (390 and 1440), and notched mark walls with light lip dots, clearest in the 1440 reverse still. What was tried is in `loops/memory/tile-render.md`.
 3. tile-render loop, owner request 2026-12-07 ("apply all realism updates to everywhere the tiles show up"): capture every place tiles appear (hero, The Set at p 1.4 and 1.8, the four stills, the open box) and bring any that look darker, flatter or a different hue into line with the hero. All of them already share the hero's materials and geometry (Set via `face()`, stills via `hero`, box via `shellMats`), so the gaps are lighting per shot and the box tiles' flat printed faces. Owner, same day: "Recess the artwork on the box tiles too." Plan: pass `face` into `makePackaging`, and give the 80 shown tiles (32 designs in `packManifest.leftTop` and `rightTop`) real recessed caps with the hero's paint material at low detail (texture about 256 wide, mesh step about .2, roughly 25k triangles per design, 2M for the pack). The box image is rendered once to a still, so frame rate is not at risk; build time and memory on phones are. Keep the flat print as the fallback if a cap fails to build.
 4. page-build loop: walnut tabletop ground under the tiles in 04 and under the box in 05, drawn as a 3D material, no photos.
 5. Direct fixes: 768 px capture and tablet hero check; remaining items in `memory/audit-2026-12.md`.
 Blocked on the owner: Pantones, signup tool for the waitlist, white paint question, blank-tile backs, real iPhone test.
+
+
+Public link (owner switched on 2026-12-07): GitHub Pages serves this branch at https://steadfastkelly.github.io/OTTO/vignette-v4/ and updates on every push. The page carries `noindex` until the owner says it is ready. Every push is now public, so nothing that failed review goes on the branch.
