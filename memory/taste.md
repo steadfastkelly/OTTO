@@ -30,6 +30,7 @@ Newest last. Format: date, what was shown, the pick, the owner's words.
 - 2026-12-07: desktop hero tile: "That's gigantic." Now 30% smaller on desktop.
 - 2026-12-07: amber over clear for the back layer.
 - 2026-12-07: wants "upscale mid century warmth and inviting", with period patterns and textures.
+- 2026-12-07: section 06, with a reference image of a game table: wants that fidelity for the 3D table, and an authentic American game in the middle of play: walls with one curtsied, hands on walnut racks with magnetic pushers, discards in the middle, the dice off to the side and the bronze stainless dealer tile by the dealer's rack. Positions in the image are not to be copied; keep our perspective and proportions and show only the pieces in our set.
 
 ## Deal-breakers
 

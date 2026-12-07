@@ -3,22 +3,68 @@ import { makePackaging, packManifest, loadArtwork, fit } from './packaging.js';
 const WALNUT={along:768,across:384,tone:'#78523a'};
 // Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians (none: straight down) and the lens's vertical field of view in degrees.
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
+// The page's phone width, at which the table still takes its closer frame.
+const PHONE='(max-width:700px)';
 // The table still, in millimetres, seen from straight above. across is the owner's estimate of a 48 inch round table, not a specification. The table, chairs and rug are
 // render ground only and no part of the set. stacks is the number of two-high stacks in each of the four walls, wall is how far a wall's centre line sits from the middle,
 // height is the tabletop above the floor and clear is the share of the picture's width left free on each side of the table. Chair heights are measured from the tabletop.
 // plate is a render-only colour for this still's copy of the bronze underlay, chosen so the backs read as the hero's amber from straight above. It is no finish specification.
-const TABLE={size:[1200,1200],across:1220,thick:32,stacks:19,wall:300,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#edbd7a',
+// wall moved out from 300 to 380 so the pusher and rack fit behind it; it is a render choice like the rest. The table props below are a setting, not part of the set and no
+// specification. rack is the walnut body behind each wall: length along the wall, then from the centre side outward a raised flat ledge (where exposures lie face up),
+// a lower step the hand stands on, leaning back a little (lean, radians), and a lip; each with its height. pusher is the walnut arm on the table between wall and rack,
+// joined to the rack by two short arms (at, from the rack's middle) across a gap. dealer places the dealer tile beside East's rack; dice.at are on the table off the end of
+// that rack. phone is the closer frame under 700 px: the width of table it shows and its centre, toward East's seat at the bottom of the picture.
+const TABLE={size:[1200,1200],across:1220,thick:32,stacks:19,wall:380,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#f2bf81',
  chair:{colour:'#b5653a',width:460,front:380,seat:400,seatTop:-290,back:40,backTop:-100,round:50},
  rug:{size:2440,module:610,ground:'#ead9bd',square:'#2a3358',line:'#b0633c'},
- dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-30,12,.3,0],[26,-20,-.5,Math.PI/2]]}};
+ dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-262,-452,.3,Math.PI],[-286,-482,-.5,Math.PI]]},
+ rack:{length:460,ledge:37,step:22,lip:5,ledgeTop:24,stepTop:7,lipTop:13,lean:.14,round:2,tint:'#d9c3b0'},
+ pusher:{length:440,width:12,height:11,gap:18,arm:10,armTop:6,at:150},
+ dealer:{at:[262,-458],turn:.2},
+ phone:{across:620,at:[0,-310]}};
+// One moment of an American game: East (the dealer, at the bottom of the picture) has just drawn and holds 14, the others 13, each counting the tiles exposed on the rack.
+// The dice show two, so the wall in front of East was broken two stacks from its right end, and the deal and the draws have taken stacks from there, clockwise round
+// the table. With fourteen discards down, the draw has reached the last stacks of North's wall, so every seat still has some of its wall. exposed lists each seat's groups
+// (East, South, West, North): three or more of one tile, a Joker standing in for any of them. discards lie face up in the middle.
+const PLAY={hands:[14,13,13,13],broken:2,seed:1979,curtsy:.38,
+ exposed:[[['7Crak','7Crak','7Crak'],['GreenDragon','GreenDragon','GreenDragon','Joker1']],[['3Dot','3Dot','Joker2']],[['EastWind','EastWind','EastWind','EastWind']],[]],
+ discards:['1Crak','9Bam','SouthWind','4Dot','RedDragon','2Bam','8Crak','Flower1','WestWind','6Dot','SoapDragon','1Bam','9Crak','GreenDragon'],
+ spread:{at:[0,-135],half:[175,100],turn:.34}};
 // The windowpane rug of the earlier drawing, with its own proportions: on a 128 unit module, an 80 unit navy square and 5 unit copper lines on the module edges.
 function drawRug(){
- const canvas=document.createElement('canvas'),n=canvas.width=canvas.height=1024,pen=canvas.getContext('2d');
+ const canvas=document.createElement('canvas'),n=canvas.width=canvas.height=2048,pen=canvas.getContext('2d',{willReadFrequently:true});
  const cells=TABLE.rug.size/TABLE.rug.module,cell=n/cells,unit=cell/128;
  pen.fillStyle=TABLE.rug.ground;pen.fillRect(0,0,n,n);
- pen.fillStyle=TABLE.rug.square;for(let i=0;i<cells;i++)for(let j=0;j<cells;j++)pen.fillRect(i*cell+24*unit,j*cell+24*unit,80*unit,80*unit);
- pen.fillStyle=TABLE.rug.line;for(let i=0;i<=cells;i++){pen.fillRect(i*cell-2.5*unit,0,5*unit,n);pen.fillRect(0,i*cell-2.5*unit,n,5*unit)}
+ // The navy squares are laid a little thin over the ground, so the rug sits back behind the wood.
+ pen.globalAlpha=.9;pen.fillStyle=TABLE.rug.square;for(let i=0;i<cells;i++)for(let j=0;j<cells;j++)pen.fillRect(i*cell+24*unit,j*cell+24*unit,80*unit,80*unit);
+ pen.globalAlpha=1;pen.fillStyle=TABLE.rug.line;for(let i=0;i<=cells;i++){pen.fillRect(i*cell-2.5*unit,0,5*unit,n);pen.fillRect(0,i*cell-2.5*unit,n,5*unit)}
+ // Wool pile over the pattern, from a fixed seed: each warp and weft yarn, about 2.4 mm, has its own tone, they cross over and under, and every tuft varies a little.
+ // The yarn tones are drawn at random rather than in a repeat, so the weave stays calm where the camera shrinks it.
+ let seed=613;const next=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296,warp=new Float32Array(n/2),weft=new Float32Array(n/2);
+ for(let i=0;i<n/2;i++){warp[i]=next()-.5;weft[i]=next()-.5}
+ const pile=pen.getImageData(0,0,n,n),d=pile.data;
+ for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k+=4){
+  const over=((x>>1)+(y>>1))&1,yarn=over?warp[x>>1]:weft[y>>1],shade=.93+.12*yarn+.05*(next()-.5);
+  d[k]=d[k]*shade;d[k+1]=d[k+1]*shade;d[k+2]=d[k+2]*shade;
+ }
+ pen.putImageData(pile,0,0);
  return canvas;
+}
+// Upholstery for the chairs: a woven fabric in the chair's own colour, as a light-and-shade map and a matching bump. Fixed seed; one repeat covers 160 mm.
+function drawFabric(){
+ const n=512,colour=document.createElement('canvas'),relief=document.createElement('canvas');colour.width=colour.height=relief.width=relief.height=n;
+ let seed=389;const next=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296,thread=new Float32Array(n),pick=new Float32Array(n),slub=new Float32Array(64*64);
+ for(let i=0;i<n;i++){thread[i]=next()-.5;pick[i]=next()-.5}for(let i=0;i<slub.length;i++)slub[i]=next()-.5;
+ // Slubs: soft patches about 10 mm across where the yarn runs thicker, read from a wrapping lattice so the repeat has no join.
+ const soft=(x,y)=>{const u=x/8,v=y/8,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,at=(p,q)=>slub[(q&63)*64+(p&63)];return at(i,j)*(1-a)*(1-b)+at(i+1,j)*a*(1-b)+at(i,j+1)*(1-a)*b+at(i+1,j+1)*a*b};
+ const tone=colour.getContext('2d').createImageData(n,n),height=relief.getContext('2d').createImageData(n,n);
+ for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k+=4){
+  const over=((x>>2)+(y>>2))&1,yarn=over?thread[x>>2]:pick[y>>2],ridge=Math.sin(Math.PI*((over?y:x)&3)/4);
+  const v=Math.min(255,226+22*yarn+26*soft(x,y)+10*ridge);tone.data[k]=tone.data[k+1]=tone.data[k+2]=v;tone.data[k+3]=255;
+  height.data[k]=height.data[k+1]=height.data[k+2]=150+60*ridge+40*yarn;height.data[k+3]=255;
+ }
+ colour.getContext('2d').putImageData(tone,0,0);relief.getContext('2d').putImageData(height,0,0);
+ return {colour,relief};
 }
 // fine doubles the texels across the grain for the flat lay, which sees the table from much closer than the box stills do.
 // round draws one piece of wood as wide and as long as the round table, so no board and no figure comes back anywhere on its top. The other two maps are one repeating tile.
@@ -141,10 +187,30 @@ export function installProductDetails(ctx){
   studio.add(group);
   return {count:items.length,width:(lines[0].length-1)*LAY.pitchX+fit.tileW,height:(lines.length-1)*LAY.pitchY+fit.tileH,dispose};
  }
- // The table set for four: a round walnut top, four walls of two-high stacks with every tile face down, two dice, four chairs and the rug. No tile shows its face, so no artwork is printed.
- function tableSetting(studio){
-  const names=Object.values(packManifest).flat().filter(Boolean),tiles=8*TABLE.stacks;
-  if(names.length!==tiles)throw Error('The set has '+names.length+' tiles with a design, which does not build four walls of '+TABLE.stacks+' stacks');
+ // A table in the middle of an American game: the round walnut top, four walnut racks with pushers, the walls with one curtsied, the hands standing on the racks,
+ // exposures on the rack ledges, discards face up in the middle, the two dice off the end of East's rack with the dealer tile beside it, four chairs and the rug.
+ async function tableSetting(studio){
+  const names=Object.values(packManifest).flat().filter(Boolean),W=fit.tileW,H=fit.tileH,T=fit.tileT,{stacks,rack,pusher}=TABLE;
+  if(names.length!==8*stacks)throw Error('The set has '+names.length+' tiles with a design, which does not build four walls of '+stacks+' stacks');
+  // Deal the moment. Each placed name is taken from a count of the set's own names, so no tile is used twice and none is made up.
+  const left=new Map();for(const name of names)left.set(name,(left.get(name)||0)+1);
+  const take=name=>{if(!left.get(name))throw Error('No '+name+' is left in the set for the table');left.set(name,left.get(name)-1);return name};
+  for(const group of PLAY.exposed.flat()){
+   const kind=group.filter(name=>!/^Joker\d$/.test(name));
+   if(group.length<3||!kind.length||kind.some(name=>name!==kind[0]))throw Error('An exposure is three or more of one tile, Jokers standing in: '+group.join(' '));
+  }
+  const exposed=PLAY.exposed.map(groups=>groups.map(group=>group.map(take))),discards=PLAY.discards.map(take);
+  let seed=PLAY.seed;const next=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296;
+  const rest=[...left].flatMap(([name,n])=>Array(n).fill(name));
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(next()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+  const standing=PLAY.hands.map((size,seat)=>rest.splice(0,size-exposed[seat].flat().length)),wall=rest;
+  // The wall, stack by stack in the order the deal and the draws take it: from the break in East's wall toward East's left, then on round the table clockwise
+  // seen from above (North, West, South) and back to East's right end, the top tile of a stack before the one under it. Seats turn a quarter each: 0 East, 1 South, 2 West, 3 North.
+  const order=[];
+  for(const [seat,from,to] of [[0,stacks-1-PLAY.broken,0],[3,stacks-1,0],[2,stacks-1,0],[1,stacks-1,0],[0,stacks-1,stacks-PLAY.broken]])for(let i=from;i>=to;i--)for(const z of [21,7])order.push({seat,i,z});
+  const drawn=order.length-wall.length,slots=order.slice(drawn),placed=[...wall,...standing.flat(),...exposed.flat(2),...discards];
+  if(placed.length!==names.length||wall.length+standing.flat().length+exposed.flat(2).length+discards.length!==152||String(placed.sort())!==String([...names].sort()))throw Error('The table does not hold the 152 tiles of the set once each');
+  standing.forEach((hand,seat)=>{if(hand.length+exposed[seat].flat().length!==PLAY.hands[seat])throw Error('Seat '+seat+' does not hold '+PLAY.hands[seat])});
   const group=new THREE.Group(),owned=[],keep=item=>{owned.push(item);return item},dispose=()=>{for(const item of owned)item.dispose()};
   try{
    // Tabletop: the top face carries its own walnut pair, drawn once across the whole disc. The repeating pair of the box stills showed the same four boards three times down a top this wide.
@@ -153,35 +219,107 @@ export function installProductDetails(ctx){
    const wood=keep(new THREE.MeshStandardMaterial({map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.68,metalness:0})),rim=keep(new THREE.MeshStandardMaterial({color:WALNUT.tone,roughness:.68,metalness:0}));
    const top=new THREE.Mesh(keep(new THREE.CylinderGeometry(span/2,span/2,TABLE.thick,128)),[rim,wood,rim]);
    top.rotation.set(Math.PI/2,Math.PI/2,0);top.position.z=-TABLE.thick/2;top.castShadow=top.receiveShadow=true;group.add(top);
-   // Walls: the hero's own shells, turned over. The lower tile of each stack is hidden but for its sides, so both rows of shells are instanced.
-   const shell=hero.layers.map(layer=>layer.children[0].material),plate=hero.layers[2].children[1];
-   const turn=new THREE.Matrix4().makeRotationY(Math.PI),side=new THREE.Matrix4(),place=new THREE.Matrix4(),half=(TABLE.stacks-1)/2;
-   const spots=[];
-   for(let k=0;k<4;k++){side.makeRotationZ(k*Math.PI/2);for(let i=0;i<TABLE.stacks;i++)for(const z of [7,21])spots.push({upper:z>7,matrix:side.clone().multiply(place.makeTranslation((i-half)*fit.tileW,-TABLE.wall,z)).multiply(turn)})}
+   const seats=[0,1,2,3].map(k=>new THREE.Matrix4().makeRotationZ(k*Math.PI/2)),place=(seat,...steps)=>steps.reduce((m,step)=>m.multiply(step),seats[seat].clone());
+   const move=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),turnZ=a=>new THREE.Matrix4().makeRotationZ(a);
+   // From the middle outward at each seat: wall, pusher, rack. inner is where each starts, in millimetres from the centre.
+   const half=(stacks-1)/2,wallOut=TABLE.wall+H/2,pusherIn=wallOut+.5,rackIn=pusherIn+pusher.width+pusher.gap,depth=rack.ledge+rack.step+rack.lip;
+   // Racks and pushers in the tabletop's own walnut, each piece cut from its own stretch of that map with the grain along its length, so no two read alike.
+   const bevel=.8,rackWood=keep(new THREE.MeshStandardMaterial({color:rack.tint,map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.58,metalness:0}));
+   const outline=(points,r)=>{const s=new THREE.Shape(),n=points.length;
+    points.forEach((p,i)=>{const a=points[(i+n-1)%n],b=points[(i+1)%n],da=Math.hypot(a[0]-p[0],a[1]-p[1]),db=Math.hypot(b[0]-p[0],b[1]-p[1]),k=Math.min(r,da/2,db/2);
+     const from=[p[0]+(a[0]-p[0])*k/da,p[1]+(a[1]-p[1])*k/da];if(i)s.lineTo(...from);else s.moveTo(...from);s.quadraticCurveTo(p[0],p[1],p[0]+(b[0]-p[0])*k/db,p[1]+(b[1]-p[1])*k/db)});
+    s.closePath();return s};
+   // A walnut bar: points is its section, across (outward from its inner edge) and up; it runs length along x, centred, with its edges eased.
+   // Each stretch stays in the middle of the round map (u .23 to .77, v .2 to .8): its corners lie outside the disc and wrap, which cut a seam across a rack.
+   let cut=0;
+   const bar=(points,length)=>{
+    const geometry=keep(new THREE.ExtrudeGeometry(outline(points,rack.round),{depth:length-2*bevel,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:3}));
+    geometry.applyMatrix4(new THREE.Matrix4().set(0,0,-1,length/2-bevel,-1,0,0,0,0,1,0,bevel,0,0,0,1));
+    const p=geometry.attributes.position,n=geometry.attributes.normal,uv=geometry.attributes.uv,u0=.42+.04*(cut%5),v0=.26+.034*cut++;
+    for(let i=0;i<p.count;i++){const end=Math.abs(n.getX(i))>.7,flat=Math.abs(n.getZ(i))>.7;uv.setXY(i,u0+(end?p.getY(i):p.getX(i))/span,v0+(flat?p.getY(i):p.getZ(i))/span)}
+    return geometry;
+   };
+   const rackShape=[[0,0],[0,rack.ledgeTop],[rack.ledge,rack.ledgeTop],[rack.ledge,rack.stepTop],[rack.ledge+rack.step,rack.stepTop],[rack.ledge+rack.step,rack.lipTop],[depth,rack.lipTop],[depth,0]];
+   const pusherShape=[[0,0],[0,pusher.height],[pusher.width,pusher.height],[pusher.width,0]],armShape=[[-pusher.arm/2,0],[-pusher.arm/2,pusher.armTop],[pusher.arm/2,pusher.armTop],[pusher.arm/2,0]];
+   for(let k=0;k<4;k++){
+    const stand=new THREE.Group();stand.rotation.z=k*Math.PI/2;group.add(stand);
+    const pieces=[[bar(rackShape,rack.length),0,-rackIn,0],[bar(pusherShape,pusher.length),0,-pusherIn,0],...[-1,1].map(side=>[bar(armShape,pusher.gap+4),side*pusher.at,-(pusherIn+pusher.width+pusher.gap/2),Math.PI/2])];
+    for(const [geometry,x,y,turn] of pieces){const mesh=new THREE.Mesh(geometry,rackWood);mesh.position.set(x,y,0);mesh.rotation.z=turn;mesh.castShadow=mesh.receiveShadow=true;stand.add(mesh)}
+   }
+   const ledgeTop=rack.ledgeTop+2*bevel,stepTop=rack.stepTop+2*bevel;
+   // Walls: the hero's own shells, turned over, against each pusher. The wall still being drawn from is curtsied: its stacks swing out from the pusher toward the
+   // middle as one straight row, turned about the far end of its outer edge, so the open end is in reach.
+   const turn=new THREE.Matrix4().makeRotationY(Math.PI),open=order[drawn],curtsy=new THREE.Matrix4().makeTranslation(-(half+.5)*W,-wallOut,0).multiply(turnZ(PLAY.curtsy)).multiply(move((half+.5)*W,wallOut,0));
+   const backs=slots.map(({seat,i,z})=>({seat,i,z,matrix:place(seat,...(seat===open.seat?[curtsy]:[]),move((i-half)*W,-TABLE.wall,z),turn)}));
+   // The open stack has lost its top tile, so the tile under it shows its back too.
+   const shown=backs.filter(spot=>spot.z>7||!backs.some(other=>other.seat===spot.seat&&other.i===spot.i&&other.z>7));
+   // Hands stand on each rack's step, faces to their player, leaning back a little toward the middle. From above they show their top edge: ivory, navy and amber.
+   const lean=new THREE.Matrix4().makeRotationX(Math.PI/2-rack.lean),rise=stepTop+H/2*Math.cos(rack.lean)+T/2*Math.sin(rack.lean);
+   const hands=standing.flatMap((hand,seat)=>hand.map((name,j)=>({matrix:place(seat,move((j-(hand.length-1)/2)*(W+.4),-(rackIn+bevel+rack.ledge+rack.step/2),rise),lean)})));
+   const shell=hero.layers.map(layer=>layer.children[0].material),plate=hero.layers[2].children[1],matrix=new THREE.Matrix4();
    const instances=(geometry,material,list)=>{
     const mesh=keep(new THREE.InstancedMesh(geometry,material,list.length));
     list.forEach((spot,i)=>mesh.setMatrixAt(i,spot.matrix));mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
    };
-   for(let i=0;i<3;i++)instances(geos[i],shell[i],spots);
+   for(let i=0;i<3;i++)instances(geos[i],shell[i],[...backs,...hands]);
    // The backs in view carry the real bronze plate under plain amber. The cut mark is left out: 76 copies of its relief mesh took this still past 30 seconds, and at this scale the mark is about 10 pixels.
    // The plates are plain meshes because the bronze shader reads the light through modelMatrix, which an instance does not set. As in the flat lay, the plate takes some of the key
    // as diffuse light, or from straight above it would only mirror the dim room; here more of it (.3 against .55). This copy is also lightened to TABLE.plate: under the hero's own
    // bronze the backs came out the terracotta of the chairs, and darker. The hero's bronze, amber shell and geometry are untouched.
    const bronze=keep(plate.material.clone());bronze.metalness=.3;bronze.color.set(TABLE.plate);
-   for(const spot of spots.filter(spot=>spot.upper)){const mesh=new THREE.Mesh(plate.geometry,bronze);mesh.matrixAutoUpdate=false;mesh.matrix.copy(spot.matrix);mesh.receiveShadow=false;group.add(mesh)}
-   // Two navy dice with bronze pips, the colours and pip layout of the dice in the box. Fixed faces: one shows six, the other is tipped to show two.
+   for(const spot of shown){const mesh=new THREE.Mesh(plate.geometry,bronze);mesh.matrixAutoUpdate=false;mesh.matrix.copy(spot.matrix);mesh.receiveShadow=false;group.add(mesh)}
+   // Exposures and discards show their faces: each is the hero's own recessed cap for its approved SVG, as in the flat lay, built once per design and shared by its repeats.
+   // They lie face down on nothing, so the amber layer takes its plain closed shell and the reverse cap with the mark is hidden.
+   const art=await loadArtwork(),faceUp=[...new Set([...exposed.flat(2),...discards])];
+   for(const name of faceUp){if(!art[name])throw Error('No approved artwork for '+name);if(!ctx.art[name])ctx.art[name]=art[name]}
+   const faces=new Map();for(const name of faceUp)faces.set(name,await face(name,512));
+   const lay=(name,matrix)=>{
+    const tile=cloneTile(hero,faces.get(name)),amber=tile.children[0].children[2];amber.children[0].geometry=geos[2];amber.children[2].visible=false;
+    // The tile's own sides already throw its whole outline, so the dense face cap is left out of the shadow map; that saves a third of each pass.
+    tile.children[0].children[0].children[1].castShadow=false;
+    tile.matrixAutoUpdate=false;tile.matrix.copy(matrix);group.add(tile);
+   };
+   // Exposures lie face up along each rack's ledge from its player's right, read the right way up from the middle of the table.
+   exposed.forEach((groups,seat)=>{let x=rack.length/2-10;for(const set of groups){for(const name of set){x-=W/2;lay(name,place(seat,move(x,-(rackIn+bevel+rack.ledge/2),ledgeTop+T/2)));x-=W/2+.4}x-=8}});
+   // Discards: face up and loose in the middle, each at its own small angle, none on another. Positions come from the fixed seed; a spot that would touch a tile already down is drawn again.
+   const {at,half:reach,turn:swing}=PLAY.spread,down=[];
+   const corners=p=>{const c=Math.cos(p.a),s=Math.sin(p.a);return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[p.x+u*(W/2+.6)*c-v*(H/2+.6)*s,p.y+u*(W/2+.6)*s+v*(H/2+.6)*c])};
+   const apart=(p,q)=>{const a=corners(p),b=corners(q);return [p.a,p.a+Math.PI/2,q.a,q.a+Math.PI/2].some(t=>{const along=([x,y])=>x*Math.cos(t)+y*Math.sin(t),pa=a.map(along),pb=b.map(along);return Math.max(...pa)<Math.min(...pb)||Math.max(...pb)<Math.min(...pa)})};
+   for(const name of discards){
+    for(let tries=0;;tries++){
+     if(tries>500)throw Error('No room for the discards');
+     const spot={x:at[0]+(2*next()-1)*reach[0],y:at[1]+(2*next()-1)*reach[1],a:(2*next()-1)*swing};
+     if(down.every(other=>apart(spot,other))){down.push(spot);lay(name,move(spot.x,spot.y,T/2).multiply(turnZ(spot.a)));break}
+    }
+   }
+   // Two navy dice with bronze pips, the colours and pip layout of the dice in the box. Fixed faces: both show one, the roll that broke the wall two stacks in; one lies turned off square, as it rolled.
    const pips=[[],[[.5,.5]],[[.28,.28],[.72,.72]],[[.28,.28],[.5,.5],[.72,.72]],[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],[[.28,.28],[.72,.28],[.5,.5],[.28,.72],[.72,.72]],[[.28,.25],[.72,.25],[.28,.5],[.72,.5],[.28,.75],[.72,.75]]];
    const dieFaces=[3,4,2,5,6,1].map(count=>{
     const canvas=document.createElement('canvas'),pen=canvas.getContext('2d');canvas.width=canvas.height=128;
     pen.fillStyle=TABLE.dice.body;pen.fillRect(0,0,128,128);pen.fillStyle=TABLE.dice.pip;
     for(const [u,v] of pips[count]){pen.beginPath();pen.arc(u*128,v*128,11,0,2*Math.PI);pen.fill()}
     const map=keep(new THREE.CanvasTexture(canvas));map.colorSpace=THREE.SRGBColorSpace;
-    return keep(new THREE.MeshPhysicalMaterial({map,roughness:.3,clearcoat:.5,clearcoatRoughness:.25}));
+    return keep(new THREE.MeshPhysicalMaterial({map,roughness:.5,clearcoat:.2,clearcoatRoughness:.4,envMapIntensity:.3}));/* glossier, the side seen near edge-on in the phone crop mirrored the bright room and read white */
    });
    const cube=keep(new THREE.BoxGeometry(TABLE.dice.size,TABLE.dice.size,TABLE.dice.size));
    for(const [x,y,spin,tip] of TABLE.dice.at){const die=new THREE.Mesh(cube,dieFaces);die.position.set(x,y,TABLE.dice.size/2);die.rotation.set(tip,0,spin,'ZYX');die.castShadow=die.receiveShadow=true;group.add(die)}
-   // Chairs: a seat pushed part of the way under the top and a back rail behind it, as plain solids in the drawing's terracotta.
-   const {chair}=TABLE,seating=keep(new THREE.MeshStandardMaterial({color:chair.colour,roughness:.82,metalness:0}));
+   // The dealer tile, as in the box: tile-shaped bronze-finished stainless, 4.4 mm with a 0.3 mm eased edge, the mark side up as a blind engraving read from the mark's own image.
+   const rounded=(w,h,r)=>{const s=new THREE.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-Math.PI/2,0,false);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,Math.PI/2,false);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,Math.PI/2,Math.PI,false);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,Math.PI,1.5*Math.PI,false);return s};
+   const steel=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.92,roughness:.3}));
+   const dealer=new THREE.Group();dealer.position.set(...TABLE.dealer.at,0);dealer.rotation.z=TABLE.dealer.turn;group.add(dealer);
+   const body=new THREE.Mesh(keep(new THREE.ExtrudeGeometry(rounded(W,H,2),{depth:4.4,bevelEnabled:true,bevelThickness:.3,bevelSize:.3,bevelSegments:3})),steel);body.position.z=.3;body.castShadow=body.receiveShadow=true;dealer.add(body);
+   const mark=await markImage,mask=document.createElement('canvas');mask.width=512;mask.height=Math.round(512*H/W);
+   const pen=mask.getContext('2d',{willReadFrequently:true}),width=mask.width*.62,height=width*mark.naturalHeight/mark.naturalWidth;
+   pen.fillStyle='black';pen.fillRect(0,0,mask.width,mask.height);pen.drawImage(mark,(mask.width-width)/2,(mask.height-height)/2,width,height);
+   const px=pen.getImageData(0,0,mask.width,mask.height);
+   for(let i=0;i<px.data.length;i+=4){const a=px.data[i+3]/255,l=Math.max(px.data[i],px.data[i+1],px.data[i+2]);px.data[i]=px.data[i+1]=px.data[i+2]=255-Math.round(235*a*Math.min(1,l/150));px.data[i+3]=255}
+   pen.putImageData(px,0,0);
+   const engraved=keep(steel.clone());engraved.bumpMap=keep(new THREE.CanvasTexture(mask));engraved.bumpScale=.5;engraved.roughness=.36;
+   const signed=new THREE.Mesh(keep(new THREE.PlaneGeometry(W-1.2,H-1.2)),engraved);signed.position.z=5.02;signed.receiveShadow=true;dealer.add(signed);
+   // Chairs: a seat pushed part of the way under the top and a back rail behind it, upholstered in a woven fabric of the drawing's terracotta.
+   const {chair}=TABLE,cloth=drawFabric(),weave=keep(new THREE.CanvasTexture(cloth.colour)),nap=keep(new THREE.CanvasTexture(cloth.relief));weave.colorSpace=THREE.SRGBColorSpace;
+   for(const map of [weave,nap]){map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(1/160,1/160);map.anisotropy=renderer.capabilities.getMaxAnisotropy()}
+   const seating=keep(new THREE.MeshStandardMaterial({color:chair.colour,map:weave,bumpMap:nap,bumpScale:.6,roughness:.86,metalness:0}));
    const slab=(depth,rise)=>{
     const w=chair.width/2,d=depth/2,r=Math.min(chair.round,d),outline=new THREE.Shape();
     outline.moveTo(-w+r,-d);outline.lineTo(w-r,-d);outline.absarc(w-r,-d+r,r,-Math.PI/2,0);outline.lineTo(w,d-r);outline.absarc(w-r,d-r,r,0,Math.PI/2);outline.lineTo(-w+r,d);outline.absarc(-w+r,d-r,r,Math.PI/2,Math.PI);outline.lineTo(-w,-d+r);outline.absarc(-w+r,-d+r,r,Math.PI,1.5*Math.PI);
@@ -197,7 +335,7 @@ export function installProductDetails(ctx){
    }
    const rug=keep(new THREE.CanvasTexture(drawRug()));rug.colorSpace=THREE.SRGBColorSpace;rug.anisotropy=renderer.capabilities.getMaxAnisotropy();
    studio.add(group);
-   return {count:spots.length,rug,dispose};
+   return {count:placed.length,wall:wall.length,hands:PLAY.hands.join(','),exposed:exposed.flat(2).length,discards:discards.length,rug,dispose};
   }catch(e){dispose();throw e}
  }
  function cloneTile(original,front){
@@ -236,10 +374,13 @@ export function installProductDetails(ctx){
    camera.up.set(0,0,1);
    if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
   }else if(table){
-   lay=tableSetting(studio);canvas.dataset.tiles=String(lay.count);floorZ=-TABLE.height;
-   // Straight down on the middle of the table, so its outline stays a circle. The near plane is pushed out to keep depth steps under the thickness of the bronze plate at this distance.
-   const distance=TABLE.across/2/(1-2*TABLE.clear)/Math.tan(THREE.MathUtils.degToRad(17.5));
-   camera.fov=35;camera.near=distance/4;camera.far=distance+TABLE.height+200;camera.position.set(0,0,distance);camera.lookAt(0,0,0);
+   lay=await tableSetting(studio);floorZ=-TABLE.height;
+   canvas.dataset.tiles=String(lay.count);canvas.dataset.wall=String(lay.wall);canvas.dataset.hands=lay.hands;canvas.dataset.exposed=String(lay.exposed);canvas.dataset.discards=String(lay.discards);
+   // Straight down, so the table's outline stays a circle. Over 700 px the whole table, on its middle; on a phone a closer frame toward East's seat, where the faces
+   // read and the table's round edge still shows at the bottom. The near plane is pushed out to keep depth steps under the thickness of the bronze plate at this distance.
+   const phone=matchMedia(PHONE).matches,[x,y]=phone?TABLE.phone.at:[0,0];canvas.dataset.frame=phone?'phone':'table';
+   const distance=(phone?TABLE.phone.across/2:TABLE.across/2/(1-2*TABLE.clear))/Math.tan(THREE.MathUtils.degToRad(17.5));
+   camera.fov=35;camera.near=distance/4;camera.far=distance+TABLE.height+200;camera.position.set(x,y,distance);camera.lookAt(x,y,0);
   }else{
    lay=await flatLay(studio);canvas.dataset.designs=String(lay.count);
    // Overhead, leaned a little toward the viewer so the near edges show navy and amber. The lean makes the near tiles larger, so the aim and distance are stepped until the grid sits centred with its margin of wood on the tighter axis.
@@ -322,4 +463,8 @@ export function installProductDetails(ctx){
   const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target)}},{rootMargin:'240px 0px'});
   shots.forEach(canvas=>observer.observe(canvas));
  }else shots.forEach(enqueue);
+ // The table still frames itself by width, so crossing 700 px draws it again once the queue is free; a still not yet drawn waits for its turn as before.
+ matchMedia(PHONE).addEventListener('change',()=>{
+  for(const canvas of shots)if(canvas.dataset.shot==='gathering'&&canvas.dataset.rendered&&canvas.dataset.rendered!=='error')queue=queue.then(()=>{delete canvas.dataset.rendered;enqueue(canvas)});
+ });
 }
