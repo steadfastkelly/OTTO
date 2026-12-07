@@ -1,6 +1,6 @@
 # Request for quotation: OTTO Mahjong "Vignette" American Mahjong set
 
-Version 1, 7 December 2026. Status: draft for the owner to send. Nothing here has been sent to any factory.
+Version 2, 7 December 2026. Status: draft for the owner to send. Nothing here has been sent to any factory.
 
 ## 1. What we need from you
 
@@ -16,24 +16,54 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 
 ## 2. The tile
 
-Drawing: `tile-section.svg` in this folder.
+Drawing: `tile-section.svg` in this folder. Source: `handoff/OTTO_Tile_Rendering_Specification.md`, section 2 (locked values).
+
+**Shape.** One continuous rounded solid, made of three equal layers. It must not look like three separate rounded blocks.
 
 | Property | Value |
 |---|---|
-| Size | 22.225 × 31.75 × 14 mm (0.875 × 1.250 × 0.551 in) |
-| Build | Three bonded acrylic layers, each 4.667 mm (0.184 in) |
-| Layer 1, face | Ivory, opaque |
-| Layer 2, core | Navy, opaque |
-| Layer 3, back | Warm clear (transparent, slight warm tint) |
-| Between layers 2 and 3 | Thin bronze metallic layer, seen through the clear back |
-| Corners and edges | 2 mm (0.079 in) radius or bevel, all outer edges |
-| Face artwork | Engraved into the ivory, then filled with glossy paint. The paint sits below the face surface (recessed). Not flat UV print. |
-| Artwork height | 24.119 mm (0.950 in), original proportions kept |
-| Back | Our logo, engraved with no paint (blind), on the clear layer |
-| Paint colours | 3: navy, bronze, forest green. Pantone references to follow. |
-| Tolerance wanted | ±0.1 mm on width and height, ±0.15 mm on thickness. Tell us what you can hold. |
+| Width | 22.225 mm (0.875 in) |
+| Height | 31.75 mm (1.250 in) |
+| Thickness | 14 mm (0.5512 in) |
+| Layers | Three, each 14 ÷ 3 = 4.6667 mm (0.1837 in) |
+| Plan corner radius | 2 mm (0.079 in) |
+| Front and back face edges | 2 mm (0.079 in) rounded transition. Not a sharp chamfer. |
+| Seams between layers | Flush. No bevel, gap, step, white line or visible foil. |
+| Flat face area | 18.225 × 27.75 mm (0.718 × 1.093 in) |
 
-Engraving depth is open. Tell us the depth you recommend for a clean paint fill and for the blind logo.
+**Materials, front to back.**
+
+| Layer | Material | Reference colour |
+|---|---|---|
+| 1, front | Ivory acrylic, opaque, polished | #f0e4cf |
+| 2, core | Midnight navy acrylic, opaque, polished | #171839 |
+| Seam between 2 and 3 | Thin reflective bronze coating. Not a fourth layer. | #ac7352 |
+| 3, back | Warm clear acrylic, transparent, polished. The bronze is seen through it. | clear, slight warm tint |
+
+Hex colours are screen references. Pantone references to follow.
+
+**Front artwork.**
+
+| Property | Value |
+|---|---|
+| Method | Engraved inward from the front face, then filled with glossy paint. The paint sits below the surface. Not raised. Not flat print. |
+| Artwork height | 24.119 mm (0.950 in) on every face. Do not round it. |
+| Top and bottom margin | 3.8155 mm (0.150 in) each |
+| Artwork width | Follows each file's own proportions. Never stretch. |
+| Safe area | 17.225 × 26.75 mm (0.678 × 1.053 in). No engraving closer than 2.5 mm (0.098 in) to the edge. |
+| Paint colours | Navy #171839, bronze #a56e54, green #31633d. A few files also contain white; we will confirm if white is painted. |
+| Dragon frames | Red, Green and Soap have a frame with 1.5 mm (0.059 in) outer corners. This is in the files. Do not change it. |
+| Artwork changes | None. No redrawing, font change, resizing of symbols or recolouring. |
+
+**Back.**
+
+| Property | Value |
+|---|---|
+| Mark | Our OTTO mark, centred, 14.224 × 14.224 mm (0.560 in) |
+| Method | Engraved inward into the outside of the clear layer. No paint. |
+| Must not be | Printed, raised, or engraved into the bronze behind the acrylic |
+
+**Not decided. We want your advice.** Engraving depth, shoulder radius, paint thickness, bronze coating method and thickness, and tolerances are all open. Our screen renders use about 0.43 mm (front) and 0.55 mm (back). Those numbers are for pictures only. They are not a production specification.
 
 ## 3. Tiles per set: 160
 
@@ -44,7 +74,7 @@ Engraving depth is open. Tell us the depth you recommend for a clean paint fill 
 | Dragons: Red, Green, Soap (four of each) | 12 | 3 |
 | Flowers 1 to 8 | 8 | 8 |
 | Jokers 1 to 8 | 8 | 8 |
-| Blanks (no face artwork, logo on back) | 8 | 0 |
+| Blanks (front not engraved) | 8 | 0 |
 | **Total** | **160** | **50** |
 
 Artwork is supplied as vector SVG, one file per design. We can also supply AI, PDF or DXF.
@@ -93,11 +123,11 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 
 **Tile**
 4. Can you bond three layers of different acrylic (opaque, opaque, clear) at 4.667 mm each? How do you bond them, and will the bond line show through the clear layer?
-5. How would you make the bronze layer under the clear back: metallic film, paint, foil, or a fourth thin acrylic sheet? Does it change the 14 mm total?
+5. How would you make the thin bronze coating on the seam under the clear back (metallic paint, vacuum coating, film)? It must not add a visible layer, show as foil at the edge, or change the 14 mm total.
 6. Is your colour fill done by hand or by machine? What recess depth do you recommend? Can it be glossy and stay below the surface?
-7. Can you engrave a logo on the clear back with no paint, and keep it clean with no white frosting marks beyond the logo?
-8. What tolerances can you hold on width, height and thickness?
-9. How do you finish the 2 mm edges: CNC, tumbling or hand polish?
+7. Can you engrave our mark into the clear back with no paint, with smooth shoulders, and keep it readable against the bronze? If not, we may consider bronze paint in the mark as a fallback.
+8. What tolerances can you hold on width, height, thickness and artwork position?
+9. How do you make the 2 mm rounded face edges while keeping the two seams flush: CNC, tumbling or hand polish?
 10. Can you match Pantone colours for the ivory and navy sheets? Is there a minimum per sheet colour?
 
 **Commercial**
@@ -118,7 +148,7 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 |---|---|
 | This document as PDF | Ready |
 | Tile drawing (`tile-section.svg`) | Ready, simple. A dimensioned CAD drawing does not exist yet. |
-| 50 artwork SVG files | Ready (`handoff/assets/tiles/`) |
+| 50 artwork SVG files | Ready (`handoff/assets/tiles/`, byte-identical to OTTO_Tiles_R1.5.zip) |
 | Logo vector for the back and the box | Ready |
 | Box fit study as PDF | Ready to export |
 | Pantone references for ivory, navy, bronze, green | **Missing. Owner to choose.** |

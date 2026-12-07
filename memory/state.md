@@ -10,7 +10,8 @@ Last updated: 2026-12-07
 - **Box diagram:** `docs/packaging/index.html`, published as artifact "Vignette Box Anatomy". No open questions.
 - **Landing page:** audited. Only the waitlist is added; other findings open. See audit-2026-12.md.
 - **Waitlist:** header link + form in section 07 (`#waitlist`, logic in `vignette-v4/waitlist.js`). NOT wired: `data-endpoint` on the form is empty, so it sends nothing and says so. Owner must pick a signup tool. Test: `node tools/qa/waitlist.cjs <outdir> 8002`.
-- **Quote pack:** `docs/rfq/README.md` + `tile-section.svg`, drafted, not sent. Missing before sending: Pantone references, NDA, reply-by date.
+- **Tile authority:** `handoff/OTTO_Tile_Rendering_Specification.md` (added 2026-12-07). Checked: `vignette-v4/index.html` geometry and material constants match it; `handoff/assets/tiles/` is byte-identical to OTTO_Tiles_R1.5.zip (sha256 51f28c7d…). Never paraphrase tile specs from memory; copy from section 2 to 5.
+- **Quote pack:** `docs/rfq/README.md` + `tile-section.svg`, version 2 rewritten from the spec, not sent. Missing before sending: Pantone references, NDA, reply-by date.
 - **Suppliers:** website check done, see market.md. Shortlist MALADA, Wetop, Sunday Knight. Nobody contacted.
 
 ## Next steps
