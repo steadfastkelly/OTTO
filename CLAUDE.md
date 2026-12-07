@@ -1,6 +1,6 @@
 # Otto Mahjong / Vignette — project instructions
 
-Read `handoff/HANDOFF.md` in full before edits. If this file is outside a clone, read sibling `HANDOFF.md`. This is a continuation, not a greenfield redesign.
+Read `memory/README.md` first: it is the running playbook (state, owner decisions, working rules, QA, audit, market). Keep it updated in the same commit as any change it describes. Then read `handoff/HANDOFF.md` in full before edits. If this file is outside a clone, read sibling `HANDOFF.md`. This is a continuation, not a greenfield redesign.
 
 - Source: `ottomahjong/website`, pinned candidate `09dd5e63ed7a3c230b8e06c4a1890193cfa1a25c`. Compare baseline `bec0775c8d545648c645f5ca2af233700f9bf29c` in sibling worktree. Main is protected; no push/merge/deployment or structural changes without owner approval.
 - First task: reproduce latest failed Playwright run 47690914773; missing approved `2Bam` runtime asset. Build complete lazy artwork registry from `handoff/assets/tiles/` via `node tools/build-artwork-registry.mjs` (60 approved SVGs), not invented or competitor art. Then repair packaging captures. Do not rewrite the existing renderer or hero.

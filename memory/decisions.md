@@ -1,0 +1,26 @@
+# Owner decisions
+
+Settled by the owner. Do not reopen without new facts.
+
+## Repo and process
+- 2026-12: Push only to steadfastkelly/OTTO. ottomahjong/website is read-only. No PR unless asked.
+- 2026-12: No AI-generated images as implementation evidence. Real browser captures only.
+- 2026-12: Preserve the hero, lighting, materials, engraving, orbital motion, typography, mobile-first composition.
+
+## Box (revision 5)
+Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in mm and inches.
+- Inspiration is the Mahjong Atelier box photo: tiles sit upright in foam as the box opens.
+- 160 tiles, four shrink-wrapped packs of 40, 8 across × 5 deep, two wells × two packs.
+- Box 409 × 213 × 75 mm, navy soft-touch, blind mark outside, "One Table. Three Others." inside the lid.
+- Finger notches on the rear edge only of anything snug in foam.
+- Tray: sleeve (blind-embossed) with four 5×7 in guides, over two navy plastic 5×7 in shufflers; dice pouch with two 16 mm navy dice, bronze pips; four bone silicone rods about 6 in long, drinking-straw thickness; bronze stainless dealer tile 5 mm thick, Otto mark one side, "Dealer" the other.
+- Both a top tray and a leather-look zip pouch. The pouch must carry all 160 tiles.
+- Jokers 1 to 8. Solid flowers only. Spare slots take jokers and blanks (8 blanks).
+- Removed: Charleston coins, paddles, coil collectible.
+
+## Interpretations I made that the owner did not contradict
+- "Rotate tiles 45 degrees" was built as 90 degrees (upright).
+- "Bling embossed" was read as blind embossed.
+
+## Still assumptions, need a factory or sample
+- Shuffler thickness 2.5 mm, rod diameter 6 mm, zip pouch gusset about 56 mm.
