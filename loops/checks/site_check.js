@@ -5,6 +5,12 @@
      node loops/checks/site_check.js --hero 0,0.55,0.9,1  # hero scroll positions to capture (default 0,0.55,1)
      node loops/checks/site_check.js --shots engraving,profile,reverse,family   # also capture these 3D stills alone
      node loops/checks/site_check.js --width 390          # one width only
+     node loops/checks/site_check.js --root /tmp/head --out loops/.out/head   # serve another copy (an untouched HEAD export) and write there
+
+   Each --shots still is saved twice: <width>-still-<name>.png is a screenshot of the element as laid out, and
+   <width>-canvas-<name>.png is the canvas's own pixels (canvas.toDataURL). To prove a still is unchanged, cmp the
+   canvas files of the working tree against the canvas files of a HEAD copy made in the same session. Screenshots
+   shift by a sub-pixel row whenever a section above changes height, so they cannot be byte-compared.
 
    It serves the repo itself on a free port, so no server is needed. WebGL runs in software here and is slow.
    Screenshots go to loops/.out/ (ignored by git). Prints JSON; exits 1 if a width fails.
@@ -13,7 +19,7 @@ const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright');
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
-const root = process.cwd(), out = path.join(root, 'loops', '.out');
+const root = path.resolve(opt('root', process.cwd())), out = path.resolve(opt('out', path.join(process.cwd(), 'loops', '.out')));
 fs.mkdirSync(out, { recursive: true });
 const heroAt = opt('hero', '0,0.55,1').split(',').map(Number);
 const shots = opt('shots', '').split(',').filter(Boolean);
@@ -58,6 +64,8 @@ server.listen(0, '127.0.0.1', async () => {
         await p.waitForFunction(n => ['true', 'error'].includes(document.querySelector(`[data-shot="${n}"]`).dataset.rendered), s, { timeout: 200000 }).catch(() => errors.push(`still "${s}" did not render`));
         await p.waitForTimeout(800); files.push(`${w}-still-${s}.png`);
         await p.locator(`[data-shot="${s}"]`).screenshot({ path: path.join(out, files.at(-1)), timeout: 120000 });
+        const png = await p.evaluate(n => document.querySelector(`[data-shot="${n}"]`).toDataURL('image/png'), s).catch(e => { errors.push(`still "${s}" canvas not readable: ${e.message.split('\n')[0]}`); return ''; });
+        if (png) { files.push(`${w}-canvas-${s}.png`); fs.writeFileSync(path.join(out, files.at(-1)), Buffer.from(png.split(',')[1], 'base64')); }
       }
       await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(1500);
       files.push(`${w}-end.png`); await snap(p, files.at(-1));
@@ -67,7 +75,7 @@ server.listen(0, '127.0.0.1', async () => {
     for (const [shot, value, t] of await p.evaluate(() => window.__stills || []).catch(() => [])) { if (value === 'loading') queued[shot] = t; else { stillSeconds[shot] = +((t - Math.max(queued[shot] ?? t, free)) / 1000).toFixed(1); free = t; } }
     const ok = state.overflow <= 0 && errors.length === 0 && state.failedStills.length === 0;
     if (!ok) report.pass = false;
-    report.widths.push({ width: w, pass: ok, ...state, errors, stillSeconds, screenshots: files.map(f => 'loops/.out/' + f) });
+    report.widths.push({ width: w, pass: ok, ...state, errors, stillSeconds, screenshots: files.map(f => path.relative(process.cwd(), path.join(out, f))) });
     await p.close();
   }
   await browser.close(); server.close();

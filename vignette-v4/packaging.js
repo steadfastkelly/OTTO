@@ -36,8 +36,8 @@ export const trayWells={
 };
 
 let artworkPromise;
-// All 60 approved SVGs, fetched only when a packaging view is first rendered.
-function loadArtwork(){
+// All 60 approved SVGs, fetched only when a view that prints them is first rendered.
+export function loadArtwork(){
  return artworkPromise??=(async()=>{
   const {artworkPacked,artworkNames}=await import('./artwork-registry.js');
   const bytes=Uint8Array.from(atob(artworkPacked),c=>c.charCodeAt(0));
@@ -47,6 +47,18 @@ function loadArtwork(){
   if(missing.length)throw Error('Missing approved artwork '+missing.join(', '));
   return art;
  })();
+}
+
+// Flat print of one approved SVG on an ivory tile face, width pixels wide: the artwork is cropped to its ink, kept at its own aspect and set at the approved artwork height.
+export async function printFace(svg,width){
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+ // The source is scanned at five thirds of the print width, which is 320 px for the box's 192 px prints.
+ const scan=Math.round(width*5/3);
+ const src=document.createElement('canvas');src.width=Math.round(scan*im.naturalWidth/im.naturalHeight);src.height=scan;const sc=src.getContext('2d',{willReadFrequently:true});sc.drawImage(im,0,0,src.width,src.height);const pix=sc.getImageData(0,0,src.width,src.height).data;
+ let x0=src.width,y0=src.height,x1=0,y1=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){const i=(y*src.width+x)*4;if(pix[i+3]>15&&Math.min(pix[i],pix[i+1],pix[i+2])<245){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
+ const c=document.createElement('canvas');c.width=width;c.height=Math.round(width*fit.tileH/fit.tileW);const ctx=c.getContext('2d');ctx.fillStyle='#f0e4cf';ctx.fillRect(0,0,c.width,c.height);const ah=24.119/fit.tileH*c.height,aw=ah*(x1-x0+1)/(y1-y0+1);
+ ctx.drawImage(src,x0,y0,x1-x0+1,y1-y0+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
+ return c;
 }
 
 export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
@@ -107,11 +119,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   async function paint(name){
    if(!name)return shellMats[0][2];
    if(mapCache.has(name))return mapCache.get(name);
-   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art[name]);await im.decode();
-   const src=document.createElement('canvas');src.width=Math.round(320*im.naturalWidth/im.naturalHeight);src.height=320;const sc=src.getContext('2d',{willReadFrequently:true});sc.drawImage(im,0,0,src.width,src.height);const pix=sc.getImageData(0,0,src.width,src.height).data;
-   let x0=src.width,y0=src.height,x1=0,y1=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){const i=(y*src.width+x)*4;if(pix[i+3]>15&&Math.min(pix[i],pix[i+1],pix[i+2])<245){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
-   const c=document.createElement('canvas');c.width=192;c.height=Math.round(192*fit.tileH/fit.tileW);const ctx=c.getContext('2d');ctx.fillStyle='#f0e4cf';ctx.fillRect(0,0,c.width,c.height);const ah=24.119/fit.tileH*c.height,aw=ah*(x1-x0+1)/(y1-y0+1);
-   ctx.drawImage(src,x0,y0,x1-x0+1,y1-y0+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
+   const c=await printFace(art[name],192);
    const map=keep(new THREE.CanvasTexture(c));map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
    const mat=keep(shellMats[0][2].clone());mat.color.set('#ffffff');mat.map=map;mapCache.set(name,mat);return mat;
   }
