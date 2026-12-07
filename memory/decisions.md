@@ -280,3 +280,9 @@ Review of round 2 failed on one point: the 76 tile backs in view measured hue 22
 - The 14 canvases of the seven other stills are byte-identical to the same-session b19bacb export; the four 390 hero frames are byte-identical too.
 - Not cleared: the owner has not seen it. The backs are still darker than the hero's reverse (lightness .58 to .62 against .68 to .79) and a little more golden than the drawing's `#e39a4a`, and they get there by a plate colour that is not the bronze of the hero. The walls are a little uneven: the top and left walls are up to 8 levels lighter than the right and bottom ones. The rest of the earlier lists still stands: the top reads as planks with a line at every joint, dice about 3 px and tiles 4 to 5 px on a phone, no cut mark on the backs, plain chairs, a rug louder than the wood, faint steps in the table's shadow, no racks.
 - Checked in Chromium with software WebGL at 390 and 1440 only. Nothing is claimed about real iPhones.
+
+## Changed 2026-12-07: hero simplified (owner request)
+- Opening angle: owner's chosen view (all three layers showing down the right and bottom edges). Added as an offset of pitch -.54, yaw -.27, roll -.08 at p=0 that eases out by p=.24, so the explode and reverse angles are unchanged.
+- Bottom strip removed on every width: the dimensions row, Tile controls, Reset view, Flip, the tile picker and the Explore slider. Drag to rotate stays. The hero tile is always the Joker. Dimensions still appear lower on the page.
+- Labels: desktop leaders are single straight horizontal lines where spacing allows. A fourth label, "Bronze underlay", points at the plate and carries no measurement (plate thickness is a render choice). Amber detail now reads "Transparent acrylic · 4.667 mm". Phone shows four short labels in a row.
+- Orbit: desktop arc centre lowered from .15 to -.08 of the view height so no tile passes under the logo. Phone arc unchanged.
