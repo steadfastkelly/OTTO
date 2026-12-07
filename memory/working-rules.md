@@ -9,6 +9,6 @@
 - If something is unclear, diagram the question.
 - Loop and check work twice with real captures before presenting.
 - Report defects and unverified items explicitly.
-- Skills: use `unslop-anything` for every code change. It is installed locally at `.claude/skills/unslop-anything` (gitignored); reinstall from the handoff zip if missing.
+- Skills: use `unslop-anything` for every code change. It lives at `.claude/skills/unslop-anything`, tracked in git.
 - Skill repos the owner supplied for reviews: design-taste (taste-design-review, taste-landing-page, taste-accessibility, taste-web-performance, quiet-luxury), immersive-3d-web, 3d-web-pack. Not useful here: firecrawl repo (use the Firecrawl connector instead), dream-loop (needs an AI target image, which is forbidden; sent again 2026-12-07, still left out), agency-agents-app (a Mac app, not a skill), React-based packs.
 - Research: use the Firecrawl connector when asked. Never send the owner's name or email to outside services.

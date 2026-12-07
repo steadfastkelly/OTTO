@@ -16,6 +16,5 @@ What every run of this loop has learned. The planner reads it first, the reviewe
 
 - 3D stills render lazily. A flat brown or tan block in a capture is a still that had not rendered yet, not a design choice.
 - `page.click` can hang under software WebGL. Use `page.evaluate`.
-- `.claude/skills/` is gitignored. The Unslop detector may be missing in a fresh session.
 
 ## Run log
