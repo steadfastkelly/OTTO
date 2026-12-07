@@ -31,7 +31,11 @@ export function installProductDetails(ctx){
    add(hero,-2,1,-14,0,joker);add(hero,0,0,0,0,joker);add(hero,2,-1,14,0,joker);
    floorZ=-21;camera.position.set(60,-42,67);camera.lookAt(0,0,0);camera.fov=40;
   }else if(reverse){
-   const tile=add(hero,0,0,0,-.12,joker);tile.rotation.y=Math.PI;camera.position.set(18,-12,47);camera.lookAt(0,0,4);camera.fov=35;
+   // The light path through the amber follows model scale, so the reverse is shot at the hero's desktop scale with the set-up scaled to keep the framing.
+   const s=.74,tile=add(hero,0,0,0,-.12,joker);tile.rotation.y=Math.PI;tile.scale.setScalar(s);
+   // The bronze coating is double-sided and shadowed itself under this key; the flag is per mesh, the shared bronze is untouched.
+   tile.children[0].children[2].children[1].receiveShadow=false;
+   floorZ=-7*s;camera.position.set(18*s,-12*s,47*s);camera.lookAt(0,0,4*s);camera.fov=35;
   }else if(packaging){
    packageModel=await makePackaging({THREE,studio,hero,geos,markImage,shot:name});floorZ=0;camera.far=1800;
    camera.up.set(0,0,1);
@@ -44,7 +48,8 @@ export function installProductDetails(ctx){
   camera.updateProjectionMatrix();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(packaging?2000:480,packaging?2000:480),new THREE.MeshStandardMaterial({color:surface,roughness:.89,metalness:0}));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
-  const key=new THREE.DirectionalLight('#fff1df',reverse?3.0:2.5);key.position.set(40,48,38);
+  const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:2.5);key.position.set(40,48,38);
+  if(reverse)key.position.set(-26,17,67);
   // The box is photographed from the front, so its key light comes over the camera's left shoulder.
   if(packaging)key.position.set(-300,-360,640);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);

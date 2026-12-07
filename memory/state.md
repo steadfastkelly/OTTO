@@ -34,7 +34,7 @@ Last updated: 2026-12-07
 - Site-wide aesthetic pass: done and captured in two loops at 390 and 1440 (see decisions.md, 2026-12-07). Private preview refreshed.
 
 ## Priority queue for unattended work (set 2026-12-07, owner may reorder)
-1. tile-render loop: the "reverse" still in section 03 reads dark red-brown; make it read amber over bronze like the hero reverse.
+1. tile-render loop: the "reverse" still in section 03 reads dark red-brown; make it read amber over bronze like the hero reverse. DONE 2026-12-07, met in round 1.
 2. tile-render loop: faint rectangular frame on the tile back and jagged edges on the mark.
 3. page-build loop: walnut tabletop ground under the tiles in 04 and under the box in 05, drawn as a 3D material, no photos.
 4. Direct fixes: 768 px capture and tablet hero check; remaining items in `memory/audit-2026-12.md`.

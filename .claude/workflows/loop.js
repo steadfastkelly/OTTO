@@ -7,7 +7,7 @@ export const meta = {
     { title: 'Build', detail: 'loop-builder fixes the last findings, then follows the plan' },
     { title: 'Review', detail: 'loop-reviewer runs every check cold' },
     { title: 'Remember', detail: 'loop-scribe updates loops/memory/<recipe>.md' },
-    { title: 'Ship', detail: 'commit and push to the working branch. No PR, no merge' },
+    { title: 'Ship', detail: 'hand the evidence back; the starting session commits and pushes. No PR, no merge' },
   ],
 }
 
@@ -112,15 +112,9 @@ while (round < MAX) {
 phase('Ship')
 const met = !!(verdict && verdict.met)
 const evidence = verdict ? verdict.results.map(r => `| ${r.id} | ${r.pass ? 'Pass' : 'Fail'} | ${r.evidence.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 220)} |`).join('\n') : ''
-const shipped = await role('loop-builder',
-  `Ship the ${A.recipe} loop. You are running its ship step, so committing and pushing are allowed now. Pull requests and merging are not.\n` +
-  `1. Stay on the current branch. It must be claude/bold-gauss-82b895. If it is main or anything else, stop and say so.\n` +
-  `2. Stage only the files this loop changed (git status) plus ${MEMORY}. Commit with a plain message describing the change${met ? '' : ', starting "[Stopped at round limit]"'}; end it with any commit trailer the session requires.\n` +
-  `3. Push with git push -u origin claude/bold-gauss-82b895, retrying up to 4 times on network errors.\n` +
-  `4. Never open a pull request, never merge, never force-push, never push to main, never publish or deploy.\n` +
-  `Return the commit hash and this report:\n- the goal: ${plan.goal}\n- ${met ? `goal met in round ${round}` : `stopped after ${round} rounds without meeting the goal`}\n` +
+// Sub-agents are not allowed to commit or push here, so the session that started the loop does it after reading this report.
+const shipped = `NOT COMMITTED. The session that ran this loop must now: look at the captures in loops/.out/, then stage the changed files plus ${MEMORY}, commit${met ? '' : ' with a message starting "[Stopped at round limit]"'} and push to claude/bold-gauss-82b895. No pull request, no merge, no deploy.\n` +
   `| Check | Result | Evidence |\n|---|---|---|\n${evidence}\n` +
-  `${met ? '' : `Open failures:\n${verdict ? verdict.failures.map(f => `- ${f.what} (${f.where})`).join('\n') : 'no verdict'}\n`}`,
-  { label: 'ship', phase: 'Ship' })
+  `${met ? '' : `Open failures:\n${verdict ? verdict.failures.map(f => `- ${f.what} (${f.where})`).join('\n') : 'no verdict'}\n`}`
 
 return { recipe: A.recipe, goal: plan.goal, met, rounds: round, history, shipped: typeof shipped === 'string' ? shipped : shipped }

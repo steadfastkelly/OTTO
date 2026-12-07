@@ -10,7 +10,7 @@ A loop takes one large goal, works on it without the owner, and pushes one commi
 2. **Roles:** planner plans, builder builds, reviewer checks cold without the builder's reasoning, scribe records what was learned (`.claude/agents/loop-*.md`).
 3. **Rounds:** build, review, fix. Stops when every check passes with evidence, or at the round limit (3, at most 5).
 4. **Memory:** `loops/memory/<recipe>.md` is read first and updated every round.
-5. **End:** one commit, pushed to the working branch. No pull request, no merge, no deploy.
+5. **End:** the loop hands back its evidence table. The session that started it looks at the captures, then makes one commit and pushes it to the working branch. Sub-agents cannot commit here. No pull request, no merge, no deploy.
 
 ## Run one
 

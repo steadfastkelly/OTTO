@@ -49,7 +49,14 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 ## Amber back and warm site pass, owner-approved 2026-12-07
 - Owner chose AMBER for the back layer over the locked "warm clear". Geometry unchanged: three equal layers, thin bronze coating, no fourth layer (my reading of a one-word answer; the owner's concept renders also show a separate copper plate, which was NOT adopted).
 - Code: `glass` attenuation `#eb9a45` / 20, `glassEdge` 8 plus emissive `#a8500f` .3, `reverse` 15. Spec doc, RFQ, CLAUDE.md and chart updated.
-- Open: the macro "reverse" still in section 03 reads dark red-brown under its own lighting. Not fixed.
+- Fixed 2026-12-07 (tile-render loop, round 1): the macro "reverse" still in section 03 read dark red-brown. Cause found by capture: the still's key light at (40,48,38) sat far from the mirror direction of the camera off the back face, so the satin bronze (metalness 1) returned almost no light; the vertical stripes were the bronze brush texture seen in that dim light, not shadow acne. Changes are in `vignette-v4/product-details.js`, reverse shot only; the hero, `index.html` and the shared glass, glassEdge, reverse and bronze materials are untouched.
+  - Key light position (40,48,38) to (-26,17,67), which is the camera mirror direction (-18,12,47) kept at about the old distance.
+  - Key light intensity 3.0 to 1.7 (at 3.0 the mark floor and face centre went toward cream; 1.9 was still paler than the hero).
+  - Bronze coating mesh on the cloned tile: receiveShadow true to false. With the key aimed correctly the double-sided coating still shadowed itself (bias -.000055, normalBias .009 unchanged) and the face read about 20 levels darker. Per-mesh flag only.
+  - Tile scale 1 to .74 (the desktop hero scale), so the path through the amber matches the hero. Measured effect is small (slightly less saturated than at scale 1). Framing kept by scaling the set-up: camera (18,-12,47) to (13.32,-8.88,34.78); look-at (0,0,4) to (0,0,2.96); floor -7 to -5.18.
+  - Unchanged: fov 35, tile rotation, rim 1.5, fill .85, ambient .12, shadow bias and normalBias, shadow camera extent 40, exposure, environment.
+  - The specification's section 9 table row for the reverse still (camera (18,-12,47), look-at (0,0,4)) is superseded by this entry. The specification file itself was not edited.
+  - Checked in Chromium with software WebGL at 390 and 1440 only. Nothing is claimed about real iPhones.
 - Hero cloth folds recoloured from violet to navy (red channel no longer above green).
 - Site pass: light grounds lead (03 ivory, 04 tan, 07 ivory, 08 tan); navy only for hero, box section and footer; 06 forest green. One Cormorant heading system. Dimensions now appear only in the hero bar and section 07, with inches. FAQ "dimensions" replaced by "What is in the set?".
 - New brand patterns: windowpane (32 mm module) and herringbone (6 mm), files in `docs/packaging/patterns/`. On the site: windowpane rug in the new section 06 illustration, herringbone strip above the footer. The 06 illustration is new artwork drawn in code, pending owner sign-off.
