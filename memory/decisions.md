@@ -31,3 +31,14 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 3. `handoff/OTTO_Vignette_Technical_Handoff.md`: V4 baseline, file map, scroll and orbit math, brand tokens (section 11), QA gate. Its packaging fit table (370.55 × 247.85 × 69 mm box) is the old candidate and is superseded by owner-approved revision 5 in `docs/packaging/`.
 4. `handoff/reference/style.css`: shared OTTO brand stylesheet v7. V4's Cormorant headings and warmer ivory are intentional overrides.
 - That handoff says "no fake waitlist" and no CTA before price is confirmed. The owner approved a waitlist on 2026-12-07; it is built unwired and says so. It must stay off the public site until wired, and must not promise a price or date.
+
+## Mobile first, and desktop hero size (owner, 2026-12-07)
+- Design and check phones first. Desktop is the secondary layout.
+- Desktop hero tile is 30% smaller than before: scale `.74` (was `1.06`) in `frame()`. Mobile fit formula unchanged.
+
+## Clear back fix, approved 2026-12-07 (changes CODE values in the tile spec)
+- `glassEdge`: clear-layer side walls only. `attenuationDistance` 8, `envMapIntensity` .26. Cause of the white edge was the side wall mirroring the bright studio panels.
+- `reverse` cap `attenuationDistance` 17.5 (light crosses the layer twice).
+- Bronze stripe texture amplitudes 8/4 lowered to 3/1.5.
+- New: the mark shades the bronze below it (`otto-underlay-mark-shadow-v1`, 38% max, offset along the light, back face only).
+- Geometry, artwork, lighting, engraving depths and motion untouched.

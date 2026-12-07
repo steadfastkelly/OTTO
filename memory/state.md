@@ -20,7 +20,7 @@ Last updated: 2026-12-07
 3. Pause render polish until a physical sample exists.
 
 ## Known defects
-- Clear acrylic back reads opaque brown in hero/reverse and pale in the Set. Touches hero materials, needs explicit approval.
+- Clear back: edge and depth fixed 2026-12-07 (see decisions.md). Still open: the back clips toward cream at full reverse on the lit corner; a faint rectangular frame from the recessed-cap ring shows on the back; the macro `reverse` still is dark brown. Fixing the clipping means changing hero lighting, not approved.
 - Packaging: box reads near-black not navy, soft goods look fake, tray contents too small to read, closed shot letterboxed on mobile.
 - QA workflow assertions updated for the new box but not run in CI.
 - Unslop detector: glow shadow (old, not triaged) and tracked-caps label on the header waitlist link (kept on purpose, it matches "VIGNETTE / 01" beside it).
