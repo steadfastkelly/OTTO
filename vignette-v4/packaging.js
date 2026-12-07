@@ -132,7 +132,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
    // All 160 tiles use the approved three-layer exterior geometry.
    for(const [name,items] of buckets)instances(geos[0],[shellMats[0][0],shellMats[0][1],mapCache.get(name)||shellMats[0][2]],items);
    instances(geos[1],shellMats[1],positions);instances(geos[2],shellMats[2],positions,false);
-   instances(bronze.geometry,bronze.material,positions.map(item=>({p:item.p.clone().add(bronze.position)})),false);
+   instances(bronze.geometry,bronze.material,positions,false);
    if(faces)add(pack,new THREE.BoxGeometry(fit.packW,fit.packH,fit.packHeight),film,0,0,fit.packHeight/2,false);
   }
  }

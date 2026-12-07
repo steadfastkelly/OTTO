@@ -114,3 +114,17 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 
 ## Mood targets allowed, owner 2026-12-07
 - Owner: "Loosen the rule: use my concept renders as mood targets." The three renders are in `handoff/reference/mood/`. Scope is look only: light, colour, gloss, mood. Not geometry, not the separate copper plate, not the mark's shape. Details and the owner's verdicts live in `memory/taste.md`, which every loop reviewer reads.
+
+### Changed 2026-12-07 (owner request with preview comments): visible bronze plate and frosted amber
+Owner: "The amber tile material is missing the thin bronze underlay... add this... everywhere. A slight frosted look to the amber acrylic."
+| Value | Old | New |
+|---|---|---|
+| Underlay shape | flat sheet, full outline, no thickness | plate 0.3 mm (0.012 in) thick, pulled in 0.8 mm (0.031 in) from the edge, set into the underside of the amber layer |
+| Bronze colour / roughness / envMapIntensity | #ac7352 / .62 / .68 | #b87a52 / .46 / .9, stronger brushed grain |
+| Amber back face roughness (frost) | .075 flat, +.105 in the groove | .22 flat, +.08 in the groove |
+| Exploded view | plate moves with amber | plate lifts 1.8 mm off the amber at full explode |
+| Engraving still camera | (17,-11,57) | (10,-9,34), macro |
+| Still canvases | object-fit contain (bands) | cover; package-closed canvas 800 x 600 |
+| Footer weave | 24 px tile clipped at its top edge, strip height varied | tile repeats cleanly, strip 48 px |
+Overall tile stays 22.225 x 31.75 x 14 mm with three equal layers; the plate sits inside the amber layer. Plate thickness, inset and how it is made (foil, PVD or sheet) are render choices, not factory specs: ask the factory.
+Checked in Chromium with software WebGL at 390 and 1440, three capture rounds. Not cleared: bronze reads dark brown from the front in the exploded view; bright spot on the bronze in the reverse still; not seen on a real iPhone.

@@ -45,3 +45,11 @@ Blocked on the owner: Pantones, signup tool for the waitlist, white paint questi
 Public link (owner switched on 2026-12-07): GitHub Pages serves this branch at https://steadfastkelly.github.io/OTTO/vignette-v4/ and updates on every push. The page carries `noindex` until the owner says it is ready. Every push is now public, so nothing that failed review goes on the branch.
 
 Overnight run 2026-12-07 finished: queue items 1 to 4 are closed as described above. No loop is running. Next unattended work is item 5 only; everything else waits on the owner.
+
+## Owner comments on the preview, 2026-12-07 (new queue, replaces the finished one)
+Done: bronze plate and frosted amber on every tile; engraving still macro and its background bands; footer weave seam.
+1. Hero stalls on first scroll on the owner's iPhone, then the second half arrives at once. Likely cause: `prepareSet()` and the stills build on the main thread at p > .35. Fix before more visuals.
+2. Section 04: flat lay of the tiles on the same walnut table as the box (owner comment). Needs the walnut scale fixed first; it striped at 1440 last time.
+3. Section 06: replace the drawn overhead table with a 3D render (owner comment).
+4. Section 05 pouch: owner wants a bag with a top zip and a bronze bar pull engraved "Vignette". The fabric word in the comment is unclear ("baby tweet"); ask. Changes approved packaging, so the spec in `docs/packaging/` must change with it.
+5. Headings: owner asks to consider a mid-century typeface for h1 to h3. Offer options; Cormorant stays until chosen.

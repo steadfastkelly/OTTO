@@ -54,7 +54,7 @@ export function installProductDetails(ctx){
   const root=original.root.clone(true);
   root.visible=true;root.position.set(0,0,0);root.scale.setScalar(1);root.quaternion.identity();
   const spin=root.children[0];spin.quaternion.identity();
-  spin.children.forEach(layer=>layer.position.set(0,0,0));
+  spin.children.forEach(layer=>layer.position.set(0,0,0));spin.children[2].children[1].position.set(0,0,0);
   if(front){spin.children[0].children[1].geometry=front.cap;spin.children[0].children[1].material=front.material}
   return root;
  }
@@ -72,7 +72,7 @@ export function installProductDetails(ctx){
   let floorZ=-7,packageModel=null;
   if(name==='engraving'){
    add(hero,0,0,0,-.12,joker);
-   camera.position.set(17,-11,57);camera.lookAt(0,0,3);camera.fov=36;
+   camera.position.set(10,-9,34);camera.lookAt(0,-1,3);camera.fov=36;
   }else if(name==='profile'){
    add(hero,-2,1,-14,0,joker);add(hero,0,0,0,0,joker);add(hero,2,-1,14,0,joker);
    floorZ=-21;camera.position.set(60,-42,67);camera.lookAt(0,0,0);camera.fov=40;
