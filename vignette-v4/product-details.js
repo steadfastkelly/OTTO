@@ -1,8 +1,8 @@
 import { makePackaging, packManifest, loadArtwork, printFace, fit } from './packaging.js';
 // Walnut tabletop drawn in code, no photograph. One tile is 768 mm along the grain and 384 mm across it, so the box stills and the flat lay show the same table at the same scale.
 const WALNUT={along:768,across:384,tone:'#78523a'};
-// Flat lay of the set, in millimetres: tile pitch and nine tiles in the longest line. Each layout has a canvas size, a column pitch, the least wood left around the grid and the camera's lean in radians; the phone's is tighter and flatter so its tiles stay readable. print is the face texture width.
-const LAY={pitchY:34,slots:9,wide:{size:[1600,1120],pitchX:24.5,margin:13,tilt:.1},tall:{size:[1000,2060],pitchX:23.8,margin:6,tilt:.04},print:320};
+// Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians. print is the face texture width.
+const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:.1,print:320},BLANK='Blank',BACK='Back';
 // fine doubles the texels across the grain for the flat lay, which sees the table from much closer than the box stills do.
 function drawWalnut(fine){
  const N=1024,M=fine?2*N:N,colour=document.createElement('canvas'),relief=document.createElement('canvas');
@@ -53,7 +53,6 @@ function drawWalnut(fine){
 export function installProductDetails(ctx){
  const {THREE,renderer,scene,cam,hero,face,geos,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,bevelSeamMix,markDirty}=ctx;
  const shots=[...document.querySelectorAll('.product-shot')];
- const phone=matchMedia('(max-width:700px)');
  let queue=Promise.resolve(),walnut=null;
  // The coarse pair is built once on first use and shared by the three box stills. The fine pair is twice the size, so the flat lay builds it for its one render and disposes it.
  function walnutMaps(fine){
@@ -66,46 +65,46 @@ export function installProductDetails(ctx){
   if(!fine)walnut=maps;
   return maps;
  }
- // One tile of each design in the set, face up, a line per family. The list is read from the pack manifest, so the picture cannot drift from what the box holds.
- async function flatLay(studio,tall){
+ // The set in four lines of ten: each suit one to nine with its Dragon, then the Winds, two Flowers, two Jokers, a blank and one tile turned over to show its back.
+ async function flatLay(studio){
   const art=await loadArtwork();
-  const names=[...new Set(Object.values(packManifest).flat())].filter(Boolean),missing=names.filter(name=>!art[name]);
-  if(names.length!==50||missing.length)throw Error('The set should hold 50 designs with approved artwork: found '+names.length+(missing.length?', missing '+missing.join(', '):''));
-  const ending=suffix=>names.filter(name=>name.endsWith(suffix)),starting=prefix=>names.filter(name=>name.startsWith(prefix));
-  const dragons=ending('Dragon'),soap=dragons.filter(name=>name.startsWith('Soap')),framed=dragons.filter(name=>!soap.includes(name));
-  // Winds and Dragons share one line of nine: four Winds, a gap, the two framed Dragons, a gap, Soap.
-  const lines=[ending('Crak'),ending('Bam'),ending('Dot'),[...ending('Wind'),null,...framed,null,...soap],starting('Flower'),starting('Joker')];
-  const placed=lines.flat().filter(Boolean);
-  if(placed.length!==50||new Set(placed).size!==50||lines.some(line=>line.length>LAY.slots))throw Error('Flat lay families do not cover the set');
-  // Wide screens get a line per row. Phones get the transpose, a line per column, so each tile stays large enough to read.
-  const shape=tall?LAY.tall:LAY.wide,items=[];
-  lines.forEach((line,l)=>line.forEach((name,i)=>{
-   if(!name)return;
-   const along=i-(line.length-1)/2,cross=(lines.length-1)/2-l;
-   items.push({name,x:(tall?-cross:along)*shape.pitchX,y:(tall?-along:cross)*LAY.pitchY});
-  }));
-  const across=tall?lines.length:LAY.slots,down=tall?LAY.slots:lines.length;
+  const suit=(name,last)=>[...Array.from({length:9},(_,i)=>i+1+name),last];
+  const lines=[suit('Crak','RedDragon'),suit('Bam','GreenDragon'),suit('Dot','SoapDragon'),['NorthWind','EastWind','WestWind','SouthWind','Flower1','Flower2','Joker1','Joker2',BLANK,BACK]];
+  const inSet=new Set(Object.values(packManifest).flat()),missing=lines.flat().filter(name=>name!==BLANK&&name!==BACK&&!(art[name]&&inSet.has(name)));
+  if(missing.length)throw Error('Flat lay names without approved artwork in the set: '+missing.join(', '));
+  const items=[];
+  lines.forEach((line,l)=>line.forEach((name,i)=>items.push({name,x:(i-(line.length-1)/2)*LAY.pitchX,y:((lines.length-1)/2-l)*LAY.pitchY})));
+  const faceUp=items.filter(item=>item.name!==BACK),turned=items.find(item=>item.name===BACK);
   const group=new THREE.Group(),owned=[],dispose=()=>{for(const item of owned)item.dispose()};
   try{
-   // The hero's own shell materials and bronze plate. Each face is a flat print of its approved SVG on a copy of the ivory cap material.
+   // The hero's own shell materials and bronze plate. Each face is a flat print of its approved SVG on a copy of the ivory cap material; the blank keeps the plain ivory cap.
    const shell=hero.layers.map(layer=>layer.children[0].material),bronze=hero.layers[2].children[1];
    const anisotropy=renderer.capabilities.getMaxAnisotropy();
-   for(const item of items){
-    const map=new THREE.CanvasTexture(await printFace(art[item.name],LAY.print));owned.push(map);
-    map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=anisotropy;
-    const front=shell[0][2].clone();owned.push(front);front.color.set('#ffffff');front.map=map;
+   for(const item of faceUp){
+    let front=shell[0][2];
+    if(item.name!==BLANK){
+     const map=new THREE.CanvasTexture(await printFace(art[item.name],LAY.print));owned.push(map);
+     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=anisotropy;
+     front=shell[0][2].clone();owned.push(front);front.color.set('#ffffff');front.map=map;
+    }
     const ivory=new THREE.Mesh(geos[0],[shell[0][0],shell[0][1],front]);ivory.position.set(item.x,item.y,0);ivory.castShadow=ivory.receiveShadow=true;group.add(ivory);
    }
    const matrix=new THREE.Matrix4();
    const instances=(geometry,material,shadow)=>{
-    const mesh=new THREE.InstancedMesh(geometry,material,items.length);owned.push(mesh);
-    items.forEach((item,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(item.x,item.y,0)));
+    const mesh=new THREE.InstancedMesh(geometry,material,faceUp.length);owned.push(mesh);
+    faceUp.forEach((item,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(item.x,item.y,0)));
     mesh.castShadow=shadow;mesh.receiveShadow=true;group.add(mesh);
    };
    instances(geos[1],shell[1],true);instances(geos[2],shell[2],false);instances(bronze.geometry,bronze.material,false);
+   // The turned tile is the hero tile itself, so its back carries the real bronze plate and cut mark.
+   const back=cloneTile(hero);back.position.set(turned.x,turned.y,0);back.rotation.y=Math.PI;
+   // As in the reverse still, the double-sided bronze plate would shadow itself under the key; the flag is per mesh.
+   const plate=back.children[0].children[2].children[1];plate.receiveShadow=false;
+   // Seen from straight above, a fully metallic plate only mirrors the dim room. This copy takes some of the key as diffuse light so the back reads amber over bronze, as it does in the hero.
+   plate.material=bronze.material.clone();owned.push(plate.material);plate.material.metalness=.55;group.add(back);
   }catch(e){dispose();throw e}
   studio.add(group);
-  return {count:items.length,shape,width:(across-1)*shape.pitchX+fit.tileW,height:(down-1)*LAY.pitchY+fit.tileH,dispose};
+  return {count:items.length,width:(lines[0].length-1)*LAY.pitchX+fit.tileW,height:(lines.length-1)*LAY.pitchY+fit.tileH,dispose};
  }
  function cloneTile(original,front){
   const root=original.root.clone(true);
@@ -118,9 +117,6 @@ export function installProductDetails(ctx){
  async function capture(canvas){
   const name=canvas.dataset.shot;
   const packaging=name.startsWith('package-'),flat=name==='family',reverse=name==='reverse';
-  // The flat lay's canvas follows the layout, so it is sized before the camera reads its shape.
-  const tall=flat&&phone.matches;
-  if(flat)[canvas.width,canvas.height]=(tall?LAY.tall:LAY.wide).size;
   const joker=flat?null:await face('Joker1');
   const studio=new THREE.Scene();studio.environment=scene.environment;
   const surface=packaging||flat?WALNUT.tone:'#cbb89c';
@@ -146,9 +142,9 @@ export function installProductDetails(ctx){
    camera.up.set(0,0,1);
    if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
   }else{
-   lay=await flatLay(studio,tall);canvas.dataset.designs=String(lay.count);
+   lay=await flatLay(studio);canvas.dataset.designs=String(lay.count);
    // Overhead, leaned a little toward the viewer so the near edges show navy and amber. The lean makes the near tiles larger, so the aim and distance are stepped until the grid sits centred with its margin of wood on the tighter axis.
-   const {margin,tilt}=lay.shape,a=lay.width/2,b=lay.height/2,corner=new THREE.Vector3();
+   const {margin,tilt}=LAY,a=lay.width/2,b=lay.height/2,corner=new THREE.Vector3();
    camera.far=1200;camera.fov=35;camera.updateProjectionMatrix();
    let distance=b/Math.tan(THREE.MathUtils.degToRad(17.5)),aim=0;
    for(let pass=0;pass<12;pass++){
@@ -222,10 +218,4 @@ export function installProductDetails(ctx){
   const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target)}},{rootMargin:'240px 0px'});
   shots.forEach(canvas=>observer.observe(canvas));
  }else shots.forEach(enqueue);
- // The flat lay has a wide and a tall layout. When a phone is turned or a window crosses 700 px, a lay that was already drawn is drawn again in the other one.
- phone.addEventListener('change',()=>{
-  const canvas=shots.find(shot=>shot.dataset.shot==='family');
-  if(!canvas?.dataset.rendered)return;
-  queue=queue.then(()=>{if(canvas.dataset.rendered==='error')return;delete canvas.dataset.rendered;enqueue(canvas)});
- });
 }
