@@ -42,3 +42,6 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 - Bronze stripe texture amplitudes 8/4 lowered to 3/1.5.
 - New: the mark shades the bronze below it (`otto-underlay-mark-shadow-v1`, 38% max, offset along the light, back face only).
 - Geometry, artwork, lighting, engraving depths and motion untouched.
+- 2026-12-07, owner: "I just want a stable, realistic, smooth 3D render like fragment.im's hero." Free hand on method. Target look = owner's phone screenshots of the earlier build: satin mid-tone bronze, amber glass edge, crisp mark.
+- Bronze base roughness .32 to .62 (satin). This removed the clipping at full reverse without touching lights.
+- WebGL context loss: status message, then reload on restore (`tools/qa/context-loss.cjs`).
