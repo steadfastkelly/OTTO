@@ -31,4 +31,4 @@ Last updated: 2026-12-07
 ## Design skills (installed 2026-12-07)
 - `.claude/skills/` is gitignored, so this install lasts for the session only; the owner's two zips must be re-attached or the ignore rule changed to keep them. It holds the two taste packs: `design-taste` plus 23 companions (quiet-luxury, retro-print, taste-design-review, and so on) and `design-taste-frontend` (tasteskill 2.5.1, without its 38 MB starter `assets/` kit).
 - Use them as an audit and checklist on the existing page. `design-taste-frontend` is a build-from-scratch kit; its starter and "deal" steps conflict with the no-redesign rule, so do not run them here.
-- Site-wide aesthetic pass: audit captured at 1440 and 390, direction proposed, awaiting owner approval. No page edits made yet.
+- Site-wide aesthetic pass: done and captured in two loops at 390 and 1440 (see decisions.md, 2026-12-07). Private preview refreshed.

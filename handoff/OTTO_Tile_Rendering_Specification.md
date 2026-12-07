@@ -1,3 +1,5 @@
+> OWNER AMENDMENT, 2026-12-07: the back layer is transparent AMBER acrylic, not warm clear. Geometry is unchanged: three equal layers, bronze stays a thin coating, no fourth layer. Wherever this document says "warm clear" or "clear acrylic", read amber. Current code values: `glass` attenuation colour `#eb9a45`, distance 20; `glassEdge` distance 8 with emissive `#a8500f` at .3; `reverse` distance 15.
+
 # Otto Mahjong / Vignette
 
 Master tile geometry, material, lighting and rendering specification
@@ -173,8 +175,8 @@ Do not carry forward the earlier shader which suppressed paint reflections (prev
 |IOR                       |1.49                         |not applicable                      |
 |Roughness                 |.065                         |initialized .22, **overwritten .32**|
 |Thickness for transmission|L = 4.6666667                |none                                |
-|Attenuation color         |`#f7c99c`                    |none                                |
-|Attenuation distance      |35 scene units               |none                                |
+|Attenuation color         |`#eb9a45` (amber, was `#f7c99c`)|none                                |
+|Attenuation distance      |20 scene units (was 35)      |none                                |
 |Clearcoat                 |.12                          |not applicable                      |
 |Clearcoat roughness       |.095                         |not applicable                      |
 |Environment intensity     |.87                          |.68                                 |

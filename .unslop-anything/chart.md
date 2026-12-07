@@ -5,7 +5,7 @@ Vignette landing page, plain HTML/CSS/JavaScript, Three.js and GSAP. Mobile firs
 
 ## Accepted brand decisions
 - Original Otto marks and approved SVGs only. No competitor artwork, photography, or packaging represented as Otto product.
-- Ivory, midnight navy, warm clear acrylic, bronze underlay; approved exterior geometry 22.225 x 31.75 x 14 mm, 2 mm corner radius and bevel, three equal layers. Rendering recess depths are not manufacturing dimensions.
+- Ivory, midnight navy, transparent amber acrylic (owner change 2026-12-07, was warm clear), bronze underlay; approved exterior geometry 22.225 x 31.75 x 14 mm, 2 mm corner radius and bevel, three equal layers. Rendering recess depths are not manufacturing dimensions.
 - Jost and Cormorant Garamond, warm directional studio lighting, editorial spacing. Existing tracked chapter labels are intentional.
 - Existing hero interaction, orbital handoff and native scroll release are protected. On mobile keep tile silhouettes clear of the logo.
 - No invented product contents, testimonials, price, purchase destination or packaging specifications.

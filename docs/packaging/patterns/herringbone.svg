@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96mm" height="96mm" viewBox="0 0 96 96">
+<title>OTTO herringbone weave reference. Repeat module 6 mm wide, 6 mm tall. Bronze yarn on walnut yarn, 1 mm rib.</title>
+<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#6a3d22"/><path d="M-.5 3.5 3 0l3.5 3.5M-.5 6.5 3 3l3.5 3.5" fill="none" stroke="#ac7352" stroke-width="1"/></pattern></defs>
+<rect width="96" height="96" fill="url(#h)"/>
+</svg>

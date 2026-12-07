@@ -38,7 +38,7 @@ Drawing: `tile-section.svg` in this folder. Source: `handoff/OTTO_Tile_Rendering
 | 1, front | Ivory acrylic, opaque, polished | #f0e4cf |
 | 2, core | Midnight navy acrylic, opaque, polished | #171839 |
 | Seam between 2 and 3 | Thin reflective bronze coating. Not a fourth layer. | #ac7352 |
-| 3, back | Warm clear acrylic, transparent, polished. The bronze is seen through it. | clear, slight warm tint |
+| 3, back | Amber acrylic, transparent, polished. The bronze is seen through it. | transparent amber, about #eb9a45 |
 
 Hex colours are screen references. Pantone references to follow.
 
@@ -97,6 +97,8 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 | Tile pouch | Flat zip pouch, 360 × 195 mm (14.17 × 7.68 in), holds all 160 tiles |
 
 Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is standard for you.
+
+**Premium version.** Please also price the upgraded materials and finishes in `docs/packaging/premium-spec.md`, one price per line. Sizes are the same as above.
 
 ## 5. Options to price
 

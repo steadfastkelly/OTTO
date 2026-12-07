@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128mm" height="128mm" viewBox="0 0 128 128">
+<title>OTTO windowpane pattern. Repeat module 32 mm. Navy block 20 mm, ivory ground, bronze line 1.25 mm.</title>
+<defs><pattern id="w" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#f0e4cf"/><rect x="6" y="6" width="20" height="20" fill="#171839"/><path d="M0 0H32M0 0V32" stroke="#ac7352" stroke-width="1.25"/></pattern></defs>
+<rect width="128" height="128" fill="url(#w)"/>
+</svg>

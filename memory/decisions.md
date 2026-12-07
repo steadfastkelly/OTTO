@@ -45,3 +45,12 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 - 2026-12-07, owner: "I just want a stable, realistic, smooth 3D render like fragment.im's hero." Free hand on method. Target look = owner's phone screenshots of the earlier build: satin mid-tone bronze, amber glass edge, crisp mark.
 - Bronze base roughness .32 to .62 (satin). This removed the clipping at full reverse without touching lights.
 - WebGL context loss: status message, then reload on restore (`tools/qa/context-loss.cjs`).
+
+## Amber back and warm site pass, owner-approved 2026-12-07
+- Owner chose AMBER for the back layer over the locked "warm clear". Geometry unchanged: three equal layers, thin bronze coating, no fourth layer (my reading of a one-word answer; the owner's concept renders also show a separate copper plate, which was NOT adopted).
+- Code: `glass` attenuation `#eb9a45` / 20, `glassEdge` 8 plus emissive `#a8500f` .3, `reverse` 15. Spec doc, RFQ, CLAUDE.md and chart updated.
+- Open: the macro "reverse" still in section 03 reads dark red-brown under its own lighting. Not fixed.
+- Hero cloth folds recoloured from violet to navy (red channel no longer above green).
+- Site pass: light grounds lead (03 ivory, 04 tan, 07 ivory, 08 tan); navy only for hero, box section and footer; 06 forest green. One Cormorant heading system. Dimensions now appear only in the hero bar and section 07, with inches. FAQ "dimensions" replaced by "What is in the set?".
+- New brand patterns: windowpane (32 mm module) and herringbone (6 mm), files in `docs/packaging/patterns/`. On the site: windowpane rug in the new section 06 illustration, herringbone strip above the footer. The 06 illustration is new artwork drawn in code, pending owner sign-off.
+- Premium packaging quote ceiling: `docs/packaging/premium-spec.md` (17 priced lines with fallbacks). Revision 5 sizes unchanged. The 3D box renders do not show the premium finishes.
