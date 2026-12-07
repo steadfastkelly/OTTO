@@ -5,6 +5,7 @@
      node loops/checks/site_check.js --hero 0,0.55,0.9,1  # hero scroll positions to capture (default 0,0.55,1)
      node loops/checks/site_check.js --shots engraving,profile,reverse,family   # also capture these 3D stills alone
      node loops/checks/site_check.js --width 390          # one width only
+     node loops/checks/site_check.js --shots gathering --after gathering   # after the stills, screenshot these sections again as <width>-<id>-after-<k>.png
      node loops/checks/site_check.js --root /tmp/head --out loops/.out/head   # serve another copy (an untouched HEAD export) and write there
 
    Each --shots still is saved twice: <width>-still-<name>.png is a screenshot of the element as laid out, and
@@ -23,6 +24,7 @@ const root = path.resolve(opt('root', process.cwd())), out = path.resolve(opt('o
 fs.mkdirSync(out, { recursive: true });
 const heroAt = opt('hero', '0,0.55,1').split(',').map(Number);
 const shots = opt('shots', '').split(',').filter(Boolean);
+const after = opt('after', '').split(',').filter(Boolean);
 const widths = opt('width') ? [[+opt('width'), +opt('width') > 700 ? 900 : 844]] : [[390, 844], [1440, 900]];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((req, res) => {
@@ -66,6 +68,15 @@ server.listen(0, '127.0.0.1', async () => {
         await p.locator(`[data-shot="${s}"]`).screenshot({ path: path.join(out, files.at(-1)), timeout: 120000 });
         const png = await p.evaluate(n => document.querySelector(`[data-shot="${n}"]`).toDataURL('image/png'), s).catch(e => { errors.push(`still "${s}" canvas not readable: ${e.message.split('\n')[0]}`); return ''; });
         if (png) { files.push(`${w}-canvas-${s}.png`); fs.writeFileSync(path.join(out, files.at(-1)), Buffer.from(png.split(',')[1], 'base64')); }
+      }
+      // Section screenshots above are taken before the queued stills finish. These are taken after, so they show the section as a visitor ends up seeing it.
+      for (const id of after) {
+        const screens = await p.evaluate(i => { const s = document.getElementById(i); return s ? Math.min(3, Math.ceil(s.getBoundingClientRect().height / innerHeight)) : 0; }, id);
+        if (!screens) errors.push(`section "${id}" not found`);
+        for (let k = 0; k < screens; k++) {
+          await p.evaluate(([i, k]) => scrollTo(0, document.getElementById(i).getBoundingClientRect().top + scrollY + k * innerHeight), [id, k]);
+          await p.waitForTimeout(2500); files.push(`${w}-${id}-after-${k}.png`); await snap(p, files.at(-1));
+        }
       }
       await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(1500);
       files.push(`${w}-end.png`); await snap(p, files.at(-1));
