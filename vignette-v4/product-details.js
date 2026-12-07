@@ -1,9 +1,55 @@
 import { makePackaging } from './packaging.js';
+// Walnut tabletop drawn in code, no photograph. One tile is 768 mm along the grain and 384 mm across it, so the three box stills show the same table at the same scale.
+const WALNUT={along:768,across:384,tone:'#78523a'};
+function drawWalnut(){
+ const N=1024,colour=document.createElement('canvas'),relief=document.createElement('canvas');
+ colour.width=colour.height=relief.width=relief.height=N;
+ // Fixed-seed lattice, so the grain is the same on every load and capture.
+ let seed=977;const lattice=new Float32Array(65536);
+ for(let i=0;i<65536;i++){seed=(1664525*seed+1013904223)>>>0;lattice[i]=seed/4294967296}
+ const at=(i,j,pi,pj)=>lattice[((i%pi+pi)%pi&255)<<8|((j%pj+pj)%pj&255)];
+ // Value noise that wraps after pi by pj cells, so the tile repeats without a join.
+ const noise=(x,y,pi,pj)=>{const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);
+  const p=at(i,j,pi,pj),q=at(i+1,j,pi,pj),r=at(i,j+1,pi,pj),s=at(i+1,j+1,pi,pj);return p+(q-p)*a+(r-p+(s-r-q+p)*a)*b};
+ // Four boards, 88 to 104 mm wide. heart is the line the growth rings fold around, in mm from the board's edge: inside the board gives long cathedral arcs, outside gives straight grain.
+ const boards=[{from:0,tone:1,heart:-80,width:560,arc:1.5,start:.12},{from:104,tone:.9,heart:38,width:150,arc:5,start:.58},{from:192,tone:.96,heart:170,width:520,arc:2,start:.83},{from:292,tone:1.07,heart:55,width:190,arc:3,start:.3},{from:WALNUT.across}];
+ const paint=colour.getContext('2d').createImageData(N,N),height=relief.getContext('2d').createImageData(N,N);
+ const mm=WALNUT.across/N;
+ for(let y=0,k=0;y<N;y++){
+  const across=y*mm;let b=0;while(across>=boards[b+1].from)b++;
+  const board=boards[b],local=across-board.from,edge=Math.min(local,boards[b+1].from-across),seam=edge<.6?1-edge/.6:0;
+  for(let x=0;x<N;x++,k+=4){
+   const u=x/N;
+   const wander=(noise(u*5+b*3,y/N*20,5,20)-.5)*9+(noise(u*20,y/N*80,20,80)-.5)*2.2;
+   const off=local-board.heart+wander,t=off*off/board.width+board.arc*Math.cos(2*Math.PI*(u-board.start)),phase=t-Math.floor(t);
+   // Each growth ring darkens slowly, then fades over the last third so the line holds up when the still magnifies it.
+   const line=(phase<.7?Math.pow(phase/.7,2.2):.5+.5*Math.cos(Math.PI*(phase-.7)/.3))*(.45+.55*noise(u*7+b*5,y/N*9,7,9));
+   const fibre=noise(u*28,y/2,28,512)-.5,pore=noise(u*110,y,110,1024)-.5,drift=noise(u*3+b*11,y/N*6,3,6)-.5;
+   const streak=Math.max(0,noise(u*4+b*7,y/N*30,4,30)-.55);
+   const light=Math.max(0,Math.min(1.2,board.tone*(1+.2*drift)*(1-.42*line-.22*fibre-.2*pore-.5*streak)*(1-.4*seam)));
+   paint.data[k]=36+78*light;paint.data[k+1]=26+65*light-4*drift;paint.data[k+2]=20+55*light-6*drift;paint.data[k+3]=255;
+   // Red is height for the bump map, green is roughness: ring lines and seams sit lower and stay duller.
+   height.data[k]=255*Math.max(0,.8-.5*line-.25*pore-.6*seam);height.data[k+1]=255*Math.min(1,.84+.14*line+.1*fibre+.12*seam);height.data[k+2]=0;height.data[k+3]=255;
+  }
+ }
+ colour.getContext('2d').putImageData(paint,0,0);relief.getContext('2d').putImageData(height,0,0);
+ return {colour,relief};
+}
 // Product photography uses the approved live tile meshes, not generated imagery.
 export function installProductDetails(ctx){
  const {THREE,renderer,scene,cam,hero,face,prepareSet,getFan,geos,art,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty}=ctx;
  const shots=[...document.querySelectorAll('.product-shot')];
- let queue=Promise.resolve();
+ let queue=Promise.resolve(),walnut=null;
+ // Built once on first use and shared by the three box stills.
+ function walnutMaps(){
+  if(walnut)return walnut;
+  const {colour,relief}=drawWalnut();
+  walnut={colour:new THREE.CanvasTexture(colour),relief:new THREE.CanvasTexture(relief)};
+  walnut.colour.colorSpace=THREE.SRGBColorSpace;
+  // The box cameras look across the table at a shallow angle, so the grain needs mipmaps and full anisotropy to stay calm toward the back.
+  for(const map of Object.values(walnut)){map.wrapS=map.wrapT=THREE.RepeatWrapping;map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.anisotropy=renderer.capabilities.getMaxAnisotropy()}
+  return walnut;
+ }
  function cloneTile(original,front){
   const root=original.root.clone(true);
   root.visible=true;root.position.set(0,0,0);root.scale.setScalar(1);root.quaternion.identity();
@@ -18,7 +64,7 @@ export function installProductDetails(ctx){
   const joker=await face('Joker1');
   const studio=new THREE.Scene();studio.environment=scene.environment;
   const wood=name==='family',reverse=name==='reverse';
-  const surface=packaging?'#cbb89c':wood?'#594334':'#cbb89c';
+  const surface=packaging?WALNUT.tone:wood?'#594334':'#cbb89c';
   studio.background=new THREE.Color(surface);
   const camera=new THREE.PerspectiveCamera(35,canvas.width/canvas.height,.1,450);
   const rig=new THREE.Group();studio.add(rig);
@@ -46,7 +92,15 @@ export function installProductDetails(ctx){
    camera.position.set(8,-20,139);camera.lookAt(0,0,0);camera.fov=35;
   }
   camera.updateProjectionMatrix();
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(packaging?2000:480,packaging?2000:480),new THREE.MeshStandardMaterial({color:surface,roughness:.89,metalness:0}));
+  // The box cameras see about 1700 mm of table, so their plane is wide enough that no edge enters the frame.
+  const span=packaging?6000:480;let finish={color:surface,roughness:.89,metalness:0};
+  if(packaging){
+   const {colour,relief}=walnutMaps();
+   // Repeat is set in millimetres and the grain is pinned to the scene origin, so the three box stills show one table. The origin sits mid-board on straight grain.
+   for(const map of [colour,relief]){map.repeat.set(span/WALNUT.along,span/WALNUT.across);map.offset.set(.2-span/WALNUT.along/2,.63-span/WALNUT.across/2)}
+   finish={map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.68,metalness:0};
+  }
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshStandardMaterial(finish));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
   const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:2.5);key.position.set(40,48,38);
   if(reverse)key.position.set(-26,17,67);
