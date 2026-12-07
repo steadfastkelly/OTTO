@@ -32,6 +32,6 @@ The reviewer runs every one and quotes the result.
 
 - Change tile geometry, the approved SVG artwork, packaging sizes or the hero choreography.
 - Add a price, date, review, supplier or any fact the sources do not hold. If the page needs one, stop and list it under `blocked`.
-- Use an AI-generated image, a stock photo passed off as the product, or another maker's artwork.
+- Put an AI-generated image on the page, pass a stock photo off as the product, or use another maker's artwork. The mood renders in `handoff/reference/mood/` are for comparison only and never ship.
 - Add a library, a build step or a third-party script.
 - Open a pull request, merge, deploy or make anything public.

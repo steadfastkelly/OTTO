@@ -21,7 +21,8 @@ Improve how the 3D tile looks or performs until real browser captures match the 
 7. On phones the tile stays clear of the logo at every captured frame.
 8. `python3 loops/checks/text_rules.py --changed` passes.
 9. Any changed CODE value is listed for `memory/decisions.md` with old and new numbers.
-10. The memory's "Works" list still holds.
+10. Look: the reviewer reads `memory/taste.md`, opens each changed capture beside the nearest image in `handoff/reference/mood/`, and says in one line whether the capture is closer to it than the previous capture in light, colour and gloss. Further away fails.
+11. The memory's "Works" list still holds.
 
 ## Scope
 
@@ -31,6 +32,6 @@ Material, light, shadow, environment and texture code in `vignette-v4/index.html
 
 - Change geometry, artwork, layer count or the bronze from a thin coating to a plate.
 - Judge by numbers alone. A contrast figure or a passing script is not a look. Open the capture.
-- Use an AI-generated picture as the target. The targets are the specification and the owner's own phone screenshots.
+- Take geometry, proportions, the mark's shape or a fourth layer from the mood renders. They are targets for light, colour, gloss and mood only (`memory/taste.md`). No other AI-generated picture is a target.
 - Claim anything about real iPhones. This browser is Chromium with software WebGL.
 - Open a pull request, merge, deploy or make anything public.

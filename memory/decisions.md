@@ -61,3 +61,6 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 - Site pass: light grounds lead (03 ivory, 04 tan, 07 ivory, 08 tan); navy only for hero, box section and footer; 06 forest green. One Cormorant heading system. Dimensions now appear only in the hero bar and section 07, with inches. FAQ "dimensions" replaced by "What is in the set?".
 - New brand patterns: windowpane (32 mm module) and herringbone (6 mm), files in `docs/packaging/patterns/`. On the site: windowpane rug in the new section 06 illustration, herringbone strip above the footer. The 06 illustration is new artwork drawn in code, pending owner sign-off.
 - Premium packaging quote ceiling: `docs/packaging/premium-spec.md` (17 priced lines with fallbacks). Revision 5 sizes unchanged. The 3D box renders do not show the premium finishes.
+
+## Mood targets allowed, owner 2026-12-07
+- Owner: "Loosen the rule: use my concept renders as mood targets." The three renders are in `handoff/reference/mood/`. Scope is look only: light, colour, gloss, mood. Not geometry, not the separate copper plate, not the mark's shape. Details and the owner's verdicts live in `memory/taste.md`, which every loop reviewer reads.
