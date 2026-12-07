@@ -32,3 +32,10 @@ Last updated: 2026-12-07
 - `.claude/skills/` is gitignored, so this install lasts for the session only; the owner's two zips must be re-attached or the ignore rule changed to keep them. It holds the two taste packs: `design-taste` plus 23 companions (quiet-luxury, retro-print, taste-design-review, and so on) and `design-taste-frontend` (tasteskill 2.5.1, without its 38 MB starter `assets/` kit).
 - Use them as an audit and checklist on the existing page. `design-taste-frontend` is a build-from-scratch kit; its starter and "deal" steps conflict with the no-redesign rule, so do not run them here.
 - Site-wide aesthetic pass: done and captured in two loops at 390 and 1440 (see decisions.md, 2026-12-07). Private preview refreshed.
+
+## Priority queue for unattended work (set 2026-12-07, owner may reorder)
+1. tile-render loop: the "reverse" still in section 03 reads dark red-brown; make it read amber over bronze like the hero reverse.
+2. tile-render loop: faint rectangular frame on the tile back and jagged edges on the mark.
+3. page-build loop: walnut tabletop ground under the tiles in 04 and under the box in 05, drawn as a 3D material, no photos.
+4. Direct fixes: 768 px capture and tablet hero check; remaining items in `memory/audit-2026-12.md`.
+Blocked on the owner: Pantones, signup tool for the waitlist, white paint question, blank-tile backs, real iPhone test.
