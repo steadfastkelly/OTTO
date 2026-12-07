@@ -24,3 +24,10 @@ Full numbers live in `docs/packaging/build.mjs`. All measurements are shown in m
 
 ## Still assumptions, need a factory or sample
 - Shuffler thickness 2.5 mm, rod diameter 6 mm, zip pouch gusset about 56 mm.
+
+## Reference documents and how they rank (2026-12-07)
+1. Owner's latest instruction in chat.
+2. `handoff/OTTO_Tile_Rendering_Specification.md`: tile geometry, artwork, materials, engraving, lighting, animation.
+3. `handoff/OTTO_Vignette_Technical_Handoff.md`: V4 baseline, file map, scroll and orbit math, brand tokens (section 11), QA gate. Its packaging fit table (370.55 × 247.85 × 69 mm box) is the old candidate and is superseded by owner-approved revision 5 in `docs/packaging/`.
+4. `handoff/reference/style.css`: shared OTTO brand stylesheet v7. V4's Cormorant headings and warmer ivory are intentional overrides.
+- That handoff says "no fake waitlist" and no CTA before price is confirmed. The owner approved a waitlist on 2026-12-07; it is built unwired and says so. It must stay off the public site until wired, and must not promise a price or date.
