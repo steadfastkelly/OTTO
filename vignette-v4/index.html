@@ -45,6 +45,8 @@
 .detail-gallery figure:first-child{grid-column:1/-1}
 .product-shot{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#d9c8af;object-fit:cover}
 .detail-gallery figure:first-child .product-shot{aspect-ratio:16/10}
+/* Details: the three stills sit side by side, one row of equal 4:3 frames. */
+#end .detail-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}#end .detail-gallery figure:first-child{grid-column:auto}#end .detail-gallery figure:first-child .product-shot{aspect-ratio:4/3}
 .product-story figcaption{padding-top:16px;display:grid;gap:4px}
 .product-story figcaption strong{font-weight:500;font-size:20px}
 .product-story figcaption span{font:400 20px/1.35 'Cormorant Garamond',Georgia,serif;max-width:480px}
@@ -148,7 +150,7 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
  <h2 id="details-title">Designed as one.</h2>
  <p class="intro">Ivory, midnight navy and amber acrylic over a bronze underlay. Three equal layers, one continuous form.</p>
  <div class="detail-gallery">
-  <figure><canvas class="product-shot" data-shot="engraving" width="960" height="600" role="img" aria-label="Close-up of Otto Joker artwork recessed into ivory acrylic">Engraved artwork with glossy paint infill.</canvas><figcaption><strong>Cut into the surface.</strong><span>Recessed artwork with glossy paint infill. Light catches the cut edges as the tile turns.</span></figcaption></figure>
+  <figure><canvas class="product-shot" data-shot="engraving" width="800" height="600" role="img" aria-label="Close-up of Otto Joker artwork recessed into ivory acrylic">Engraved artwork with glossy paint infill.</canvas><figcaption><strong>Cut into the surface.</strong><span>Recessed artwork with glossy paint infill. Light catches the cut edges as the tile turns.</span></figcaption></figure>
   <figure><canvas class="product-shot" data-shot="profile" width="800" height="600" role="img" aria-label="Three assembled Otto tiles showing their ivory, navy and amber acrylic layers">Three equal acrylic layers.</canvas><figcaption><strong>One continuous edge.</strong><span>Three equal layers, joined in a continuous profile with a 2 mm exterior bevel.</span></figcaption></figure>
   <figure><canvas class="product-shot" data-shot="reverse" width="800" height="600" role="img" aria-label="Close-up of the blind-debossed Otto mark in amber acrylic">Blind-debossed Otto mark.</canvas><figcaption><strong>A signature in the material.</strong><span>The Otto mark is cut into the amber acrylic above the bronze underlay.</span></figcaption></figure>
  </div>
@@ -552,6 +554,25 @@ async function updateCollectionChoice(){
  faces.forEach((f,i)=>{fan[i+1].front.geometry=f.cap;fan[i+1].front.material=f.material});
  repeatFan.forEach((o,i)=>{o.front.geometry=fan[i].front.geometry;o.front.material=fan[i].front.material});stage.dataset.setFamilies=JSON.stringify(records);dirty=true;
 }
+// Desktop: the arc is raised or lowered so the tiles leave the left edge midway between the logo and the "02 / The Set" kicker. The centre line is aimed 3% of the view above that midpoint because the turned tiles hang lower than their centres. Measured once per stage size.
+const arcFit={key:'',lift:0};
+function arcLift(base,D,E,radius,hh){
+ const sw=stage.clientWidth,sh=stage.clientHeight,key=sw+'x'+sh;if(arcFit.key===key)return arcFit.lift;
+ const sr=stage.getBoundingClientRect(),logo=$('logo').getBoundingClientRect().bottom-sr.top,kicker=document.querySelector('#set-copy .kicker').getBoundingClientRect().top-sr.top,goal=(logo+kicker)/2-.03*sh;
+ cam.updateMatrixWorld();let lift=0;
+ for(let pass=0;pass<4;pass++){
+  let crossing=null,prev=null;
+  for(let t=-1.6;t<=1.6;t+=.01){
+   const v=base.clone().setY(base.y+lift).addScaledVector(D,radius*Math.sin(t)).addScaledVector(E,radius*Math.cos(t)).project(cam);
+   const x=(v.x+1)*sw/2,y=(1-v.y)*sh/2;
+   if(prev&&prev.x*x<=0){crossing=prev.y+(y-prev.y)*(0-prev.x)/(x-prev.x);break}
+   prev={x,y};
+  }
+  if(crossing===null)break;
+  lift+=(crossing-goal)/sh*hh;
+ }
+ arcFit.key=key;arcFit.lift=lift;return lift;
+}
 function placeSet(q,ww,hh,mobile){
  // The followers reach their slots before the lead finishes joining; the rail is already moving.
  // Accelerate into constant rail speed. Soap reaches the visible arc at the native sticky release (q=1).
@@ -564,6 +585,7 @@ function placeSet(q,ww,hh,mobile){
  const E=mobile?new THREE.Vector3(slope,.87,0).normalize():railE;
  const planeNormal=new THREE.Vector3().crossVectors(D,E).normalize();
  const center=new THREE.Vector3(0,hh*(mobile?.10:-.08),4).addScaledVector(E,-radius);
+ if(!mobile)center.y+=arcLift(center,D,E,radius,hh);
  const bounds=[],active=[];
  cam.updateMatrixWorld();
  const stream=fan.concat(repeatFan);const slotCount=stream.length;

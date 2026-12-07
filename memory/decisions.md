@@ -286,3 +286,8 @@ Review of round 2 failed on one point: the 76 tile backs in view measured hue 22
 - Bottom strip removed on every width: the dimensions row, Tile controls, Reset view, Flip, the tile picker and the Explore slider. Drag to rotate stays. The hero tile is always the Joker. Dimensions still appear lower on the page.
 - Labels: desktop leaders are single straight horizontal lines where spacing allows. A fourth label, "Bronze underlay", points at the plate and carries no measurement (plate thickness is a render choice). Amber detail now reads "Transparent acrylic · 4.667 mm". Phone shows four short labels in a row.
 - Orbit: desktop arc centre lowered from .15 to -.08 of the view height so no tile passes under the logo. Phone arc unchanged.
+
+## Changed 2026-12-07: flat lay lighting, details row, orbit height (owner requests)
+- Flat lay: straight down (tilt 0, 10 degree lens from far above). Every face is the hero's recessed cap for its SVG, not a flat print, so the engraving and paint infill read. One key light from the upper left at (-150,150,170), intensity 2.8, a single pass; rim and fill lights are off for this still, ambient .2. Renders in about 25 s in the test browser (was 17 s with flat prints).
+- Details (#end): three equal 4:3 columns on desktop; engraving canvas 800 x 600. Phone keeps one column.
+- Orbit, desktop: arc height is measured once per stage size so the tiles leave the left edge midway between the logo and the "02 / The Set" kicker, aimed 3% of the view higher because turned tiles hang below their centres.

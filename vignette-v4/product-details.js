@@ -1,8 +1,8 @@
-import { makePackaging, packManifest, loadArtwork, printFace, fit } from './packaging.js';
+import { makePackaging, packManifest, loadArtwork, fit } from './packaging.js';
 // Walnut tabletop drawn in code, no photograph. One tile is 768 mm along the grain and 384 mm across it, so the box stills and the flat lay show the same table at the same scale.
 const WALNUT={along:768,across:384,tone:'#78523a'};
-// Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians. print is the face texture width.
-const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:.1,print:320},BLANK='Blank',BACK='Back';
+// Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians (none: straight down) and the lens's vertical field of view in degrees.
+const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The table still, in millimetres, seen from straight above. across is the owner's estimate of a 48 inch round table, not a specification. The table, chairs and rug are
 // render ground only and no part of the set. stacks is the number of two-high stacks in each of the four walls, wall is how far a wall's centre line sits from the middle,
 // height is the tabletop above the floor and clear is the share of the picture's width left free on each side of the table. Chair heights are measured from the tabletop.
@@ -105,30 +105,32 @@ export function installProductDetails(ctx){
   const lines=[suit('Crak','RedDragon'),suit('Bam','GreenDragon'),suit('Dot','SoapDragon'),['NorthWind','EastWind','WestWind','SouthWind','Flower1','Flower2','Joker1','Joker2',BLANK,BACK]];
   const inSet=new Set(Object.values(packManifest).flat()),missing=lines.flat().filter(name=>name!==BLANK&&name!==BACK&&!(art[name]&&inSet.has(name)));
   if(missing.length)throw Error('Flat lay names without approved artwork in the set: '+missing.join(', '));
+  // The hero's face builder reads the page's own artwork map, which holds only the orbit's designs until the set loads; it gets the same approved SVGs for this lay.
+  for(const name of lines.flat())if(art[name]&&!ctx.art[name])ctx.art[name]=art[name];
   const items=[];
   lines.forEach((line,l)=>line.forEach((name,i)=>items.push({name,x:(i-(line.length-1)/2)*LAY.pitchX,y:((lines.length-1)/2-l)*LAY.pitchY})));
   const faceUp=items.filter(item=>item.name!==BACK),turned=items.find(item=>item.name===BACK);
   const group=new THREE.Group(),owned=[],dispose=()=>{for(const item of owned)item.dispose()};
   try{
-   // The hero's own shell materials and bronze plate. Each face is a flat print of its approved SVG on a copy of the ivory cap material; the blank keeps the plain ivory cap.
+   // The hero's own shell materials and bronze plate, for the blank.
    const shell=hero.layers.map(layer=>layer.children[0].material),bronze=hero.layers[2].children[1];
-   const anisotropy=renderer.capabilities.getMaxAnisotropy();
+      // Every face is the hero's own recessed cap for its approved SVG, so the single key light reads the engraving and its paint infill. Only the blank uses the plain shell.
+   const blanks=faceUp.filter(item=>item.name===BLANK);
    for(const item of faceUp){
-    let front=shell[0][2];
-    if(item.name!==BLANK){
-     const map=new THREE.CanvasTexture(await printFace(art[item.name],LAY.print));owned.push(map);
-     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=anisotropy;
-     front=shell[0][2].clone();owned.push(front);front.color.set('#ffffff');front.map=map;
-    }
-    const ivory=new THREE.Mesh(geos[0],[shell[0][0],shell[0][1],front]);ivory.position.set(item.x,item.y,0);ivory.castShadow=ivory.receiveShadow=true;group.add(ivory);
+    if(item.name===BLANK)continue;
+    const tile=cloneTile(hero,await face(item.name,512));tile.position.set(item.x,item.y,0);
+    tile.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});group.add(tile);
+   }
+   for(const item of blanks){
+    const ivory=new THREE.Mesh(geos[0],shell[0]);ivory.position.set(item.x,item.y,0);ivory.castShadow=ivory.receiveShadow=true;group.add(ivory);
    }
    const matrix=new THREE.Matrix4();
    const instances=(geometry,material,shadow)=>{
-    const mesh=new THREE.InstancedMesh(geometry,material,faceUp.length);owned.push(mesh);
-    faceUp.forEach((item,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(item.x,item.y,0)));
+    const mesh=new THREE.InstancedMesh(geometry,material,blanks.length);owned.push(mesh);
+    blanks.forEach((item,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(item.x,item.y,0)));
     mesh.castShadow=shadow;mesh.receiveShadow=true;group.add(mesh);
    };
-   instances(geos[1],shell[1],true);instances(geos[2],shell[2],false);instances(bronze.geometry,bronze.material,false);
+   if(blanks.length){instances(geos[1],shell[1],true);instances(geos[2],shell[2],false);instances(bronze.geometry,bronze.material,false)}
    // The turned tile is the hero tile itself, so its back carries the real bronze plate and cut mark.
    const back=cloneTile(hero);back.position.set(turned.x,turned.y,0);back.rotation.y=Math.PI;
    // As in the reverse still, the double-sided bronze plate would shadow itself under the key; the flag is per mesh.
@@ -242,13 +244,14 @@ export function installProductDetails(ctx){
    lay=await flatLay(studio);canvas.dataset.designs=String(lay.count);
    // Overhead, leaned a little toward the viewer so the near edges show navy and amber. The lean makes the near tiles larger, so the aim and distance are stepped until the grid sits centred with its margin of wood on the tighter axis.
    const {margin,tilt}=LAY,a=lay.width/2,b=lay.height/2,corner=new THREE.Vector3();
-   camera.far=1200;camera.fov=35;camera.updateProjectionMatrix();
-   let distance=b/Math.tan(THREE.MathUtils.degToRad(17.5)),aim=0;
+   // A long lens from far above keeps the view as close to straight down as the frame allows: the outer tiles show almost none of their sides.
+   const half=THREE.MathUtils.degToRad(LAY.fov/2);camera.far=4000;camera.fov=LAY.fov;camera.updateProjectionMatrix();
+   let distance=b/Math.tan(half),aim=0;
    for(let pass=0;pass<12;pass++){
     camera.position.set(0,aim-distance*Math.sin(tilt),distance*Math.cos(tilt));camera.lookAt(0,aim,0);camera.updateMatrixWorld();
     let left=1,right=-1,low=1,high=-1;
     for(const x of [-a,a])for(const y of [-b,b])for(const z of [-7,7]){corner.set(x,y,z).project(camera);left=Math.min(left,corner.x);right=Math.max(right,corner.x);low=Math.min(low,corner.y);high=Math.max(high,corner.y)}
-    aim+=(low+high)/2*distance*Math.tan(THREE.MathUtils.degToRad(17.5));
+    aim+=(low+high)/2*distance*Math.tan(half);
     distance*=Math.max((right-left)/2*(a+margin)/a,(high-low)/2*(b+margin)/b);
    }
   }
@@ -265,14 +268,14 @@ export function installProductDetails(ctx){
   }
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshStandardMaterial(finish));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
-  const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:flat?2.3:table?TABLE.key:2.5);key.position.set(40,48,38);
+  const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:flat?2.8:table?TABLE.key:2.5);key.position.set(40,48,38);
   // The reverse key sits about 2.6 degrees off the camera's mirror direction on the back face, toward the lower right of the frame. Exactly on it, the frosted face
   // and the bronze both peak over the mark as a cream glare; further off to the left, the right half of the bronze goes dark.
   if(reverse)key.position.set(-23,16,68);
   // The box is photographed from the front, so its key light comes over the camera's left shoulder.
   if(packaging)key.position.set(-300,-360,640);
   // The flat lay is lit from high on the upper left, so each tile drops a short shadow into the gap beside it and none onto its neighbour's face.
-  if(flat)key.position.set(-120,150,220);
+  if(flat)key.position.set(-150,150,170);
   // The table is lit from the upper left like the flat lay, but from higher, so the round top drops a short shadow on the rug and the walls a thin one on the wood.
   if(table)key.position.set(-660,825,2200);
   key.castShadow=true;key.shadow.mapSize.setScalar(flat||table?2048:1024);
@@ -280,9 +283,9 @@ export function installProductDetails(ctx){
   Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:packaging?1400:table?3800:flat?700:230});key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias=-.000055;key.shadow.normalBias=packaging?.04:table?.5:.009;
   studio.add(key,key.target);
-  const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);studio.add(rim);
-  const fill=new THREE.DirectionalLight('#e1d8c8',flat||table?.7:reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(packaging)fill.position.set(30,-25,18);studio.add(fill);
-  studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:flat||table?.26:.12));
+  const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);if(!flat)studio.add(rim);
+  const fill=new THREE.DirectionalLight('#e1d8c8',flat||table?.7:reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(packaging)fill.position.set(30,-25,18);if(!flat)studio.add(fill);
+  studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:flat?.2:table?.26:.12));
   const savedDirection=cutLightDirection.clone(),savedSpot=cutSpotPosition.clone(),savedMix=cutSpotMix.value,savedWash=setWashMix.value,savedSeam=bevelSeamMix.value;
   const oldSize=renderer.getSize(new THREE.Vector2()),oldDpr=renderer.getPixelRatio();
   try{
@@ -290,7 +293,8 @@ export function installProductDetails(ctx){
    renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false);
    const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:table?25:flat?10:reverse?12:6;
    // Accumulate a small area-light sample set for soft penumbras; exact physical contacts are retained.
-   const offsets=packaging?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4],[0,1.4],[-1.4,0],[1.4,0]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+   // The flat lay is one sharp key, so it takes a single pass; its forty recessed faces make each pass costly.
+   const offsets=packaging?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4],[0,1.4],[-1.4,0],[1.4,0]]:flat?[[0,0]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
    for(let i=0;i<offsets.length;i++){const [x,y]=offsets[i];key.position.copy(origin).add(new THREE.Vector3(x*delta,y*delta,0));cutLightDirection.copy(key.position).normalize();renderer.render(studio,camera);context.globalAlpha=1/(i+1);context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height)}context.globalAlpha=1;
    // A readback check records actual image contrast, not only a successful function call.
    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let lo=255,hi=0;
