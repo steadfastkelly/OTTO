@@ -20,3 +20,4 @@ Playwright 1.63 and Chromium are preinstalled in the cloud container. Do not rei
 - A canvas reports `data-rendered` = `true` or `error`; on error `data-error` holds the cause.
 - Local timings prove nothing about phones. Chromium emulation is not native iOS.
 - Packaging scenes use z-up. The packaging camera must set `camera.up.set(0,0,1)` and the key light must come from the front.
+- Waitlist: `node tools/qa/waitlist.cjs <outdir> 8002` captures header and form at 390/360/768/1440 and tests empty, invalid, unwired, failed and successful submits. The one console 500 is the test's own fake failure.

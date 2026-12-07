@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="Arial, sans-serif" font-size="13" fill="#1a2137">
+<title>Vignette tile: face view and side section</title>
+<rect width="760" height="420" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold">OTTO Vignette tile. All sizes in mm (inches). Not to scale for recess depth.</text>
+<!-- face view, 10 px per mm -->
+<rect x="40" y="60" width="222.25" height="317.5" rx="20" fill="#f5eddf" stroke="#1a2137" stroke-width="1.5"/>
+<rect x="76" y="98" width="150" height="241.19" fill="none" stroke="#a56e54" stroke-dasharray="5 4"/>
+<text x="151" y="215" text-anchor="middle" fill="#a56e54">artwork area</text>
+<text x="151" y="233" text-anchor="middle" fill="#a56e54">height 24.119 (0.950)</text>
+<text x="151" y="398" text-anchor="middle">22.225 (0.875)</text>
+<text x="20" y="222" text-anchor="middle" transform="rotate(-90 20 222)">31.75 (1.250)</text>
+<text x="262" y="56" text-anchor="end">corner R2 (0.079)</text>
+<!-- side section -->
+<g stroke="#1a2137" stroke-width="1.5">
+<rect x="400" y="60" width="46.67" height="317.5" fill="#f5eddf"/>
+<rect x="446.67" y="60" width="46.67" height="317.5" fill="#171839"/>
+<rect x="493.33" y="60" width="46.67" height="317.5" fill="#e9dcc6" fill-opacity=".55"/>
+</g>
+<rect x="491.8" y="60" width="3" height="317.5" fill="#a56e54"/>
+<rect x="400" y="150" width="6" height="60" fill="#171839"/>
+<rect x="400" y="240" width="6" height="40" fill="#a56e54"/>
+<rect x="534" y="190" width="6" height="60" fill="#fff" stroke="#1a2137" stroke-width=".8"/>
+<g font-size="12">
+<text x="423" y="52" text-anchor="middle">1</text><text x="470" y="52" text-anchor="middle">2</text><text x="517" y="52" text-anchor="middle">3</text>
+<text x="470" y="398" text-anchor="middle">14 (0.551) = 3 × 4.667 (0.184)</text>
+<line x1="392" y1="180" x2="330" y2="150" stroke="#1a2137"/><text x="290" y="128">A. Engraved recess,</text><text x="290" y="144">glossy paint fill</text>
+<line x1="493" y1="100" x2="570" y2="90" stroke="#1a2137"/><text x="575" y="86">B. Thin bronze layer</text><text x="575" y="102">between 2 and 3</text>
+<line x1="540" y1="220" x2="570" y2="220" stroke="#1a2137"/><text x="575" y="216">C. Blind recessed logo,</text><text x="575" y="232">no paint, back face</text>
+<text x="575" y="290">1 Ivory acrylic (face)</text><text x="575" y="308">2 Navy acrylic (core)</text><text x="575" y="326">3 Warm clear acrylic (back)</text>
+<text x="575" y="352">All outer edges: 2 (0.079)</text><text x="575" y="368">radius or bevel</text>
+</g>
+</svg>

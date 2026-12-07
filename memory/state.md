@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Where things stand
 - **Business:** no factory quote, no sample, no price, no ship date, no fulfilment plan. The website is ahead of the product.
@@ -8,19 +8,21 @@ Last updated: 2026-12-06
 - **Artwork registry:** fixed. All 60 approved SVGs load lazily from `vignette-v4/artwork-registry.js`, built by `node tools/build-artwork-registry.mjs`.
 - **Packaging 3D:** rebuilt to box revision 5 and rendering at 390, 360 and 1440 with no errors. Reads as a CAD study, not photography.
 - **Box diagram:** `docs/packaging/index.html`, published as artifact "Vignette Box Anatomy". No open questions.
-- **Landing page:** audited, nothing fixed yet. See audit-2026-12.md.
+- **Landing page:** audited. Only the waitlist is added; other findings open. See audit-2026-12.md.
+- **Waitlist:** header link + form in section 07 (`#waitlist`, logic in `vignette-v4/waitlist.js`). NOT wired: `data-endpoint` on the form is empty, so it sends nothing and says so. Owner must pick a signup tool. Test: `node tools/qa/waitlist.cjs <outdir> 8002`.
+- **Quote pack:** `docs/rfq/README.md` + `tile-section.svg`, drafted, not sent. Missing before sending: Pantone references, NDA, reply-by date.
+- **Suppliers:** website check done, see market.md. Shortlist MALADA, Wetop, Sunday Knight. Nobody contacted.
 
-## Recommended next steps, awaiting owner's choice
-1. Draft a factory quote pack (tile spec, 60 artworks, box diagram, quantities 100/300/500, three tiers: tiles only, tiles + pouch + dice, full box).
-2. Verify supplier leads in market.md.
-3. Add a waitlist call to action. Needs: where signups go.
-4. Pause render polish until a physical sample exists.
+## Next steps
+1. Owner: choose Pantones, send NDA then RFQ to MALADA, Wetop and Sunday Knight.
+2. Owner: choose the signup tool; then set `data-endpoint` and adjust the POST body in `waitlist.js` if the tool needs it.
+3. Pause render polish until a physical sample exists.
 
 ## Known defects
 - Clear acrylic back reads opaque brown in hero/reverse and pale in the Set. Touches hero materials, needs explicit approval.
 - Packaging: box reads near-black not navy, soft goods look fake, tray contents too small to read, closed shot letterboxed on mobile.
 - QA workflow assertions updated for the new box but not run in CI.
-- One Unslop detector hit (colored glow shadow, `vignette-v4/index.html`), not triaged.
+- Unslop detector: glow shadow (old, not triaged) and tracked-caps label on the header waitlist link (kept on purpose, it matches "VIGNETTE / 01" beside it).
 
 ## Not verified
 - Native iOS. Throttled mobile load (no Lighthouse run). First-frame cost of three.js (about 200 KB wire, 1.27 MB parsed).
