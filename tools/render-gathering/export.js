@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..'),outdir=process.argv[2],want=(process.
 const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webp':'image/webp'};
 const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}
  if(f.endsWith('product-details.js'))d=d.toString().replace('const savedDirection=','if(window.__grab)await window.__grab(name,studio,camera,canvas);const savedDirection=');
- if(f.endsWith('vignette-v4/index.html'))d=d.toString().replace(/<img class="product-shot([^"]*)" data-shot="([a-z-]+)"[^>]*?width="(\d+)" height="(\d+)"[^>]*>/g,'<canvas class="product-shot$1" data-shot="$2" width="$3" height="$4"></canvas>').replace(/<picture>(?:<source[^>]*>)*(<canvas[^>]*><\/canvas>)<\/picture>/g,'$1');
+ if(f.endsWith('vignette-v4/index.html'))d=d.toString().replace(/<img (?:style="[^"]*" )?class="product-shot([^"]*)" data-shot="([a-z-]+)"[^>]*?width="(\d+)" height="(\d+)"[^>]*>/g,'<canvas class="product-shot$1" data-shot="$2" width="$3" height="$4"></canvas>').replace(/<picture>(?:<source[^>]*>)*(<canvas[^>]*><\/canvas>)<\/picture>/g,'$1');
  r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  fs.mkdirSync(outdir,{recursive:true});
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});
