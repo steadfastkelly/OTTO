@@ -41,8 +41,8 @@ for m in bpy.data.materials:
     if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes:continue
     nt=m.node_tree;p=nt.nodes['Principled BSDF'];imgs=[n for n in nt.nodes if n.type=='TEX_IMAGE' and n.label!='extbump']
     base=p.inputs['Base Color'].default_value
-    if p.inputs['Transmission Weight'].default_value>.5:   # amber acrylic, light passing through it to the bronze beneath
-        p.inputs['Base Color'].default_value=(1,.74,.42,1);p.inputs['IOR'].default_value=1.49;p.inputs['Specular IOR Level'].default_value=.3;continue
+    if p.inputs['Transmission Weight'].default_value>.5:   # amber acrylic, light passing through it to the bronze beneath; smoother than .18 and the sun burns a white disc into it
+        p.inputs['Base Color'].default_value=(1,.74,.42,1);p.inputs['IOR'].default_value=1.49;p.inputs['Specular IOR Level'].default_value=.3;p.inputs['Roughness'].default_value=max(p.inputs['Roughness'].default_value,.18);continue
     if p.inputs['Metallic'].default_value>.5:   # brushed metal; below .35 the sun lands as one white point
         p.inputs['Anisotropic'].default_value=.4;p.inputs['Roughness'].default_value=max(p.inputs['Roughness'].default_value,.35);continue
     if len(imgs)>=3:   # faces: glossy acrylic over the paint. The cut walls step one pixel at a time (the relief comes from a pixel grid) and a gloss picks out every

@@ -1,25 +1,33 @@
-// Export the section 06 table scene (studio group as built for the still) to GLB, unchanged placement. Dev-only: patches product-details.js in flight.
+// Export the page's 3D stills (each canvas data-shot scene as built in product-details.js) to GLB plus a JSON of its lights, background and frame, for render.py.
+// Usage: node export.js <outdir> [shot,shot,...]. Serves the repo, turns each <img data-shot> back into its canvas, and grabs each scene just before it would be drawn.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const root=path.resolve(__dirname,'../..'),out=process.argv[2];
-const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
+const root=path.resolve(__dirname,'../..'),outdir=process.argv[2],want=(process.argv[3]||'').split(',').filter(Boolean);
+const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webp':'image/webp'};
 const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}
- if(f.endsWith('product-details.js')){d=d.toString().replace('const savedDirection=','if(table&&window.__grab)await window.__grab(studio,camera);const savedDirection=');}
+ if(f.endsWith('product-details.js'))d=d.toString().replace('const savedDirection=','if(window.__grab)await window.__grab(name,studio,camera,canvas);const savedDirection=');
+ if(f.endsWith('vignette-v4/index.html'))d=d.toString().replace(/<img class="product-shot([^"]*)" data-shot="([a-z-]+)"[^>]*?width="(\d+)" height="(\d+)"[^>]*>/g,'<canvas class="product-shot$1" data-shot="$2" width="$3" height="$4"></canvas>').replace(/<picture>(?:<source[^>]*>)*(<canvas[^>]*><\/canvas>)<\/picture>/g,'$1');
  r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ fs.mkdirSync(outdir,{recursive:true});
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});
  pg.on('pageerror',e=>console.log('ERR',e.message));
- let chunks=[];await pg.exposeFunction('__chunk',c=>{chunks.push(c)});
- await pg.addInitScript(()=>{window.__grab=async(studio,camera)=>{
+ const parts={};await pg.exposeFunction('__chunk',(n,c)=>{(parts[n]=parts[n]||[]).push(c)});
+ await pg.exposeFunction('__meta',(n,j)=>{fs.writeFileSync(path.join(outdir,n+'.json'),j);fs.writeFileSync(path.join(outdir,n+'.glb'),Buffer.concat(parts[n].map(c=>Buffer.from(c,'base64'))));console.log('saved',n,fs.statSync(path.join(outdir,n+'.glb')).size)});
+ await pg.addInitScript(want=>{window.__grabbed=[];window.__grab=async(name,studio,camera,canvas)=>{
+  if(want.length&&!want.includes(name))return;
   const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');const THREE=await import('three');
+  studio.updateMatrixWorld(true);const lights=[];
+  studio.traverse(o=>{if(!o.isLight)return;const p=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),t=o.target?new THREE.Vector3().setFromMatrixPosition(o.target.matrixWorld):new THREE.Vector3();
+   lights.push({type:o.type,color:o.color.getHex(),intensity:o.intensity,position:p.toArray(),target:t.toArray(),angle:o.angle||0})});
   const scene=new THREE.Scene();const copy=studio.clone(true);
   const swap=[];copy.traverse(o=>{if(o.isInstancedMesh)swap.push(o)});
-  for(const im of swap){const g=new THREE.Group();g.name='inst';const m=new THREE.Matrix4();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);const mesh=new THREE.Mesh(im.geometry,im.material);mesh.applyMatrix4(m);g.add(mesh)}g.applyMatrix4(im.matrix);im.parent.add(g);im.parent.remove(im)}
-  const lights=[];copy.traverse(o=>{if(o.isLight)lights.push(o)});lights.forEach(l=>l.parent.remove(l));
+  for(const im of swap){const g=new THREE.Group();const m=new THREE.Matrix4();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);const mesh=new THREE.Mesh(im.geometry,im.material);mesh.applyMatrix4(m);g.add(mesh)}g.applyMatrix4(im.matrix);im.parent.add(g);im.parent.remove(im)}
+  const drop=[];copy.traverse(o=>{if(o.isLight)drop.push(o)});drop.forEach(l=>l.parent&&l.parent.remove(l));
   scene.add(copy);const cam=camera.clone();cam.name='still_camera';scene.add(cam);
-  const glb=await new GLTFExporter().parseAsync(scene,{binary:true,maxTextureSize:4096});
-  const bytes=new Uint8Array(glb);const step=4e6;for(let i=0;i<bytes.length;i+=step){let s='';const part=bytes.subarray(i,i+step);for(let j=0;j<part.length;j+=8192)s+=String.fromCharCode.apply(null,part.subarray(j,j+8192));await window.__chunk(btoa(s))}
-  window.__done=true;}});
+  const glb=new Uint8Array(await new GLTFExporter().parseAsync(scene,{binary:true,maxTextureSize:4096}));
+  for(let i=0;i<glb.length;i+=4e6){let s='';const part=glb.subarray(i,i+4e6);for(let j=0;j<part.length;j+=8192)s+=String.fromCharCode.apply(null,part.subarray(j,j+8192));await window.__chunk(name,btoa(s))}
+  const bg=studio.background&&studio.background.isColor?studio.background.getHex():null;
+  await window.__meta(name,JSON.stringify({name,width:canvas.width,height:canvas.height,fov:camera.fov,lights,background:bg}));window.__grabbed.push(name)}},want);
  await pg.goto(`http://localhost:${server.address().port}/vignette-v4/`);await pg.waitForTimeout(5000);
- await pg.evaluate(()=>document.getElementById('gathering').scrollIntoView());
- await pg.waitForFunction(()=>window.__done,null,{timeout:400000});
- fs.writeFileSync(out,Buffer.concat(chunks.map(c=>Buffer.from(c,'base64'))));console.log('bytes',fs.statSync(out).size);
+ const shots=await pg.evaluate(w=>[...document.querySelectorAll('canvas[data-shot]')].map(c=>c.dataset.shot).filter(n=>!w.length||w.includes(n)),want);
+ for(const n of shots){await pg.evaluate(n=>document.querySelector(`[data-shot="${n}"]`).scrollIntoView(),n);await pg.waitForFunction(n=>window.__grabbed.includes(n),n,{timeout:400000})}
  await b.close();server.close();});

@@ -34,7 +34,7 @@ for l in list(m.node_tree.links):
 for n in ['Material_5','Material_7']:
     p=bsdf(mat(n));p.inputs['Roughness'].default_value=.12;p.inputs['Coat Weight'].default_value=.6;p.inputs['Coat Roughness'].default_value=.05
 for n in ['Material_8','Material_9']:
-    p=bsdf(mat(n));p.inputs['Base Color'].default_value=(1,.55,.16,1);p.inputs['Transmission Weight'].default_value=1;p.inputs['IOR'].default_value=1.49;p.inputs['Roughness'].default_value=.18
+    p=bsdf(mat(n));p.inputs['Base Color'].default_value=(1,.74,.42,1);p.inputs['Specular IOR Level'].default_value=.3;p.inputs['Transmission Weight'].default_value=1;p.inputs['IOR'].default_value=1.49;p.inputs['Roughness'].default_value=.18
 # Faces: keep the approved artwork maps, add the acrylic's clear coat.
 for m in bpy.data.materials:
     if m.name.startswith('Material_') and m.name not in('Material_0','Material_1','Material_2','Material_3','Material_4','Material_5','Material_7','Material_8','Material_9','Material_37','Material_38','Material_35','Material_36') and m.use_nodes:
