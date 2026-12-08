@@ -176,14 +176,31 @@ function part(id, title, w, h, body, notes, pad = 30) {
   part('P4-base-insert', 'Base insert, top view', iw, ih, b, ['High-density EVA, 34 mm total: 4 mm floor under 30 mm wells. Die cut, laminated in two layers if needed. Premium: forest green flocking on all visible faces.', 'Sizes follow the approved fit study. Real interior may be smaller: see the fit warning.']);
 }
 {
-  const tw = 401, th = 205, wells = [{ x: 34, y: 35.5, w: 188, h: 137, d: 16, t: 'Sleeve and 4 shufflers' }, { x: 246, y: 56.5, w: 80, h: 95, d: 22, t: 'Dice pouch' }, { x: 346, y: 86.75, w: 25, h: 34.5, d: 6, t: 'Dealer' }];
+  // Layout on a 21.3 mm outer margin and 12 mm webs: sleeve well on the left, rods over the dice and dealer on the right. SVG y runs from the rear (hinge) edge.
+  const tw = 401, th = 205, WEB = 12, r = 12.5, M = (tw - 188 - 14 - 156.4) / 2;
+  const sl = { x: M, y: (th - 137) / 2, w: 188, h: 137, d: 16, t: 'Sleeve and 4 shufflers' };
+  const cx = sl.x + sl.w + WEB + 2, cw = 156.4, ch = 4 * 7 + 3 * 8;
+  const colH = ch + WEB + 95, cy = (th - colH) / 2;
+  const dice = { x: cx, y: cy + ch + WEB, w: 80, h: 95, d: 22, t: 'Dice pouch' };
+  const deal = { x: cx + 80 + (cw - 80 - 25) / 2, y: dice.y + (95 - 34.5) / 2, w: 25, h: 34.5, d: 6, t: 'Dealer' };
+  const WELL = { fill: '#9f9a94', ...CUT };
   let b = rect(0, 0, tw, th, { fill: '#cfcac4', ...CUT });
-  for (const v of wells) { const small = v.w < 40, ty = small ? th - v.y - v.h - 12 : th - v.y - v.h / 2; b += rect(v.x, th - v.y - v.h, v.w, v.h, { fill: '#9f9a94', ...CUT }) + text(v.x + v.w / 2, ty, `${v.t}`, { 'font-size': small ? 5 : 6, fill: '#222' }) + text(v.x + v.w / 2, ty + 7, `${v.w} × ${v.h} × ${v.d} deep`, { 'font-size': small ? 4.5 : 5.5, fill: '#222' }); }
-  const rc = 156.4, rx = (tw - (2 * rc + 10)) / 2;
-  for (let i = 0; i < 4; i++) { const x = rx + (i % 2) * (rc + 10), y = 10 + Math.floor(i / 2) * 16; b += rect(x, th - y - 7, rc, 7, { fill: '#9f9a94', ...CUT }); }
-  b += text(tw / 2, th - 2.5, 'Four rod channels 156.4 × 7 × 7 deep', { 'font-size': 5 }) + rect(0, th / 2 - 13, 5, 26, { fill: '#a8693f' }) + rect(tw - 5, th / 2 - 13, 5, 26, { fill: '#a8693f' });
-  b += dim(0, th, tw, th, 10) + dim(tw, 0, tw, th, 10);
-  part('P5-accessory-tray', 'Lift-out accessory tray, top view', tw, th, b, ['EVA, 25 mm deep: 3 mm floor plus cut wells at the depths shown. Premium: 0.6 mm walnut veneer top, green flocked wells.', 'Rust grosgrain lift tabs 15 mm wide on both short ends, glued under the veneer.']);
+  // Finger notch: a half circle cut into the foam beside a well, down to the well floor.
+  const notch = (x, y, rr, up) => path(`M${n(x - rr)} ${n(y)} A${rr} ${rr} 0 0 ${up ? 1 : 0} ${n(x + rr)} ${n(y)} Z`, WELL);
+  b += notch(sl.x + sl.w / 2, sl.y, r, 1) + notch(sl.x + sl.w / 2, sl.y + sl.h, r, 0) + notch(dice.x + dice.w / 2, dice.y + dice.h, r, 0) + notch(deal.x + deal.w / 2, deal.y + deal.h, 9, 0);
+  for (const v of [sl, dice, deal]) b += rect(v.x, v.y, v.w, v.h, WELL);
+  for (let i = 0; i < 4; i++) b += rect(cx, cy + i * 15, cw, 7, WELL);
+  // One thumb scoop across all four rod channels, so each rod lifts from the middle.
+  b += roundRect(cx + cw / 2 - r, cy - 4, 2 * r, ch + 8, r, WELL);
+  for (let i = 0; i < 4; i++) b += line(cx + cw / 2 - r, cy + i * 15 + 3.5, cx + cw / 2 + r, cy + i * 15 + 3.5, { stroke: '#6d6862', 'stroke-width': .3, 'stroke-dasharray': '1 1' });
+  b += text(sl.x + sl.w / 2, sl.y + sl.h / 2 - 2, sl.t, { 'font-size': 7, fill: '#222' }) + text(sl.x + sl.w / 2, sl.y + sl.h / 2 + 7, `${sl.w} × ${sl.h} × ${sl.d} deep`, { 'font-size': 6, fill: '#222' });
+  b += text(dice.x + dice.w / 2, dice.y + dice.h / 2 - 2, dice.t, { 'font-size': 6, fill: '#222' }) + text(dice.x + dice.w / 2, dice.y + dice.h / 2 + 6, `${dice.w} × ${dice.h} × ${dice.d} deep`, { 'font-size': 5.5, fill: '#222' });
+  b += text(deal.x + deal.w / 2, deal.y - 9, 'Dealer', { 'font-size': 5, fill: '#222' }) + text(deal.x + deal.w / 2, deal.y - 3, '25 × 34.5 × 6', { 'font-size': 4.5, fill: '#222' });
+  b += text(cx, cy + ch + 6, 'Rod channels 156.4 × 7 × 7', { 'font-size': 4.5, 'text-anchor': 'start' }) + text(cx + cw, cy + ch + 6, 'Thumb scoop Ø25, 12 deep', { 'font-size': 4.5, 'text-anchor': 'end' });
+  b += text(sl.x + 2, sl.y - 3, 'Finger notch Ø25, both sides', { 'font-size': 4.5, 'text-anchor': 'start' });
+  b += text(tw / 2, 8, 'Rear (hinge side)', { 'font-size': 5 }) + rect(0, th / 2 - 13, 5, 26, { fill: '#a8693f' }) + rect(tw - 5, th / 2 - 13, 5, 26, { fill: '#a8693f' });
+  b += dim(0, th, tw, th, 10) + dim(tw, 0, tw, th, 10) + dim(0, sl.y - 8, M, sl.y - 8, -2, '21.3') + dim(sl.x + sl.w, th - 10, cx, th - 10, 0, '14');
+  part('P5-accessory-tray', 'Lift-out accessory tray, top view', tw, th, b, ['EVA, 25 mm deep: 3 mm floor plus cut wells at the depths shown. Premium: 0.6 mm walnut veneer top, green flocked wells.', 'Well sizes are the approved fit-study sizes; only their placement changed. Layout: 21.3 mm (0.84 in) outer margin at the ends, 23 mm (0.91 in) front and rear, 12 to 14 mm (0.5 in) foam webs, all wells on two shared centre lines. No web thinner than 8 mm, so the foam does not tear.', 'Finger notches: Ø25 mm (1 in) half circles cut to the floor of the well they serve: both long sides of the sleeve well, the front of the dice well, the front of the dealer well (Ø18). One Ø25 thumb scoop, 12 mm deep, crosses the four rod channels at their middle.', 'Each part should sit at or just below the tray top when seated, so the lid closes without pressure: confirm with the sample.', 'Rust grosgrain lift tabs 15 mm wide on both short ends, glued under the veneer.']);
 }
 
 // S2 Shipping carton, FEFCO 0201 regular slotted case.
