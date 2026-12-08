@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Vignette kit specification for manufacturers</title>
+<style>
+@page{size:Letter;margin:14mm 14mm 16mm}
+:root{--ink:#1a2137;--muted:#5b6072;--rule:#d9d3c7;--bronze:#8a5a3f;--bg:#fbf8f2}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-size:20px;margin:40px 0 10px;padding-top:14px;border-top:2px solid var(--ink);break-after:avoid}
+h3{font-size:15px;margin:22px 0 6px;break-after:avoid}
+p,li{max-width:76ch}
+.meta{color:var(--muted);margin:0 0 4px}
+.status{display:inline-block;margin:10px 0 0;padding:6px 10px;border:1px solid var(--bronze);color:var(--bronze);font-weight:600}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:12.5px;break-inside:auto}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--rule)}
+th{background:#efe9dd;font-weight:600}
+tr{break-inside:avoid}
+td small{color:var(--muted);display:block}
+.id{font-weight:700;white-space:nowrap}
+figure{margin:12px 0;break-inside:avoid}
+figure img{width:100%;display:block;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{background:#fff;border-left:3px solid var(--bronze);padding:10px 14px;margin:12px 0}
+ol.steps li{margin:4px 0}
+.open td:first-child{font-weight:600}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}table{font-size:12px;display:block;overflow-x:auto}th,td{padding:5px}code{overflow-wrap:anywhere}}
+@media print{.newpage{break-before:page}body{background:#fff}main{padding:0;max-width:none}h2{break-before:auto}}
+</style></head><body><main>
+
+<h1>Vignette American Mahjong set: kit specification</h1>
+<p class="meta">Otto Mahjong · Version 1 · 8 December 2026 · Confidential, under NDA</p>
+<p class="meta">Units: millimetres first, inches in brackets. Colours: hex values are screen references; Pantone references will follow before sampling.</p>
+<p class="status">For quotation and sampling only. Not approved for production.</p>
+
+<div class="note"><b>How to use this document.</b> Section 1 lists every part in one set. Sections 2 to 5 give each part's detail. Section 6 is the packing order. Section 7 is what Amazon requires before a set can leave your factory. Sections 8 to 10 cover documents, quality checks and the quote we need back. Section 11 lists what is still open. If you cannot make a part as written, tell us. A clear "no" helps more than a "yes" that fails at sample.</div>
+
+<figure><img src="img/kit-layout.webp" alt="Every part of the kit laid out from above"><figcaption>Design-intent render of the full kit. Use it for layout and colour only; dimensions in this document win over the picture.</figcaption></figure>
+
+<h2 class="newpage">1. Bill of materials, one set</h2>
+<table>
+<tr><th>ID</th><th>Part</th><th>Qty</th><th>Size</th><th>Material and finish</th><th>Artwork</th></tr>
+<tr><td class="id">T1</td><td>Tiles</td><td>160</td><td>22.225 × 31.75 × 14 (0.875 × 1.25 × 0.551)</td><td>Three bonded acrylic layers: ivory, navy, clear amber over a bronze seam. Engraved, paint-filled face. See section 2.</td><td>50 SVG files</td></tr>
+<tr><td class="id">T2</td><td>Tile packs</td><td>4</td><td>40 tiles each, upright, 8 across × 5 deep</td><td>Shrink film plus a 30 (1.18) paper band, windowpane print</td><td>windowpane.svg</td></tr>
+<tr><td class="id">P1</td><td>Rigid box</td><td>1</td><td>409 × 213 × 75 (16.10 × 8.39 × 2.95)</td><td>3 (0.12) greyboard, navy soft-touch wrap 157 gsm, rear hinge, 45 (1.77) front flap, two pairs of hidden magnets</td><td>Mark, blind deboss</td></tr>
+<tr><td class="id">P2</td><td>Lid liner</td><td>1</td><td>403 × 207 (15.87 × 8.15)</td><td>157 gsm art paper, offset print, matte lamination</td><td>windowpane.svg</td></tr>
+<tr><td class="id">P3</td><td>Lid text panel</td><td>1</td><td>150 × 40 (5.91 × 1.57) panel, text about 120 (4.72) wide</td><td>Copper hot foil on plain navy: "One Table. Three Others."</td><td>Vector to follow</td></tr>
+<tr><td class="id">P4</td><td>Base insert</td><td>1</td><td>Two wells, each 181 × 162 × 30 (7.13 × 6.38 × 1.18); 25 (0.98) finger notches on rear edges only</td><td>High-density EVA, die cut. Premium: forest green flocking on visible faces</td><td>Die line to follow</td></tr>
+<tr><td class="id">P5</td><td>Lift-out tray</td><td>1</td><td>Fits box interior, 25 (0.98) deep. Wells listed in section 3.</td><td>EVA core. Premium: walnut veneer top, green flocked wells, two 15 (0.59) rust grosgrain lift tabs</td><td>Die line to follow</td></tr>
+<tr><td class="id">A1</td><td>Guide sleeve</td><td>1</td><td>184 × 133 × 5 (7.24 × 5.24 × 0.20)</td><td>2 (0.08) board, navy soft-touch wrap, windowpane paper inside, blind-debossed mark</td><td>Mark</td></tr>
+<tr><td class="id">A2</td><td>Tile key cards</td><td>4</td><td>177.8 × 127 (7 × 5), 3 (0.12) corners</td><td>Ivory or white 400 gsm uncoated card, CMYK print one side. See section 4.</td><td>guide-card</td></tr>
+<tr><td class="id">A3</td><td>Shufflers</td><td>4</td><td>177.8 × 127 × 2.5 (7 × 5 × 0.10), 12 (0.47) corners, 150 × 6 (5.9 × 0.24) slot</td><td>Navy acrylic, polished edges, two-colour print both sides. See section 4.</td><td>shufflers E, S, W, N</td></tr>
+<tr><td class="id">A4</td><td>Dice</td><td>2</td><td>16 (0.63) cube, 2 (0.08) edge radius</td><td>Navy acrylic, engraved pips, bronze paint fill</td><td>Standard pips</td></tr>
+<tr><td class="id">A5</td><td>Dice pouch</td><td>1</td><td>70 × 90 (2.76 × 3.54), drawstring</td><td>Forest green velvet, copper-colour cord</td><td>None</td></tr>
+<tr><td class="id">A6</td><td>Tile rods</td><td>4</td><td>152.4 long × 6 diameter (6 × 0.24)</td><td>Bone-colour silicone, matte</td><td>None</td></tr>
+<tr><td class="id">A7</td><td>Dealer tile</td><td>1</td><td>22.225 × 31.75 × 5 (0.875 × 1.25 × 0.20), 2 (0.08) corners</td><td>Stainless steel, bronze PVD finish. Engraved mark one side, "Dealer" the other</td><td>Mark, wordmark</td></tr>
+<tr><td class="id">A8</td><td>Tile pouch</td><td>1</td><td>Folds flat to 360 × 195 (14.17 × 7.68); stands filled at about 360 wide × 165 tall (14.17 × 6.5) on a 56 (2.2) gusset base</td><td>Navy herringbone tweed about 350 gsm, windowpane-print cotton twill lining, stiffened base board, antique copper metal zip size 5, tan leather pull 12 × 50 (0.47 × 1.97) with blind mark</td><td>herringbone.svg, windowpane.svg</td></tr>
+<tr><td class="id">S1</td><td>Belly band</td><td>1</td><td>60 (2.36) wide, wraps closed box</td><td>250 gsm uncoated ivory card, windowpane print, product name in navy. Also seals the flap for Amazon (section 7).</td><td>To follow</td></tr>
+<tr><td class="id">S2</td><td>Shipping carton</td><td>1</td><td>Inside: box plus 15 (0.59) on every side, about 439 × 243 × 105 (17.3 × 9.6 × 4.1)</td><td>Double-wall corrugated, minimum ECT-32, one-colour print, pulp or foam corners</td><td>Carton print to follow</td></tr>
+<tr><td class="id">S3</td><td>Master carton</td><td>1 per 4 sets</td><td>About 455 × 260 × 440 (17.9 × 10.2 × 17.3)</td><td>Double-wall corrugated, ECT-32 or better. Must stay under 22.6 kg (50 lb).</td><td>Amazon labels (section 7)</td></tr>
+</table>
+<p><small>Premium finishes are the quote ceiling. Please also price the simpler fallback for each line (section 10).</small></p>
+
+<h2>2. Tiles</h2>
+<p>Full detail and drawing: our tile request for quotation (RFQ, version 2) and <code>tile-section.svg</code>. Summary of the locked values:</p>
+<table>
+<tr><th>Property</th><th>Value</th></tr>
+<tr><td>Size</td><td>22.225 × 31.75 × 14 (0.875 × 1.250 × 0.551). One continuous rounded solid.</td></tr>
+<tr><td>Corners and edges</td><td>2 (0.079) plan corner radius; 2 (0.079) rounded front and back face edges, not a chamfer</td></tr>
+<tr><td>Layers, front to back</td><td>Ivory opaque #f0e4cf · navy opaque #171839 · thin bronze seam coating #ac7352 · clear amber about #eb9a45. Each layer 4.667 (0.184). Seams flush, no visible line or foil.</td></tr>
+<tr><td>Front artwork</td><td>Engraved and filled with glossy paint below the surface. Height 24.119 (0.950) on every face; width follows each file. Paint colours navy #171839, bronze #a56e54, green #31633d. No redrawing or recolouring.</td></tr>
+<tr><td>Back</td><td>Otto mark 14.224 × 14.224 (0.560), engraved into the outside of the clear layer, no paint</td></tr>
+<tr><td>Count</td><td>160: Craks, Bams, Dots 1 to 9 ×4 (108) · four Winds ×4 (16) · Red, Green, Soap Dragons ×4 (12) · Flowers 1 to 8 (8) · Jokers 1 to 8 (8) · Blanks, face not engraved (8)</td></tr>
+<tr><td>Spares</td><td>Please quote 2% loose spares per design for replacements</td></tr>
+</table>
+
+<h2>3. Box, insert and tray</h2>
+<p>Drawings: "Vignette Box Anatomy" fit study (PDF supplied). Sizes are approved; please confirm materials.</p>
+<table>
+<tr><th>Tray well</th><th>Opening</th><th>Depth</th><th>Holds</th></tr>
+<tr><td>Sleeve and shufflers</td><td>188 × 137 (7.40 × 5.39), 9 (0.35) rear finger scoop</td><td>16 (0.63)</td><td>Four shufflers (10) under the guide sleeve (5), with four cards inside the sleeve</td></tr>
+<tr><td>Dice</td><td>80 × 95 (3.15 × 3.74)</td><td>22 (0.87)</td><td>Dice pouch and two dice</td></tr>
+<tr><td>Dealer tile</td><td>25 × 34.5 (0.98 × 1.36), 6 (0.24) scoop</td><td>6 (0.24)</td><td>Dealer tile</td></tr>
+<tr><td>Rods ×4</td><td>156.4 × 7 (6.16 × 0.28) each, 5 (0.20) scoop</td><td>7 (0.28)</td><td>One rod each</td></tr>
+</table>
+<p><b>Lid clearance check needed.</b> The fit study allows 8 (0.31) for the folded tile pouch on top of the tray. Our estimate for the folded pouch with its base board is 10 to 12 (0.39 to 0.47). Tell us the real folded thickness; the flap must close flat.</p>
+
+<h2>4. Printed parts</h2>
+<h3>A3 Shufflers, four, one per seat</h3>
+<p>Navy acrylic #1a2137. Print ivory #f5eddf and bronze #d5a896, both sides, durable to handling (UV ink or screen print, please advise). Each card carries its own wind letter: E, S, W, N. The dashed line on the proofs is the die line and does not print. The slot shows one line of a player's hand card through the shuffler.</p>
+<div class="grid2">
+<figure><img src="img/shuffler-E.webp" alt="Shuffler East, front"><figcaption>Front, East: logo, wind circle, "One more hand before dessert."</figcaption></figure>
+<figure><img src="img/shuffler-E-back.webp" alt="Shuffler East, back"><figcaption>Back, all four seats: rule reminders. Only the wind letter changes.</figcaption></figure>
+<figure><img src="img/shuffler-S.webp" alt="Shuffler South, front"><figcaption>Front, South: "Mahj first. Dishes later."</figcaption></figure>
+<figure><img src="img/shuffler-W.webp" alt="Shuffler West, front"><figcaption>Front, West: "Jokers wild. So are we."</figcaption></figure>
+<figure><img src="img/shuffler-N.webp" alt="Shuffler North, front"><figcaption>Front, North: "Same table. New stories."</figcaption></figure>
+</div>
+<h3>A2 Tile key cards, four, identical</h3>
+<p>Ivory or white 400 gsm uncoated card, CMYK one side, 3 (0.12) round corners. Uses our approved tile artwork only.</p>
+<figure><img src="img/tile-key-card.webp" alt="Tile key card"><figcaption>Tile key card, 7 × 5 in, actual print file at 300 dpi supplied as PDF.</figcaption></figure>
+
+<h2>5. Colours</h2>
+<table>
+<tr><th>Name</th><th>Hex (screen)</th><th>Used on</th><th>Pantone</th></tr>
+<tr><td>Navy</td><td>#171839 / #1a2137</td><td>Tile core, box wrap, shufflers, dice, sleeve, tweed</td><td>To follow</td></tr>
+<tr><td>Ivory</td><td>#f0e4cf / #f5eddf</td><td>Tile face, print ink, cards</td><td>To follow</td></tr>
+<tr><td>Bronze</td><td>#ac7352 / #a56e54 / #d5a896</td><td>Tile seam and paint, print ink, dealer tile PVD</td><td>To follow</td></tr>
+<tr><td>Forest green</td><td>#163224 / #31633d</td><td>Flocking, dice pouch, tile paint</td><td>To follow</td></tr>
+<tr><td>Walnut</td><td>#6a3d22</td><td>Tray veneer</td><td>Veneer sample</td></tr>
+<tr><td>Rust</td><td>To follow</td><td>Lift tabs</td><td>To follow</td></tr>
+</table>
+
+<h2>6. Packing order, one set</h2>
+<ol class="steps">
+<li>Four tile packs of 40 into the base insert, two per well, tiles upright.</li>
+<li>Tray on top: four shufflers, East on top; guide sleeve with four tile key cards on the shufflers; dice in the pouch; rods in their channels; dealer tile in its well.</li>
+<li>Tile pouch folded flat on the tray, zip toward the hinge.</li>
+<li>Close the lid. Belly band around the box, sealed so the flap cannot open in transit.</li>
+<li>UPC and "Made in China" printed on the box base.</li>
+<li>Box into its shipping carton with corners. Seal. FNSKU label on the carton (section 7), covering any other barcode on that face.</li>
+<li>Four cartons per master carton. Amazon box labels on the master carton.</li>
+</ol>
+
+<h2>7. Amazon FBA requirements</h2>
+<div class="note">Since 1 January 2026 Amazon no longer preps or labels units in the United States. Every unit must arrive at Amazon ready to sell. Units that arrive wrong are refused or charged. You do this packing at your factory, or a prep centre we name does it. Tell us which you can do.</div>
+<table>
+<tr><th>Requirement</th><th>What we need from you</th></tr>
+<tr><td>Unit barcode (FNSKU)</td><td>We send the label file. Print on removable thermal or laser labels, about 50.8 × 25.4 (2 × 1). One on the set's outer shipping carton, scannable, flat, not over a seam. Cover any other barcode on that face.</td></tr>
+<tr><td>Product barcode (UPC)</td><td>We supply a GS1 UPC for the box base print. Do not use your own.</td></tr>
+<tr><td>Unit must be secure</td><td>A magnetic flap counts as an opening. The belly band or a clear tamper seal must hold it shut. Contents must not move when the carton is shaken.</td></tr>
+<tr><td>Bags</td><td>Any plastic bag with an opening of 127 (5 in) or more must carry a printed suffocation warning. Shrink film on tile packs is not a bag.</td></tr>
+<tr><td>Drop test</td><td>Packed set must survive a 1 m (39 in) drop on each face, edge and corner with no damage. We may ask for ISTA 6-Amazon test results.</td></tr>
+<tr><td>Master carton size</td><td>No side over 635 (25 in) for width and height, length up to 914 (36 in). Our plan, four sets, is about 455 × 260 × 440.</td></tr>
+<tr><td>Master carton weight</td><td>Under 22.6 kg (50 lb). Four sets at our estimate (about 3.6 kg, 8 lb, per packed set, not yet weighed) is about 16 kg (35 lb).</td></tr>
+<tr><td>Carton labels</td><td>We send one Amazon box ID label per master carton, printed from our account. Place on a side, not a seam. Remove or cover old labels.</td></tr>
+<tr><td>Same items per carton</td><td>One product per master carton, same quantity in every carton of a shipment.</td></tr>
+<tr><td>Origin marking</td><td>"Made in China" (or the true country) on the box base and on every carton.</td></tr>
+<tr><td>Data back to us</td><td>Packed unit size and weight, master carton size and weight, units per carton, cartons per pallet. Amazon fees depend on these.</td></tr>
+</table>
+<p><small>Our planned unit size, about 17.3 × 9.6 × 4.1 in, sits inside Amazon's "large standard" tier (up to 18 × 14 × 8 in, 20 lb). Please keep the shipping carton under 457 (18 in) long; going over moves the set into a more expensive tier.</small></p>
+
+<h2>8. Documents and testing</h2>
+<table>
+<tr><th>Document</th><th>When</th></tr>
+<tr><td>Material test reports: acrylic, paints, silicone, PVD steel, foam, fabric dyes (lead and heavy metals, phthalates, California Proposition 65, REACH)</td><td>With the sample</td></tr>
+<tr><td>Product age grade: adult game, 14+. Tell us if any part would make it a children's product.</td><td>With the quote</td></tr>
+<tr><td>HS code you would use, and country of origin</td><td>With the quote</td></tr>
+<tr><td>Commercial invoice, packing list, certificate of origin</td><td>Each shipment</td></tr>
+<tr><td>Photos of the packed unit, carton and labels</td><td>Before each shipment leaves</td></tr>
+</table>
+
+<h2>9. Quality and acceptance</h2>
+<ul>
+<li>Golden sample: one full set signed by both sides. Production is judged against it.</li>
+<li>Pre-shipment inspection by a third party we appoint, AQL 2.5 for major and 4.0 for minor defects.</li>
+<li>Major defects: wrong tile count or design, chipped or missing paint, layer separation, visible bond line, size outside tolerance, box that will not close flat, missing or unscannable labels.</li>
+<li>Minor defects: small marks on non-show faces, slight print shift inside 0.5 (0.02).</li>
+<li>Tell us your standard tolerances for tile size, artwork position and print registration.</li>
+</ul>
+
+<h2>10. Quote we need back</h2>
+<table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Quantities</td><td>100, 300 and 500 sets</td></tr>
+<tr><td>Price basis</td><td>EXW and FOB, USD, per set, and per line ID in section 1 (premium and fallback)</td></tr>
+<tr><td>Parts made in house or bought in</td><td>By line ID</td></tr>
+<tr><td>Tooling and set-up</td><td>Deboss, foil, foam dies, acrylic cutting, PVD, fabric minimums</td></tr>
+<tr><td>Sample</td><td>Full set cost and lead time; short tile sample (10 tiles) cost and lead time</td></tr>
+<tr><td>Production</td><td>Lead time after sample approval; payment terms</td></tr>
+<tr><td>Amazon prep</td><td>Can you label and pack to section 7? Price per set.</td></tr>
+<tr><td>Packed data</td><td>Unit and carton sizes and weights</td></tr>
+<tr><td>NDA</td><td>Signed before artwork files are sent. Our artwork may not be shown, sold or reused.</td></tr>
+</table>
+
+<h2>11. Still open on our side</h2>
+<table class="open">
+<tr><th>Item</th><th>State</th></tr>
+<tr><td>Pantone references</td><td>Owner to choose before sampling</td></tr>
+<tr><td>Die lines for insert, tray and carton</td><td>From the fit study once you confirm material thickness</td></tr>
+<tr><td>Belly band, carton and lid text vector files</td><td>To follow</td></tr>
+<tr><td>GS1 UPC and FNSKU labels</td><td>After the Amazon listing exists</td></tr>
+<tr><td>Shuffler thickness, rod diameter, pouch gusset, folded pouch thickness</td><td>Your recommendation, then confirmed at sample</td></tr>
+<tr><td>Engraving depth, paint thickness, bronze coating method</td><td>Your recommendation; our render values are not specifications</td></tr>
+</table>
+</main></body></html>

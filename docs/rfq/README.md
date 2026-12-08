@@ -90,7 +90,7 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 | Base insert | Charcoal foam. Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in), two packs per well. Finger notches 25 mm (0.98 in) wide on the rear edge only. |
 | Lift-out tray | 25 mm (0.98 in) deep, charcoal foam, cut-outs for the items below |
 | Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds 5 × 7 in cards |
-| Shufflers | Two, navy plastic, 177.8 × 127 mm (7 × 5 in), about 2.5 mm thick, our logo |
+| Shufflers | Four, one per seat, navy acrylic, 177.8 × 127 mm (7 × 5 in), about 2.5 mm thick, card slot, printed both sides. Full detail: `docs/manufacturing/` kit specification |
 | Dice | Two, 16 mm (0.63 in), in a small pouch |
 | Rods | Four, bone-colour silicone, 152.4 mm long × 6 mm diameter (6 × 0.24 in) |
 | Dealer tile | One, same face size as a tile, 5 mm (0.20 in) thick, stainless steel with bronze finish |
