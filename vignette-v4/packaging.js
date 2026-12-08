@@ -35,29 +35,45 @@ export const trayWells={
  rods:rodWells
 };
 
+// Tiles spilled from the zip pouch's front corner toward the camera: a seeded stream, denser near the pouch, none overlapping except a few resting on another.
+function spill(names){
+ let seed=7;const rnd=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296;
+ const placed=[],out=[];
+ for(const name of names){
+  for(let tries=0;tries<60;tries++){
+   const t=Math.pow(rnd(),.8),x=130-t*260+(rnd()-.5)*(40+t*170),y=30-t*230+(rnd()-.5)*(30+t*80),turn=rnd()*Math.PI*2;
+   const near=placed.filter(p=>Math.hypot(p[0]-x,p[1]-y)<34);
+   const stack=near.length===1&&near[0][2]===0&&rnd()<.6&&Math.hypot(near[0][0]-x,near[0][1]-y)<10;
+   if(near.length&&!stack)continue;
+   const z=stack?fit.tileT:0;placed.push([x,y,z]);out.push([name,x,y,z,turn,rnd()<.22]);break;
+  }
+ }
+ return out;
+}
+
 // Where each shot puts the pieces, in millimetres on the surface: x to the right, y away from the camera, [x, y, z, turn].
 // The first three are the original fit studies; the rest are the owner's photographic set (2026-12-08).
 export function poses(shot){
  const h=fit.height,open=-Math.PI*.57,back=-(Math.PI+Math.asin(fit.wallTop/h));
- const tiles=['1Dot','RedDragon','EastWind','7Bam','Joker1','3Crak','Flower2','9Dot','GreenDragon','SoapDragon','5Bam','2Crak','NorthWind','Joker5','8Dot','4Crak'];
+ const tiles=['1Dot','RedDragon','EastWind','7Bam','Joker1','3Crak','Flower2','9Dot','GreenDragon','SoapDragon','5Bam','2Crak','NorthWind','Joker5','8Dot','4Crak','6Dot','WestWind','Flower5','9Crak','3Bam','1Crak'];
  const pose={
   'package-closed':{box:[0,0,0],lid:0},
   'package-open':{box:[0,0,0],lid:open,packs:'box'},
   'package-covered':{box:[0,0,0],lid:open,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[-30,-h/2-135,0,.1]}},
   // A: the closed box from low on its front corner, two dice in the foreground.
-  'package-hero':{box:[0,0,0,0],lid:0,out:{dice:[[5,170,-215,0,.5],[2,205,-180,0,-.25]]}},
+  'package-hero':{box:[0,0,0,0],lid:0,out:{dice:[[5,70,-160,0,.5],[2,108,-142,0,-.25]]}},
   // B: every piece laid out square from above, the box open with its lid folded back flat.
-  'package-knolling':{box:[-420,40,0],lid:back,packs:'laid',laid:[[-520,-235],[-322,-235],[-124,-235],[74,-235]],
-   tray:{at:[0,210],full:false},
-   out:{zip:[430,210],shufflers:[[300,-50],[300,-235]],sleeve:[505,-50],rods:[[500,-180],[500,-200],[500,-220],[500,-240]],
-    pouch:[-130,25],dice:[[5,-70,15],[2,-40,15]],dealer:[0,15]}},
+  'package-knolling':{box:[-395,62,0],lid:back,packs:'laid',laid:[[-505,-238],[-297,-238],[-89,-238],[119,-238]],
+   tray:{at:[42,190],full:false},
+   out:{zip:[461,190],shufflers:[[341,-206],[341,-74]],sleeve:[538,-74],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
+    pouch:[-110,23],dice:[[5,-52,23],[2,-24,23]],dealer:[12,23]}},
   // C: lid up, the tray lifted out beside the box, the dice pouch and dice set out in front.
-  'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[300,-150,0,-.18],full:true},
-   out:{pouch:[60,-250,0,.4],dice:[[5,115,-285,0,.3],[2,148,-262,0,-.4]],zip:[-150,-300,0,.06]}},
+  'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[235,-165,0,-.18],full:true},
+   out:{pouch:[0,-235,0,.4],dice:[[5,52,-268,0,.3],[2,82,-246,0,-.4]]}},
   // D: close on the dice pouch, the two dice and the bronze dealer tile.
   'package-detail':{lid:0,out:{pouch:[0,10],dice:[[5,-38,-30,0,.35],[2,-8,-46,0,-.3]],dealer:[42,-12,0,-.22]}},
   // E: the zip pouch with tiles spilled out of it across the mat, a few face down.
-  'package-pour':{lid:0,out:{zip:[0,150,0,.06]},loose:tiles.map((n,i)=>{const a=i*2.39996,r=40+14*Math.sqrt(i)*4.2;return [n,Math.cos(a)*r*1.3,-20+Math.sin(a)*r*.75,0,a*.7,i%5===3]})}
+  'package-pour':{lid:0,out:{zip:[-40,150,0,.18]},loose:spill(tiles)}
  }[shot];
  if(!pose)throw Error('Unknown packaging shot '+shot);
  return pose;

@@ -8,11 +8,11 @@ const STILL_FACE=256;
 // Felt is the mat's navy; paper is a warm seamless sweep. Walnut is the table the other stills share.
 const FELT='#1b2442',PAPER='#d6c4a8';
 const SET={
- 'package-hero':{camera:[430,-540,120],at:[30,-30,42],fov:30,focus:[204,-106,40],fstop:4,key:[-520,-180,380]},
- 'package-knolling':{camera:[0,0,1830],up:[0,1,0],at:[0,0,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT},
- 'package-unboxing':{camera:[260,-980,760],at:[40,-70,30],fov:34,focus:[300,-150,25],fstop:5.6,key:[-420,-260,700]},
+ 'package-hero':{camera:[360,-440,240],at:[10,-20,20],fov:32,focus:[204,-106,40],fstop:4,key:[-520,-180,380]},
+ 'package-knolling':{camera:[20,38,1900],up:[0,1,0],at:[20,38,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT},
+ 'package-unboxing':{camera:[220,-940,700],at:[30,-90,30],fov:34,focus:[150,-200,20],fstop:5.6,key:[-420,-260,700]},
  'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER},
- 'package-pour':{camera:[240,-440,215],at:[0,0,5],fov:32,focus:[0,-20,7],fstop:3.5,key:[-520,260,420],surface:FELT}
+ 'package-pour':{camera:[210,-340,150],at:[10,-20,5],fov:34,focus:[20,-40,7],fstop:3.5,key:[-520,260,420],surface:FELT}
 };
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
