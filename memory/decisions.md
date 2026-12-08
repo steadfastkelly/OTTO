@@ -184,9 +184,9 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Detail shot (owner, 2026-12-08): the dealer tile leads, in focus, front and back (mark and DEALER); dice and pouch soft behind.
 
 ## Changed 2026-12-08: one brand line, four type sizes, preloader (owner request)
-- Brand line is "One Table. Three Others." It is the hero h1. Product line: "Vignette, an American Mahjong set by Otto." One button: "Reserve a founding set" to #presale. Owner chose this over leading with "Vignette." and chose the tight left-column layout.
+- Brand line is "One Table. Three Others." It is the hero h1. Product line: "Vignette, an American Mahjong set by Otto." Owner, same day: keep the earlier hero placement (top 19%, 26% wide, rule below, header Pre-order link), no hero button; display size is clamp(40px,4.5vw,84px) so the two lines fit that column without touching the tile.
 - Cut: hero kicker, "VIGNETTE / 01", rule, hidden desc and the FORM/MATERIAL/REVERSE chapter swap. Taglines retired: "The art of gathering." (gathering h2 is now "At the table."), "Designed as one." (details h2 is now "Three layers, one tile."), "A language of play." (set caption is now "160 tiles in eight families.").
 - Type: four sizes only, set by the last block in index.html CSS: display clamp(40px,6vw,84px), lead clamp(20px,2.2vw,28px), body 17px, label 12px. Audited: 4 computed sizes at 390 and 1440. New text must use one of these roles.
 - Preloader: navy screen, Otto mark, bronze line; leaves at 0.9 s after the art decodes, 1.8 s at most. Then the hero lines rise in with cubic-bezier(.16,1,.3,1), 90 ms stagger. Reduced motion: no movement.
-- Header pre-order link hides while the hero copy and its button are on screen.
+
 - Founder story section: owner wants one; waiting on their answers.

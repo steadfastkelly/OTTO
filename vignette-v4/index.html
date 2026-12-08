@@ -166,23 +166,19 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
 .product-story h2,#end .product-story h2,#system .product-story h2{font:400 clamp(36px,5.4vw,76px)/1.04 'Poiret One',Jost,sans-serif;letter-spacing:0}
 
 /* Type scale, owner rule 2026-12-08: four sizes only. This block is the last word on size, so earlier per-section sizes give way to it. */
-:root{--t-display:clamp(40px,6vw,84px);--t-lead:clamp(20px,2.2vw,28px);--t-body:17px;--t-label:12px;--ease-out:cubic-bezier(.16,1,.3,1)}
+:root{--t-display:clamp(40px,4.5vw,84px);--t-lead:clamp(20px,2.2vw,28px);--t-body:17px;--t-label:12px;--ease-out:cubic-bezier(.16,1,.3,1)}
 main :is(p,span,strong,em,b,summary,dd,dt,li,a,button,input,select,label,small,figcaption,blockquote,div),.site-footer :is(p,a,span){font-size:var(--t-body)!important}
 :is(h1,h2,#set-copy h2,#end h2){font-size:var(--t-display)!important;line-height:1!important}
 :is(#sub,.intro,.presale-lead,.waitlist-lead,h3,#set-copy p:last-child,.site-footer .footer-layout > div > p,#purchase dd){font-size:var(--t-lead)!important;line-height:1.25!important}
 :is(.kicker,.detail-number,header nav a,header nav a span,.count,label,dt,small,#purchase dd small,#status,.presale-steps li){font-size:var(--t-label)!important}
 #labels text,#labels .detail{font-size:var(--t-label)!important}
-h1 span,#sub span,.cta-row span{font-size:inherit!important}
+h1 span,#sub span{font-size:inherit!important}
 
-/* Hero: one brand line, one product line, one action, kept in the left column. */
-.copy{top:24%;width:min(40%,600px)}#heading .line{white-space:nowrap}
-#heading{font-family:'Poiret One',Jost,sans-serif;letter-spacing:0;margin:0 0 22px}
-#sub{font-style:normal;color:#e9d8c4;margin:0 0 30px;max-width:22ch}
-.cta-row{margin:0}
-.cta{display:inline-block;pointer-events:auto;color:#0c101a;background:#d5a896;text-decoration:none;letter-spacing:.06em;padding:15px 22px;transition:background .3s var(--ease-out)}
-.cta:hover{background:#f5eddf}.cta:focus-visible{outline:2px solid #f5eddf;outline-offset:3px}
-#stage[data-mode="hero"] header nav{opacity:0;pointer-events:none}header nav{transition:opacity .4s var(--ease-out)}
-@media(max-width:700px){.copy{top:clamp(78px,12%,116px);width:88%}#heading{margin-bottom:14px}#sub{margin-bottom:20px}.cta{padding:13px 18px}}
+/* Same placement as the earlier hero (top 19%, 26% wide, Cormorant), new words. */
+.copy{top:19%;width:26%}
+#heading{margin:0 0 14px}
+#sub{margin:0}
+@media(max-width:700px){.copy{top:clamp(78px,12%,116px);width:88%}}
 
 /* Preloader: under two seconds, then the hero lines rise into place. */
 #preloader{position:fixed;inset:0;z-index:50;background:#0c101a;display:grid;place-items:center;align-content:center;gap:22px;transition:opacity .5s var(--ease-out),visibility 0s .5s}
@@ -196,12 +192,11 @@ body.loaded #preloader{opacity:0;visibility:hidden}
 body.loaded .copy .line > span{transform:none}
 body.loaded #heading .line:nth-child(2) > span{transition-delay:.09s}
 body.loaded #sub .line > span{transition-delay:.2s}
-body.loaded .cta-row .line > span{transition-delay:.3s}
 @media(prefers-reduced-motion:reduce){#preloader .bar:after{animation:none;transform:none}.copy .line > span{transform:none;transition:none}#preloader{transition:opacity .2s}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-</head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><p class="cta-row"><span class="line"><span><a class="cta" href="#presale">Reserve a founding set</a></span></span></p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
+</head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><div class="rule"></div></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
  <div class="detail-number">03 / The details</div>
  <h2 id="details-title">Three layers, one tile.</h2>
  <p class="intro">Ivory, midnight navy and amber acrylic over a bronze underlay. Three equal layers, one continuous form.</p>
