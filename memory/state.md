@@ -1,12 +1,13 @@
 # State
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Where things stand
 - **Business:** no factory quote, no sample, no price, no ship date, no fulfilment plan. The website is ahead of the product.
-- **Repo:** all work is on `claude/bold-gauss-82b895` in steadfastkelly/OTTO. Nothing is deployed. The public site at ottomahjong.github.io is the old version.
+- **Repo:** all work is on `claude/bold-gauss-82b895` in steadfastkelly/OTTO. GitHub Pages serves this branch, so every push is public (root `index.html` is still the old Tile Studio prototype). Whether that counts as a "public link" is an open owner decision; see the audit below.
 - **Artwork registry:** fixed. All 60 approved SVGs load lazily from `vignette-v4/artwork-registry.js`, built by `node tools/build-artwork-registry.mjs`.
-- **Packaging 3D:** rebuilt to box revision 5 and rendering at 390, 360 and 1440 with no errors. Reads as a CAD study, not photography. Since 2026-12-07 the three box stills sit on a walnut tabletop drawn in code (render ground only, not part of the set); checked at 390 and 1440 only. The section 04 flat lay sits on the same table, drawn from a finer map of the same boards. The 80 shown tiles in the open box keep the flat print of the approved artwork: recessed caps were tried 2026-12-07 and put back, because at box size (about 22 px per tile) they showed no recess or gloss and made the Red and Green Dragon frames paler.
+- **Packaging and stills:** every static still below the hero is a Cycles render shipped as webp (`vignette-v4/renders/`, pipeline in `tools/render-gathering/`). Section 05 is five photographic shots of box revision 5 (hero, unboxing, detail, knolling, pour); poses in `packaging.js` `poses()`, cameras in `product-details.js` `SET`. Known defects: dice pouch reads as a cushion, pour is left-heavy, bronze plate edge shows on the reverse. Checked at 390 and 1440 only.
+- **Project audit (2026-12-08):** owner-only artifact "Otto project audit and how to ask", https://claude.ai/artifact/6FEfjxFjmrGmtKasr6SkWx. Repo, Dropbox and process findings; the "needs you" rows await owner approval. The OpenAI mcpfs zip in the Dropbox skill folder is a filesystem server, not a review tool; not used.
 - **Box diagram:** `docs/packaging/index.html`, published as artifact "Vignette Box Anatomy". No open questions.
 - **Landing page:** audited. Only the waitlist is added; other findings open. See audit-2026-12.md. Since 2026-12-07 section 04 shows a flat lay on the walnut table. Owner layout, same day: landscape 5:3 at every width, four rows of ten (each suit 1 to 9 plus its Dragon; then four Winds, two Flowers, two Jokers, a blank, one tile turned to show the back). Checked at 390 and 1440 only.
 - **Waitlist:** header link + form in section 07 (`#waitlist`, logic in `vignette-v4/waitlist.js`). NOT wired: `data-endpoint` on the form is empty, so it sends nothing and says so. Owner must pick a signup tool. Test: `node tools/qa/waitlist.cjs <outdir> 8002`.
