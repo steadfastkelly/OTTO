@@ -35,7 +35,7 @@ export const trayWells={
  rods:rodWells
 };
 
-// Tiles spilled from the zip pouch's front corner toward the camera: a seeded stream, denser near the pouch, none overlapping except a few resting on another.
+// Tiles spilled on the mat in front of the standing tile pouch, toward the camera: a seeded stream, denser near the pouch, none overlapping except a few resting on another.
 function spill(names){
  let seed=7;const rnd=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296;
  const placed=[],out=[];
@@ -71,9 +71,9 @@ export function poses(shot){
   'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[235,-165,0,-.18],full:true},
    out:{pouch:[0,-235,0,.4],dice:[[5,52,-268,0,.3],[2,82,-246,0,-.4]]}},
   // D: close on the dice pouch, the two dice and the bronze dealer tile.
-  'package-detail':{lid:0,out:{pouch:[0,10],dice:[[5,-38,-30,0,.35],[2,-8,-46,0,-.3]],dealer:[42,-12,0,-.22]}},
-  // E: the zip pouch with tiles spilled out of it across the mat, a few face down.
-  'package-pour':{lid:0,out:{zip:[-40,150,0,.18]},loose:spill(tiles)}
+  'package-detail':{lid:0,out:{pouch:[0,10,0,0,'stand'],dice:[[5,-38,-30,0,.35],[2,-8,-46,0,-.3]],dealer:[42,-12,0,-.22]}},
+  // E: the tile pouch standing on its gusset base, tiles spilled out in front of it across the mat, a few face down.
+  'package-pour':{lid:0,out:{bag:[-20,115,0,.14]},loose:spill(tiles)}
  }[shot];
  if(!pose)throw Error('Unknown packaging shot '+shot);
  return pose;
@@ -163,17 +163,45 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const plastic=keep(new THREE.MeshPhysicalMaterial({color:'#1b2440',roughness:.42,clearcoat:.25,clearcoatRoughness:.4}));
  const silicone=keep(new THREE.MeshStandardMaterial({color:'#e6dccb',roughness:.62}));
  const steel=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.92,roughness:.3}));
- const leather=keep(new THREE.MeshStandardMaterial({color:'#1a2137',roughness:.7,bumpMap:grain,bumpScale:.3}));
+ // Navy tweed for the tile bag: the 6 mm herringbone of docs/packaging/patterns/herringbone.svg in navy yarns, with a few light and bronze flecks. One texture repeat is 48 mm.
+ const tweedCanvas=document.createElement('canvas');tweedCanvas.width=tweedCanvas.height=512;
+ {const x=tweedCanvas.getContext('2d'),m=64;x.fillStyle='#161d33';x.fillRect(0,0,512,512);
+  // Herringbone: columns of short diagonal ribs, the slant reversing from one column to the next.
+  x.lineWidth=6;x.lineCap='butt';for(let i=0;i<8;i++){x.save();x.beginPath();x.rect(i*m,0,m,512);x.clip();const k=i%2?1:-1;for(let j=-2;j<20;j++){x.strokeStyle=j%2?'#27325a':'#1f2846';x.beginPath();x.moveTo(i*m,j*m/2.5);x.lineTo(i*m+m,j*m/2.5+k*m*.9);x.stroke()}x.restore()}
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let k=0;k<900;k++){x.fillStyle=k%9?'rgba(205,196,174,.28)':'rgba(170,112,72,.45)';x.fillRect(rnd()*512,rnd()*512,1+rnd()*3,1+rnd()*1.5)}}
+ const tweedMap=keep(new THREE.CanvasTexture(tweedCanvas));tweedMap.colorSpace=THREE.SRGBColorSpace;tweedMap.wrapS=tweedMap.wrapT=THREE.RepeatWrapping;tweedMap.anisotropy=8;
+ const tweed=keep(new THREE.MeshStandardMaterial({color:'#ffffff',map:tweedMap,roughness:.94,bumpMap:tweedMap,bumpScale:.5}));
+ const tan=keep(new THREE.MeshStandardMaterial({color:'#9c6a43',roughness:.62,bumpMap:grain,bumpScale:.12}));
+ // Forest green velvet and copper-colour cord for the dice pouch (premium-spec line 9).
+ const velvet=keep(new THREE.MeshPhysicalMaterial({color:'#20372a',roughness:.82,sheen:1,sheenColor:'#6f9a7e',sheenRoughness:.42,side:THREE.DoubleSide,bumpMap:grain,bumpScale:.08}));
+ const cord=keep(new THREE.MeshStandardMaterial({color:'#a8693f',roughness:.72,bumpMap:grain,bumpScale:.25}));
  const brass=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.85,roughness:.34}));
  // Each piece is built standing on z=0 about its own centre, then set where the pose puts it.
  const set=(item,parent,[x,y,zz=0,turn=0])=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);return item};
  const group=()=>new THREE.Group();
  const shuffler=()=>{const g=group();add(g,new THREE.ExtrudeGeometry(rounded(177.8,127,4),{depth:2.5,bevelEnabled:false}),plastic);return g};
  const sleeve=()=>{const g=group();board(g,184,133,5,0,0,2.5,[paper,paper,paper,paper,blind(paper,184/133,.2,-.5),paper]);return g};
- const pouch=()=>{
-  const g=group(),pg=new THREE.SphereGeometry(1,48,32),pa=pg.attributes.position;
-  for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),zz=pa.getZ(i),gather=Math.max(0,(y-.45)/.55),fold=1+.035*Math.cos(12*Math.atan2(zz,x))*(.5+gather);pa.setXYZ(i,x*fold*(1-.38*gather),y,zz*fold*(1-.25*gather))}
-  pg.computeVertexNormals();add(g,pg,cloth,0,0,8).scale.set(27,27,8);return g;
+ // Drawstring dice pouch, 70 x 90 mm flat: a soft body on a flat base, gathered at the neck by a cord loop with two knotted tails.
+ // Standing it is about 60 mm tall; lying (in the tray, or laid out) it is pressed to about a third of its depth.
+ const pouch=(standing=false)=>{
+  const g=group(),body=group();g.add(body);
+  const profile=[[0,0],[9,.5],[15,1.8],[19,3.8],[21.4,7],[22.6,14],[22,23],[18.6,32],[12,40],[7.2,45.5],[6.4,47.5],[8,50.5],[11.5,55],[13.4,58.5],[13,60.2]].map(([r,h])=>new THREE.Vector2(r,h));
+  const lg=new THREE.LatheGeometry(profile,72),pa=lg.attributes.position;
+  for(let i=0;i<pa.count;i++){
+   const x=pa.getX(i),h=pa.getY(i),zz=pa.getZ(i),r=Math.hypot(x,zz),th=Math.atan2(zz,x);if(r<.01)continue;
+   const neck=Math.exp(-(((h-48)/7)**2))+Math.max(0,(h-48)/12),pleat=1+(.012+.2*neck)*Math.cos(9*th+.4)+.03*Math.cos(2*th+.7)*(1-neck);
+   const lip=h>57?1.6*Math.sin(7*th):0;pa.setXYZ(i,x*pleat,h+lip,zz*pleat);
+  }
+  lg.rotateX(Math.PI/2);lg.computeVertexNormals();add(body,lg,velvet);
+  const loop=add(body,new THREE.TorusGeometry(7.6,1.25,10,48),cord,0,0,47.2);loop.rotation.x=.08;
+  for(const [a,drop] of [[.35,26],[.72,19]]){
+   const c=Math.cos(a),sn=Math.sin(a),pts=[[7.6,47],[14,46],[21,40],[24.5,32],[25.2,drop]].map(([r,h],k)=>new THREE.Vector3(r*c-k*.6*sn,r*sn+k*.6*c,h));
+   add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,1.1,8),cord);
+   const end=pts[pts.length-1];add(body,new THREE.SphereGeometry(2.3,16,12),cord,end.x,end.y,end.z-1.2).scale.set(1,1,1.35);
+  }
+  if(!standing){body.scale.set(1,.34,1);body.rotation.x=-Math.PI/2;body.position.set(0,-30,22.6*.34)}
+  return g;
  };
  const pips=[[],[[.5,.5]],[[.28,.28],[.72,.72]],[[.28,.28],[.5,.5],[.72,.72]],[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],[[.28,.28],[.72,.28],[.5,.5],[.28,.72],[.72,.72]],[[.28,.25],[.72,.25],[.28,.5],[.72,.5],[.28,.75],[.72,.75]]];
  const dieFace=count=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#1a2137';x.fillRect(0,0,128,128);x.fillStyle='#b9805c';for(const [u,v] of pips[count]){x.beginPath();x.arc(u*128,v*128,11,0,2*Math.PI);x.fill()}const map=keep(new THREE.CanvasTexture(c));map.colorSpace=THREE.SRGBColorSpace;return keep(new THREE.MeshStandardMaterial({map,roughness:.5}))};
@@ -187,10 +215,31 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   const g=group(),d=add(g,new THREE.ExtrudeGeometry(rounded(fit.tileW,fit.tileH,2),{depth:4.4,bevelEnabled:true,bevelThickness:.3,bevelSize:.3,bevelSegments:3}),steel,0,0,.3);
   const engraved=blind(steel,fit.tileW/fit.tileH,.62,.5);engraved.roughness=.36;add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),engraved,0,0,d.position.z+4.72,false);return g;
  };
+ // Tile pouch in navy tweed with an antique copper zip and a tan leather pull. Folded flat it is 360 x 195 mm.
  const zipPouch=()=>{
-  const g=group();add(g,new THREE.ExtrudeGeometry(rounded(360,195,10),{depth:6,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:4}),leather,0,0,1);
-  add(g,new THREE.PlaneGeometry(200,108),blind(leather,200/108,.2,-.6),0,-8,8.05,false);
-  board(g,330,3,.8,0,82,8.3,brass);board(g,14,7,2.2,150,82,9,brass);return g;
+  const g=group(),flat=add(g,new THREE.ExtrudeGeometry(rounded(360,195,10),{depth:6,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:4}),tweed,0,0,1);
+  flat.geometry.attributes.uv.array.forEach((v,k,a)=>a[k]=v/48);
+  board(g,330,3,.8,0,82,8.3,brass);board(g,12,50,2.2,150,58,9.2,tan);board(g,9,7,2.4,150,84,9.4,brass);return g;
+ };
+ // Standing, filled: a 56 mm gusset base, about 360 mm wide and 165 mm tall, the sides closing to the zip.
+ const standingPouch=()=>{
+  const g=group(),H=165,N=128,levels=[0,.5,2,4.5,8,12];for(let k=1;k<=40;k++)levels.push(12+(H-12)*k/40);
+  const pos=[],uv=[],idx=[];
+  levels.forEach(zz=>{
+   const t=zz/H,inset=zz<12?8*(1-zz/12)**2:0,a=(350+10*t)/2-inset,b=(4+54*(1-t**1.9)+6*Math.sin(Math.PI*t)*(1-t))/2-inset,n=1.6+2.6*(1-t)**.5;
+   const ring=[];for(let i=0;i<=N;i++){const th=Math.PI/2+2*Math.PI*i/N,c=Math.cos(th),sn=Math.sin(th);
+    let x=a*Math.sign(c)*Math.abs(c)**(2/n),y=b*Math.sign(sn)*Math.abs(sn)**(2/n);
+    y+=Math.sign(y)*(6*Math.sin(Math.PI*t)*(1-t)*(1-Math.abs(x/a)**6)+(.8*Math.sin(x*.045+1.3)*Math.sin(t*9)+.5*Math.sin(x*.11+t*14))*t*(1-t)*4);ring.push([x,y])}
+   let len=0;ring.forEach(([x,y],i)=>{if(i)len+=Math.hypot(x-ring[i-1][0],y-ring[i-1][1]);pos.push(x,y,zz);uv.push(len/48,zz/48)});
+  });
+  const R=N+1;for(let l=0;l<levels.length-1;l++)for(let i=0;i<N;i++){const p=l*R+i,q=p+R;idx.push(p,p+1,q,p+1,q+1,q)}
+  const sides=new THREE.BufferGeometry();sides.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sides.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sides.setIndex(idx);sides.computeVertexNormals();
+  const nm=sides.attributes.normal;for(let l=0;l<levels.length;l++){const p=l*R,q=p+N;const v=new THREE.Vector3(nm.getX(p)+nm.getX(q),nm.getY(p)+nm.getY(q),nm.getZ(p)+nm.getZ(q)).normalize();nm.setXYZ(p,v.x,v.y,v.z);nm.setXYZ(q,v.x,v.y,v.z)}
+  add(g,sides,tweed);
+  const base=new THREE.ShapeGeometry(rounded(350-16,58-16,18));base.attributes.uv.array.forEach((v,k,a)=>a[k]=v/48);add(g,base,tweed,0,0,.05).rotation.x=Math.PI;
+  const zip=add(g,new THREE.CylinderGeometry(1.7,1.7,336,10),brass,0,0,H+.6);zip.rotation.z=Math.PI/2;
+  board(g,8,6,5,158,0,H+1.5,brass);board(g,12,2.2,50,158,-11.5,H-25,tan).rotation.x=-.29;
+  return g;
  };
 
  // Tiles: the approved three-layer exterior with a flat print of the approved SVG on the face.
@@ -267,11 +316,12 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const out=pose.out||{};
  (out.shufflers||[]).forEach(at=>set(shuffler(),rig,at));
  if(out.sleeve)set(sleeve(),rig,out.sleeve);
- if(out.pouch)set(pouch(),rig,out.pouch);
+ if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch);
  (out.dice||[]).forEach(([top,...at])=>set(die(top),rig,at));
  (out.rods||[]).forEach(at=>set(rod(),rig,at));
  if(out.dealer)set(dealer(),rig,out.dealer);
  if(out.zip)set(zipPouch(),rig,out.zip);
+ if(out.bag)set(standingPouch(),rig,out.bag);
  // Loose tiles: [name, x, y, z, turn, faceDown, tiltX].
  for(const [name,x,y,zz,turn,down,tilt] of pose.loose||[]){const g=set(loose(name,down),rig,[x,y,zz,turn]);if(tilt)g.rotation.x=tilt}
  return {rig,closed,fit,dispose:()=>{owned.forEach(x=>x.dispose());materials.forEach(x=>x.dispose())}};

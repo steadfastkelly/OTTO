@@ -12,7 +12,7 @@ const SET={
  'package-knolling':{camera:[20,38,1900],up:[0,1,0],at:[20,38,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT},
  'package-unboxing':{camera:[360,-840,640],at:[100,-60,55],fov:34,focus:[150,-200,20],fstop:5.6,key:[-420,-260,700]},
  'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER},
- 'package-pour':{camera:[210,-340,150],at:[10,-20,5],fov:34,focus:[20,-40,7],fstop:3.5,key:[-520,260,420],surface:FELT}
+ 'package-pour':{camera:[250,-500,370],at:[-30,10,50],fov:37,focus:[40,-10,20],fstop:4.5,key:[-520,260,420]}
 };
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.

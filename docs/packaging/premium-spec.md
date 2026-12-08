@@ -41,7 +41,7 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 | 5 | Lid text | "One Table. Three Others." about 120 mm (4.72 in) wide | Copper hot-foil stamp on a plain navy panel set into the pattern, 150 × 40 mm (5.91 × 1.57 in) | One-colour print |
 | 6 | Base insert | Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in). Finger notches 25 mm (0.98 in) wide on rear edges only. | High-density EVA foam, die cut, with forest green flocked (velvet) surface on all visible faces. Green #163224. | Charcoal EVA, no flocking |
 | 7 | Lift-out tray | 25 mm (0.98 in) deep, cut-outs for guide sleeve, shufflers, dice pouch, rods, dealer tile | EVA foam core. Top face in walnut veneer, 0.6 mm (0.024 in), matte lacquer. Cut-outs lined in forest green flocking. Two rust grosgrain ribbon lift tabs, 15 mm (0.59 in) wide. | Charcoal EVA, finger notches, no ribbon |
-| 8 | Tile pouch | Flat, 360 × 195 mm (14.17 × 7.68 in). Holds 160 tiles. | Outer: woven herringbone fabric, wool blend or polyester jacquard, about 350 gsm, to match `herringbone.svg`. Lining: cotton twill printed with the windowpane pattern. Metal zip, antique copper finish, size 5. Tan leather pull tab, 12 × 50 mm (0.47 × 1.97 in), blind-debossed mark. 3 mm (0.12 in) foam interlining. | Navy canvas, nylon zip, plain lining |
+| 8 | Tile pouch | Stands on its own when filled: 56 mm (2.2 in) gusset base with a stiffened base board, about 360 mm (14.17 in) wide and 165 mm (6.5 in) tall. The gusset folds in so the empty pouch lies flat at 360 × 195 mm (14.17 × 7.68 in) on the tray. Holds 160 tiles. | Outer: navy tweed, woven herringbone, wool blend or polyester jacquard, about 350 gsm, the weave of `herringbone.svg` in navy yarns. Lining: cotton twill printed with the windowpane pattern. Metal zip, antique copper finish, size 5. Tan leather pull tab, 12 × 50 mm (0.47 × 1.97 in), blind-debossed mark. 3 mm (0.12 in) foam interlining. | Navy canvas, nylon zip, plain lining |
 | 9 | Dice pouch | 70 × 90 mm (2.76 × 3.54 in), drawstring | Forest green velvet, copper-colour cord | Navy cotton |
 | 10 | Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds 5 × 7 in cards | 2 mm (0.08 in) board, navy soft-touch wrap, windowpane paper inside, blind-debossed mark | Printed card sleeve |
 | 11 | Shufflers | Two, 177.8 × 127 mm (7 × 5 in), about 2.5 mm (0.10 in) thick | Navy acrylic, polished edges, engraved mark with bronze paint fill | Navy moulded plastic, printed mark |
@@ -55,7 +55,7 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 ## 4. Not fixed yet
 
 - Shuffler thickness, rod diameter and pouch depth. Tell us your standard.
-- Whether the box height of 75 mm (2.95 in) still closes with the padded pouch (line 8). The fit study assumed an unpadded pouch.
+- Whether the box height of 75 mm (2.95 in) still closes with the padded pouch folded flat, base board included (line 8). The fit study allows 8 mm (0.31 in); our estimate for the folded pouch is 10 to 12 mm (0.39 to 0.47 in).
 - Pantone references for navy, ivory, bronze, forest green, walnut and rust.
 - The site's 3D box images show revision 5 in plain navy and charcoal. They do not show these premium finishes.
 

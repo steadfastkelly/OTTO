@@ -4,9 +4,9 @@ Last updated: 2026-12-08
 
 ## Where things stand
 - **Business:** no factory quote, no sample, no price, no ship date, no fulfilment plan. The website is ahead of the product.
-- **Repo:** all work is on `claude/bold-gauss-82b895` in steadfastkelly/OTTO. GitHub Pages serves this branch, so every push is public (root `index.html` is still the old Tile Studio prototype). Whether that counts as a "public link" is an open owner decision; see the audit below.
+- **Repo:** all work is on `claude/bold-gauss-82b895` in steadfastkelly/OTTO. GitHub Pages serves this branch, so every push is public (owner switched this on 2026-12-07, page carries `noindex`). Root `index.html` redirects to `vignette-v4/` since 2026-12-08.
 - **Artwork registry:** fixed. All 60 approved SVGs load lazily from `vignette-v4/artwork-registry.js`, built by `node tools/build-artwork-registry.mjs`.
-- **Packaging and stills:** every static still below the hero is a Cycles render shipped as webp (`vignette-v4/renders/`, pipeline in `tools/render-gathering/`). Section 05 is five photographic shots of box revision 5 (hero, unboxing, detail, knolling, pour); poses in `packaging.js` `poses()`, cameras in `product-details.js` `SET`. Known defects: dice pouch reads as a cushion, pour is left-heavy, bronze plate edge shows on the reverse. Checked at 390 and 1440 only.
+- **Packaging and stills:** every static still below the hero is a Cycles render shipped as webp (`vignette-v4/renders/`, pipeline in `tools/render-gathering/`). Section 05 is five photographic shots of box revision 5 (hero, unboxing, detail, knolling, pour); poses in `packaging.js` `poses()`, cameras in `product-details.js` `SET`. Known defects: bronze plate edge shows on the reverse. Tile pouch now stands (navy tweed, gusset base) and the dice pouch is a drawstring bag, 2026-12-08. Checked at 390 and 1440 only.
 - **Project audit (2026-12-08):** owner-only artifact "Otto project audit and how to ask", https://claude.ai/artifact/6FEfjxFjmrGmtKasr6SkWx. Repo, Dropbox and process findings; the "needs you" rows await owner approval. The OpenAI mcpfs zip in the Dropbox skill folder is a filesystem server, not a review tool; not used.
 - **Box diagram:** `docs/packaging/index.html`, published as artifact "Vignette Box Anatomy". No open questions.
 - **Landing page:** audited. Only the waitlist is added; other findings open. See audit-2026-12.md. Since 2026-12-07 section 04 shows a flat lay on the walnut table. Owner layout, same day: landscape 5:3 at every width, four rows of ten (each suit 1 to 9 plus its Dragon; then four Winds, two Flowers, two Jokers, a blank, one tile turned to show the back). Checked at 390 and 1440 only.
@@ -23,7 +23,7 @@ Last updated: 2026-12-08
 ## Known defects
 - Clear back: edge and depth fixed 2026-12-07 (see decisions.md). Material loop rounds 1 to 3, 2026-12-07, not yet committed: the right-seam hairline at hero p 1 and the cream patch in the `reverse` still are gone, brush lines show faintly through the amber, the lifted plate reads lit. Still open: the mark keeps notched walls on the one-unit jogs of its traced outline, as before (needs a vector file or leave to refit, owner); in the `reverse` still the mark reads quieter than before (no cream floor, no lit lip) and the left and top bevel band is still up to 36 levels darker; a pale patch at the upper right of the back at 1440 hero p 1. Samples are in decisions.md.
 - Packaging: box reads near-black not navy, soft goods look fake, tray contents too small to read, closed shot letterboxed on mobile.
-- QA workflow assertions updated for the new box but not run in CI.
+- QA workflows deleted 2026-12-08 (owner approved): they never ran on this branch. Checks are local: `loops/checks/`.
 - Unslop detector: glow shadow (old, not triaged) and tracked-caps label on the header waitlist link (kept on purpose, it matches "VIGNETTE / 01" beside it).
 
 ## Not verified
