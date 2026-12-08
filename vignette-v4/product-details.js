@@ -13,15 +13,15 @@ const PHONE='(max-width:700px)';
 // plate is a render-only colour for this still's copy of the bronze underlay, chosen so the backs read as the hero's amber from straight above. It is no finish specification.
 // wall moved out from 300 to 380 so the pusher and rack fit behind it; it is a render choice like the rest. The table props below are a setting, not part of the set and no
 // specification. rack is the walnut body behind each wall: length along the wall, then from the centre side outward a raised flat ledge (where exposures lie face up),
-// a lower step the hand stands on, leaning back a little (lean, radians), and a lip; each with its height. pusher is the walnut arm on the table between wall and rack,
-// joined to the rack by two short arms (at, from the rack's middle) across a gap. dealer places the dealer tile beside East's rack; dice.at are on the table off the end of
+// a lower step the hand stands on, leaning back a little (lean, radians), and a lip; each with its height. pusher is a plain walnut strip as long as the rack, held flush
+// against the rack's inner face by magnets hidden inside it (owner, 2026-12-08), so nothing shows between them. dealer places the dealer tile beside East's rack; dice.at are on the table off the end of
 // that rack. phone is the closer frame under 700 px: the width of table it shows and its centre, toward East's seat at the bottom of the picture.
 const TABLE={size:[1200,1200],across:1220,corner:57,thick:32,stacks:19,wall:380,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#f2bf81',
  chair:{colour:'#b5653a',width:460,front:380,seat:400,seatTop:-290,back:40,backTop:-100,round:50},
  rug:{size:2440,module:610,ground:'#ead9bd',square:'#2a3358',line:'#b0633c'},
  dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-262,-452,.3,Math.PI],[-286,-482,-.5,Math.PI]]},
  rack:{length:460,ledge:37,step:22,lip:5,ledgeTop:24,stepTop:7,lipTop:13,lean:.14,round:2,tint:'#d9c3b0'},
- pusher:{length:440,width:12,height:11,gap:18,arm:10,armTop:6,at:150},
+ pusher:{width:12,height:11},
  dealer:{at:[262,-458],turn:.2},
  phone:{across:620,at:[0,-310]}};
 // One moment of an American game: East (the dealer, at the bottom of the picture) has just drawn and holds 14, the others 13, each counting the tiles exposed on the rack.
@@ -228,7 +228,7 @@ export function installProductDetails(ctx){
    const seats=[0,1,2,3].map(k=>new THREE.Matrix4().makeRotationZ(k*Math.PI/2)),place=(seat,...steps)=>steps.reduce((m,step)=>m.multiply(step),seats[seat].clone());
    const move=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),turnZ=a=>new THREE.Matrix4().makeRotationZ(a);
    // From the middle outward at each seat: wall, pusher, rack. inner is where each starts, in millimetres from the centre.
-   const half=(stacks-1)/2,wallOut=TABLE.wall+H/2,pusherIn=wallOut+.5,rackIn=pusherIn+pusher.width+pusher.gap,depth=rack.ledge+rack.step+rack.lip;
+   const half=(stacks-1)/2,wallOut=TABLE.wall+H/2,pusherIn=wallOut+.5,rackIn=pusherIn+pusher.width,depth=rack.ledge+rack.step+rack.lip;
    // Racks and pushers in the tabletop's own walnut, each piece cut from its own stretch of that map with the grain along its length, so no two read alike.
    const bevel=.8,rackWood=keep(new THREE.MeshStandardMaterial({color:rack.tint,map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.58,metalness:0}));
    const outline=(points,r)=>{const s=new THREE.Shape(),n=points.length;
@@ -246,10 +246,10 @@ export function installProductDetails(ctx){
     return geometry;
    };
    const rackShape=[[0,0],[0,rack.ledgeTop],[rack.ledge,rack.ledgeTop],[rack.ledge,rack.stepTop],[rack.ledge+rack.step,rack.stepTop],[rack.ledge+rack.step,rack.lipTop],[depth,rack.lipTop],[depth,0]];
-   const pusherShape=[[0,0],[0,pusher.height],[pusher.width,pusher.height],[pusher.width,0]],armShape=[[-pusher.arm/2,0],[-pusher.arm/2,pusher.armTop],[pusher.arm/2,pusher.armTop],[pusher.arm/2,0]];
+   const pusherShape=[[0,0],[0,pusher.height],[pusher.width,pusher.height],[pusher.width,0]];
    for(let k=0;k<4;k++){
     const stand=new THREE.Group();stand.rotation.z=k*Math.PI/2;group.add(stand);
-    const pieces=[[bar(rackShape,rack.length),0,-rackIn,0],[bar(pusherShape,pusher.length),0,-pusherIn,0],...[-1,1].map(side=>[bar(armShape,pusher.gap+4),side*pusher.at,-(pusherIn+pusher.width+pusher.gap/2),Math.PI/2])];
+    const pieces=[[bar(rackShape,rack.length),0,-rackIn,0],[bar(pusherShape,rack.length),0,-pusherIn,0]];
     for(const [geometry,x,y,turn] of pieces){const mesh=new THREE.Mesh(geometry,rackWood);mesh.position.set(x,y,0);mesh.rotation.z=turn;mesh.castShadow=mesh.receiveShadow=true;stand.add(mesh)}
    }
    const ledgeTop=rack.ledgeTop+2*bevel,stepTop=rack.stepTop+2*bevel;
