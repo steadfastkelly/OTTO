@@ -143,6 +143,9 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 18. Defect policy: what happens if tiles arrive with chipped paint, bond failure or wrong size?
 19. Will you sign an NDA, and confirm our artwork is not shown, sold or reused?
 20. Material safety: can you provide test reports for the acrylic, paint and silicone (for example CPSIA, Prop 65, REACH)?
+21. Is the sample fee credited in full against the first production order?
+22. Will you hold your quoted prices for 90 days after we approve the sample?
+23. Deposit terms: we propose 20% deposit with the order and the balance after a third-party inspection against the signed approved sample. What is the best you can offer?
 
 ## 8. What we will send with this request
 
