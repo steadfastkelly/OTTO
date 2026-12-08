@@ -198,3 +198,8 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Dropped from the page: package-hero and package-pour from the presentation gallery (both now in Highlights), the separate detail cards (now Highlights).
 - Next: Phase 2, a 48-frame Blender box-opening sequence scrubbed by scroll (approved packaging: rear hinge, 45 mm flap). Phase 3: 4K engraving zoom, lamplight gathering render, wide gathering render (the 1200 px square render is soft full-bleed on wide screens).
 - Owner, same day: mobile first, desktop second. Images keep their native shape on phones; highlight cards are 4:3 with a set focal point per render; captions sit below images, not over them. The Joker close-up (engraving) is off the page; the dealer coins take its highlight slot. Bento is now: opening, tile key card (guide-card.webp shown as a print), everything-in-the-box. Pre-order tiers swipe on phones.
+
+## 2026-12-08 Footer refined (owner request)
+- Brand row (logo, brand line, nav incl. Questions and Pre-order), then "Before you go: draw a wind to find your seat". Four amber-back tiles, shuffled; tap one to flip it to an approved Wind face from `artwork-registry.js` (lazy-loaded near the footer) and read your seat. Reduced motion drops the flip.
+- Legal row: "© 2026 Otto Mahjong. All rights reserved." (year updates), a renders-not-photographs note, Back to the top.
+- Stays inside the four type sizes. Seat lines use standard American Mahjong seating (East deals; South right, West across, North left of East).

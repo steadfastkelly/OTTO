@@ -270,6 +270,38 @@ main>section:is(#end,#system,#numbers,#presentation,#gathering){padding:clamp(80
  #purchase{overflow-x:clip}
  #presale-tiers .tier{flex:0 0 78vw;scroll-snap-align:start}
 }
+
+/* Footer (owner, 2026-12-08): brand, a small seat-draw game with the approved wind tiles, then the legal line. */
+.site-footer .footer-layout{display:grid;gap:36px}
+.site-footer .f-brand p{color:#d8c5af}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+.seat{max-width:1440px;margin:clamp(48px,7vw,88px) auto 0;padding:clamp(28px,4vw,44px) 0;border-top:1px solid #f5eddf1f;border-bottom:1px solid #f5eddf1f;display:grid;gap:28px;align-items:center}
+.site-footer .seat-kicker{color:#d5a896!important;letter-spacing:.14em;text-transform:uppercase;font-size:var(--t-label)!important;font-style:normal!important;margin:0 0 10px!important}
+.site-footer .seat-line{font:400 var(--t-lead)/1.25 'Cormorant Garamond',Georgia,serif!important;margin:0}
+.site-footer .seat-result{min-height:1.5em;margin:12px 0 0;color:#d8c5af;font:400 var(--t-body)/1.5 Jost,sans-serif!important}
+.seat-again{margin-top:14px;background:none;border:0;border-bottom:1px solid #af6b4f;padding:6px 0;color:#f5eddf}
+.seat-tiles{list-style:none;margin:0;padding:0;display:flex;gap:clamp(10px,2vw,18px);perspective:900px}
+.seat-tile{position:relative;width:clamp(58px,15vw,78px);aspect-ratio:22.225/31.75;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .9s var(--ease-out),opacity .5s,translate .3s var(--ease-out);border-radius:9px}
+.seat-tile:hover:not(:disabled){translate:0 -6px}
+.seat-tile:focus-visible{outline:2px solid #d5a896;outline-offset:4px}
+.seat-tile:disabled{cursor:default}
+.t-back,.t-face{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.t-back{background:radial-gradient(120% 80% at 30% 20%,#e8a46a,#c66f34 55%,#8e4a22);box-shadow:inset 0 0 0 1px #f3c79a55,inset 0 -6px 10px #5a2a1040,0 10px 22px #0008}
+.t-back:after{content:'';position:absolute;inset:18%;border:1px solid #f7d3ad66;border-radius:50%}
+.t-face{background:#f5eddf;transform:rotateY(180deg);box-shadow:inset 0 0 0 1px #fff8,0 10px 22px #0008;display:grid;place-items:center;overflow:hidden}
+.t-face img{width:100%;height:76%;object-fit:contain}
+#f-year{font:inherit!important}
+.seat-tile.up{transform:rotateY(180deg)}
+.seat-tile.out{opacity:.28}
+.f-legal{max-width:1440px;margin:28px auto 0;display:grid;gap:8px;color:#a99886}
+.site-footer .f-legal :is(p,a){font:400 var(--t-label)/1.6 Jost,sans-serif!important;font-style:normal!important;letter-spacing:.04em;margin:0;color:#a99886;border:0;padding:0}
+.site-footer .f-legal .f-top{color:#f5eddf;border-bottom:1px solid #af6b4f;justify-self:start;padding-bottom:4px}
+@media(min-width:701px){
+ .site-footer .footer-layout{grid-template-columns:1fr auto;align-items:end}
+ .seat{grid-template-columns:1fr auto}
+ .f-legal{grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.seat-tile{transition:opacity .2s}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -338,7 +370,10 @@ main>section:is(#end,#system,#numbers,#presentation,#gathering){padding:clamp(80
  <details><summary>What is in the set?</summary><p>160 tiles in four packs of 40, including eight Jokers, eight Flowers and eight blanks. The box also holds four shufflers, a tile key card, two dice, four tile rods, a dealer tile and a tile pouch.</p></details>
  </div></div></section></main>
  <div class="weave" aria-hidden="true"></div>
- <div class="site-footer" role="contentinfo"><div class="footer-layout"><div><img id="footer-logo" alt="Otto Mahjong"><p>One Table. Three Others.</p></div><nav aria-label="Footer navigation"><a href="#story">Vignette</a><a href="#end">Details</a><a href="#system">The Set</a><a href="#presentation">Presentation</a><a href="#questions">Product Information</a></nav></div></div>
+ <div class="site-footer" role="contentinfo"><div class="footer-layout"><div class="f-brand"><img id="footer-logo" alt="Otto Mahjong"><p>One Table. Three Others.</p></div><nav aria-label="Footer navigation"><a href="#story">Vignette</a><a href="#end">Details</a><a href="#system">The Set</a><a href="#presentation">Presentation</a><a href="#questions">Questions</a><a href="#presale">Pre-order</a></nav></div>
+<div class="seat" aria-labelledby="seat-title"><div class="seat-copy"><p class="seat-kicker" id="seat-title">Before you go</p><p class="seat-line">Draw a wind to find your seat.</p><p class="seat-result" id="seat-result" role="status" aria-live="polite"></p><button type="button" class="seat-again" hidden>Shuffle and draw again</button></div>
+<ul class="seat-tiles"><li><button type="button" class="seat-tile" aria-label="Draw tile 1"><span class="t-back"></span><span class="t-face"><img alt=""></span></button></li><li><button type="button" class="seat-tile" aria-label="Draw tile 2"><span class="t-back"></span><span class="t-face"><img alt=""></span></button></li><li><button type="button" class="seat-tile" aria-label="Draw tile 3"><span class="t-back"></span><span class="t-face"><img alt=""></span></button></li><li><button type="button" class="seat-tile" aria-label="Draw tile 4"><span class="t-back"></span><span class="t-face"><img alt=""></span></button></li></ul></div>
+<div class="f-legal"><p>© <span id="f-year">2026</span> Otto Mahjong. All rights reserved.</p><p>Vignette is in development. Images are 3D renders of the design, not photographs.</p><a href="#story" class="f-top">Back to the top</a></div></div>
 <script type="module">
 import {packed} from './assets.js';
 const $=id=>document.getElementById(id),status=$('status'),view=$('view'),stage=$('stage'),story=$('story'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

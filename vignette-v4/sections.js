@@ -74,3 +74,31 @@ if (!still && gsap && ST) {
   addEventListener('load', () => ST.refresh());
   for (const im of $$('main img[loading="lazy"]')) if (!im.complete) im.addEventListener('load', () => ST.refresh(), { once: true });
 }
+
+// Footer: draw a wind to find your seat. The four approved wind tiles from the artwork registry, shuffled face down.
+{
+  const tiles = $$('.seat-tile'), out = document.getElementById('seat-result'), again = document.querySelector('.seat-again');
+  const say = { East: 'East. You roll the dice and deal first.', South: "South. You sit at East's right.", West: 'West. You sit across from East.', North: "North. You sit at East's left." };
+  const yr = document.getElementById('f-year'); if (yr) yr.textContent = new Date().getFullYear();
+  let deal = [], faces = null;
+  const shuffle = () => {
+    deal = Object.keys(say).sort(() => Math.random() - .5);
+    tiles.forEach((t, i) => { t.classList.remove('up', 'out'); t.disabled = false; const im = t.querySelector('img'); im.src = faces[deal[i]]; im.alt = ''; });
+    out.textContent = ''; again.hidden = true;
+  };
+  const load = async () => {
+    const { artworkPacked } = await import('./artwork-registry.js');
+    const bytes = Uint8Array.from(atob(artworkPacked), c => c.charCodeAt(0));
+    const art = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    faces = Object.fromEntries(Object.keys(say).map(k => [k, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art[k + 'Wind'])]));
+    shuffle();
+  };
+  tiles.forEach((t, i) => t.addEventListener('click', () => {
+    if (!faces) return;
+    t.classList.add('up'); t.querySelector('img').alt = deal[i] + ' Wind';
+    tiles.forEach(o => { o.disabled = true; if (o !== t) o.classList.add('out'); });
+    out.textContent = say[deal[i]]; again.hidden = false;
+  }));
+  again?.addEventListener('click', () => { shuffle(); tiles[0].focus(); });
+  if (tiles.length) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '600px' }).observe(tiles[0]);
+}
