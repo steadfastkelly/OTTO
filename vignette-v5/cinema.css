@@ -1,0 +1,102 @@
+/* Cinematic sections below the hero (direction A, owner choice 2026-12-08).
+   Each section has its own shape; scroll drives the motion through cinema.js.
+   Pins are CSS sticky; GSAP ScrollTrigger only reads progress. Four type sizes kept (owner rule). */
+.cine{padding:0!important;min-height:0!important;position:relative}
+.cine .scene{position:relative}
+.cine .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.cine h2 span,.cine h2 em{font-size:inherit!important}
+.cine figcaption strong{font-weight:500}
+
+/* 1. Statement: the words light up as you scroll */
+#end{background:#0c101a!important;color:#f5eddf!important}
+#c-say{height:200svh}
+#c-say .say{max-width:14ch;text-align:center;padding:0 6%;margin:0}
+#c-say .w{opacity:.14;transition:opacity .6s var(--ease-out)}
+#c-say .w.on{opacity:1}
+#c-say em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;color:#d5a896}
+
+/* 2. Macro: a small card opens to the full screen */
+#c-macro{height:240svh}
+#c-macro .frame{position:absolute;inset:0;clip-path:inset(30% 32% 30% 32% round 14px);will-change:clip-path}
+#c-macro .frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);will-change:transform}
+#c-macro .cap{position:absolute;left:6%;bottom:8svh;max-width:30ch;padding:22px 24px;border-radius:12px;background:#111829d9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transform:translateY(16px)}
+#c-macro .cap h3{margin:0;font-weight:400}
+#c-macro .cap p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
+
+/* 3. Layers: one frame changes as the list advances */
+#c-layers{height:300svh;background:#f5eddf;color:#1a2137}
+#c-layers .pin{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5vw;padding:0 6%}
+#c-layers .stack{position:relative;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#d9c8af}
+#c-layers .stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease-out)}
+#c-layers .stack img.on{opacity:1}
+#c-layers .steps{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+#c-layers li{opacity:.22;transform:translateX(-10px);border-left:2px solid transparent;padding-left:18px;transition:opacity .6s var(--ease-out),transform .6s var(--ease-out),border-color .6s var(--ease-out)}
+#c-layers li.on{opacity:1;transform:none;border-color:#af6b4f}
+#c-layers li h3{margin:0;font-weight:400;font-family:'Poiret One',Jost,sans-serif}
+#c-layers li p{margin:6px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#5e574f}
+
+/* 4. Numbers */
+#c-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:clamp(56px,8vw,112px) 6%;background:#1a2137}
+#c-nums div{border-top:1px solid #f5eddf26;padding-top:18px}
+#end #c-nums b{display:block;font:400 var(--t-display)/1 'Poiret One',Jost,sans-serif!important;color:#f5eddf;font-variant-numeric:tabular-nums}
+#c-nums span{color:#b0a99f}
+
+/* 5. The set: a spotlight walks the families */
+#system{background:#2a1d15!important}
+#c-set{height:340svh}
+#c-set .board{position:relative;width:min(100vw,166svh);aspect-ratio:5/3;will-change:transform}
+#c-set .board img{width:100%;height:100%;display:block}
+#c-set .hole{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:10px;opacity:0;box-shadow:0 0 0 200vmax #111829b8;transition:left .8s var(--ease-out),top .8s var(--ease-out),width .8s var(--ease-out),height .8s var(--ease-out),opacity .6s;pointer-events:none}
+#c-set .fam{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;color:#f5eddf}
+#c-set .fam h2{margin:0;text-shadow:0 2px 24px #0c101a}
+#c-set .fam p{margin:8px auto 0;max-width:40ch;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb;text-shadow:0 1px 12px #0c101a}
+
+/* 6. Presentation: vertical scroll moves the gallery sideways */
+#presentation{background:#151925!important;color:#f5eddf}
+#c-box{height:440svh}
+#c-box .pin{place-items:center start}
+#c-box .track{display:flex;gap:4vw;padding:0 8vw;align-items:center;will-change:transform}
+#c-box .intro-card{flex:none;width:min(80vw,520px)}
+#c-box .intro-card h2{margin:0}
+#c-box .intro-card p{font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
+#c-box .intro-card .concept-note{color:#d5a896;font-family:Jost,sans-serif}
+#c-box figure{margin:0;flex:none;width:min(72vw,1100px)}
+#c-box figure img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;background:#1a2137}
+#c-box figcaption{margin-top:14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+#c-box figcaption span{font-family:'Cormorant Garamond',Georgia,serif;color:#b0a99f}
+
+/* 7. The table turns as you scroll */
+#gathering{background:#163224!important;color:#f5eddf}
+#c-table{height:280svh}
+#c-table .disc{width:min(80svh,88vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:rotate(-40deg) scale(.82);will-change:transform;box-shadow:0 40px 80px #0006}
+#c-table .disc img{width:100%;height:100%;object-fit:cover;display:block}
+#c-table .tablecopy{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;opacity:0;transform:translateY(16px)}
+#c-table .tablecopy h2{margin:0;text-shadow:0 2px 24px #0c1a12}
+#c-table .tablecopy p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
+
+@media(max-width:860px){
+ #c-layers .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px}
+ #c-layers .steps{gap:12px}
+ #c-layers li p{display:none}
+ #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #c-set .board{width:150vw}
+ #c-box figure{width:84vw}
+}
+
+/* Reduced motion: no pins, no scrubbing, everything visible in normal flow. */
+@media(prefers-reduced-motion:reduce){
+ .cine .scene{height:auto!important}
+ .cine .pin{position:relative;height:auto;padding:12svh 0;overflow:visible}
+ #c-say .w{opacity:1}
+ #c-macro .frame{position:relative;clip-path:none;height:70svh;width:100%}
+ #c-macro .frame img{transform:none}
+ #c-macro .cap{position:relative;left:auto;bottom:auto;opacity:1;transform:none;margin:20px 6% 0}
+ #c-layers .stack img:first-child{opacity:1}
+ #c-layers li{opacity:1;transform:none}
+ #c-set .board{width:100vw}
+ #c-set .fam{position:relative;bottom:auto;margin-top:24px}
+ #c-box .track{flex-direction:column;align-items:stretch;padding:0 6%;transform:none!important}
+ #c-box figure{width:100%}
+ #c-table .disc{transform:none}
+ #c-table .tablecopy{position:relative;bottom:auto;opacity:1;transform:none;margin-top:24px}
+}
