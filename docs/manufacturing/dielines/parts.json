@@ -1,0 +1,117 @@
+[
+ {
+  "id": "P1-case-wrap",
+  "title": "Case wrap and boards (outside of box)",
+  "file": "P1-case-wrap.svg",
+  "notes": [
+   "Wrap: 157 gsm art paper, navy soft-touch lamination, printed solid navy, flat trim 439 mm (17.28 in) × 594 mm (23.39 in), plus 3 mm bleed.",
+   "Boards: 3 mm greyboard, 409 wide: flap 45, lid 213, spine 75, base 213. Hinge gaps 6 mm (ASSUME 2 × board).",
+   "Turn-in 15 mm on all four edges, corners mitred at 45° so the turn-ins butt cleanly.",
+   "Glue: full coverage animal or PVA glue on the wrap back; boards placed into the wet wrap; hinge gaps glued so the wrap bonds to itself and flexes.",
+   "Magnets: two Ø12 × 2 mm neodymium discs (ASSUME) sunk into the flap board, 14 mm from its free edge, 120 mm either side of centre. Mating pair in the tray front wall (P2).",
+   "Inside faces are covered by liners P3 after wrapping."
+  ]
+ },
+ {
+  "id": "P2-tray-wrap",
+  "title": "Base tray wrap and tray blank",
+  "file": "P2-tray-wrap.svg",
+  "notes": [
+   "Tray outside 405 × 206 × 69 mm, 2 mm greyboard, V-grooved corners taped before wrapping.",
+   "Wrap: same navy paper as P1. Walls 69 mm, turn-in 15 mm over the top edge into the tray. Corner tabs 15 mm (hatched) glue round the corners.",
+   "Interior after board and wrap: about 400 × 201 × 67 mm. The fit study needs 403 × 207 × 69. See the fit warning.",
+   "Glue the finished tray into the case: base board full glue, rear wall to spine."
+  ]
+ },
+ {
+  "id": "P3-liners",
+  "title": "Inside liners for lid, flap and spine",
+  "file": "P3-liners.svg",
+  "notes": [
+   "157 gsm art paper, matte lamination, 3 mm bleed, trimmed to size. Each liner sits 3 mm inside the board edge so it covers the raw turn-in edge.",
+   "Lid liner: windowpane pattern, CMYK plus one metallic bronze spot. Copper hot foil text on a plain navy panel.",
+   "Glue: full coverage, applied after the case is wrapped and the tray is fitted."
+  ]
+ },
+ {
+  "id": "S1-belly-band",
+  "title": "Belly band",
+  "file": "S1-belly-band.svg",
+  "notes": [
+   "250 gsm uncoated ivory card, windowpane print, product name in navy. Trim 596 mm (23.46 in) × 60 mm, 3 mm bleed.",
+   "Four light scores at the box edges. 20 mm overlap (hatched) closes with a removable glue dot or a kiss-cut seal sticker: it must hold the magnetic flap shut in transit (Amazon rule) and peel without tearing the wrap."
+  ]
+ },
+ {
+  "id": "A1-guide-sleeve",
+  "title": "Guide sleeve wrap",
+  "file": "A1-guide-sleeve.svg",
+  "notes": [
+   "Two 2 mm boards 184 × 133 mm and a 5 mm spine, navy soft-touch wrap, windowpane paper liner inside. Open on the right short edge.",
+   "Top and bottom gussets close the long edges so the four cards cannot fall out. Inside clearance for 177.8 × 127 cards: 3 mm each way.",
+   "Front board: blind-debossed mark, 30 mm, centred."
+  ]
+ },
+ {
+  "id": "A2-tile-key-card",
+  "title": "Tile key card",
+  "file": "A2-tile-key-card.svg",
+  "notes": [
+   "400 gsm uncoated ivory or white card, CMYK one side, 3 mm bleed, 5 mm safe area, die-cut 3 mm round corners. Four per set, identical."
+  ]
+ },
+ {
+  "id": "A3-shuffler",
+  "title": "Shuffler cut path",
+  "file": "A3-shuffler.svg",
+  "notes": [
+   "Navy cast acrylic 2.5 mm (ASSUME, factory to confirm), laser or CNC cut, flame or diamond polished edges, 12 mm corners.",
+   "Print: UV flatbed after cutting, kept 1 mm inside every cut edge (green dotted line), or printed on sheet before cutting with 2 mm bleed. Factory to advise.",
+   "Four per set, wind letters E, S, W and N. Backs share the rule text; only the wind letter changes."
+  ]
+ },
+ {
+  "id": "T2-pack-band",
+  "title": "Tile pack band",
+  "file": "T2-pack-band.svg",
+  "notes": [
+   "120 gsm uncoated paper, windowpane print, 3 mm bleed. Wraps a shrink-wrapped pack of 40 tiles (178 × 70.2 mm) the long way round, 15 mm glue overlap. Four per set."
+  ]
+ },
+ {
+  "id": "P4-base-insert",
+  "title": "Base insert, top view",
+  "file": "P4-base-insert.svg",
+  "notes": [
+   "High-density EVA, 34 mm total: 4 mm floor under 30 mm wells. Die cut, laminated in two layers if needed. Premium: forest green flocking on all visible faces.",
+   "Sizes follow the approved fit study. Real interior may be smaller: see the fit warning."
+  ]
+ },
+ {
+  "id": "P5-accessory-tray",
+  "title": "Lift-out accessory tray, top view",
+  "file": "P5-accessory-tray.svg",
+  "notes": [
+   "EVA, 25 mm deep: 3 mm floor plus cut wells at the depths shown. Premium: 0.6 mm walnut veneer top, green flocked wells.",
+   "Rust grosgrain lift tabs 15 mm wide on both short ends, glued under the veneer."
+  ]
+ },
+ {
+  "id": "S2-shipping-carton",
+  "title": "Shipping carton, FEFCO 0201",
+  "file": "S2-shipping-carton.svg",
+  "notes": [
+   "Inside 439 × 243 × 105 mm (17.28 × 9.57 × 4.13 in). Double-wall corrugated, ECT-32 or better. Blank shown at inside sizes; the factory adds its board allowances.",
+   "Glue or stitch the manufacturer's joint (hatched). One-colour print. Pulp or foam corners give 15 mm clearance all round.",
+   "Keep the outside length under 457 mm (18 in) to stay in Amazon's large standard tier."
+  ]
+ },
+ {
+  "id": "X1-section",
+  "title": "Section through the closed box",
+  "file": "X1-section.svg",
+  "notes": [
+   "Stack needs 77.5 mm against 75 mm approved, before the pouch grows from 8 to the estimated 10 to 12 mm."
+  ]
+ }
+]
