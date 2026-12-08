@@ -15,7 +15,7 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 | Base insert, two wells | 1 |
 | Lift-out accessory tray | 1 |
 | Guide sleeve | 1 |
-| Shufflers | 2 |
+| Shufflers | 4 |
 | Dice, 16 mm (0.63 in), in a dice pouch | 2 |
 | Tile rods | 4 |
 | Dealer tile | 1 |
@@ -44,7 +44,7 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 | 8 | Tile pouch | Stands on its own when filled: 56 mm (2.2 in) gusset base with a stiffened base board, about 360 mm (14.17 in) wide and 165 mm (6.5 in) tall. The gusset folds in so the empty pouch lies flat at 360 × 195 mm (14.17 × 7.68 in) on the tray. Holds 160 tiles. | Outer: navy tweed, woven herringbone, wool blend or polyester jacquard, about 350 gsm, the weave of `herringbone.svg` in navy yarns. Lining: cotton twill printed with the windowpane pattern. Metal zip, antique copper finish, size 5. Tan leather pull tab, 12 × 50 mm (0.47 × 1.97 in), blind-debossed mark. 3 mm (0.12 in) foam interlining. | Navy canvas, nylon zip, plain lining |
 | 9 | Dice pouch | 70 × 90 mm (2.76 × 3.54 in), drawstring | Forest green velvet, copper-colour cord | Navy cotton |
 | 10 | Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds 5 × 7 in cards | 2 mm (0.08 in) board, navy soft-touch wrap, windowpane paper inside, blind-debossed mark | Printed card sleeve |
-| 11 | Shufflers | Two, 177.8 × 127 mm (7 × 5 in), about 2.5 mm (0.10 in) thick | Navy acrylic, polished edges, engraved mark with bronze paint fill | Navy moulded plastic, printed mark |
+| 11 | Shufflers | Four, one per seat (E, S, W, N). 177.8 × 127 mm (7 × 5 in), 12 mm (0.47 in) corners, about 2.5 mm (0.10 in) thick. Slot 150 × 6 mm (5.9 × 0.24 in), 14 mm (0.55 in) from the top edge, shows one line of a hand card | Navy acrylic, polished edges, two-colour print both sides (ivory and bronze): front has the Otto logo, wind letter and a line of copy; back has rule reminders. Art: `docs/packaging/shufflers/` | Navy moulded plastic, one-colour ivory print |
 | 12 | Dice | Two, 16 mm (0.63 in) | Navy acrylic, engraved pips with ivory paint fill | Stock navy dice |
 | 13 | Tile rods | Four, 152.4 × 6 mm diameter (6 × 0.24 in) | Bone-colour silicone, matte | Same |
 | 14 | Dealer tile | Same face size as a tile, 5 mm (0.20 in) thick | Stainless steel, bronze PVD finish, engraved mark | Zinc alloy, plated |

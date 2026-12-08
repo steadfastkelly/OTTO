@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Vignette tile key, 7 × 5 in guide card</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@1,400&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+@page{size:7in 5in;margin:0}
+:root{--ink:#1a2137;--card:#f7f1e6;--rule:#1a2137}
+*{box-sizing:border-box;margin:0}
+html,body{background:#ddd}
+.card{break-after:page}
+.card{width:7in;height:5in;background:var(--card);color:var(--ink);position:relative;overflow:hidden;font-family:Jost,sans-serif}
+h1{position:absolute;left:.62in;top:.26in;font:400 34px/1 'Poiret One';letter-spacing:.06em}
+.sub{position:absolute;left:.64in;top:.66in;font:italic 400 19px/1 'Cormorant Garamond'}
+.dr{position:absolute;left:5.38in;top:.74in;font:500 9px/1 Jost;letter-spacing:.22em}
+.grid{position:absolute;left:.26in;top:.98in;display:grid;grid-template-columns:.6in repeat(10,.44in) 1.1in;grid-auto-rows:.66in;column-gap:.03in;row-gap:.05in;align-items:center}
+.l{font:500 8.5px/1 Jost;letter-spacing:.2em;text-align:right;padding-right:.1in}
+.t{width:.44in;height:.586in;border:.7px solid var(--rule);border-radius:2px;background:#fffdf8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.t img{width:100%;height:100%;display:block}
+.n{padding-left:.1in;font:400 9px/1.25 Jost}
+.n small{display:block;font-size:6.5px;line-height:1.3;margin-top:2px;opacity:.8}
+.foot{position:absolute;left:0;right:0;bottom:.16in;text-align:center}
+.foot img{width:.36in;height:.36in;display:block;margin:0 auto 3px}
+.foot span{font:500 6.5px/1 Jost;letter-spacing:.3em}
+</style></head><body>
+<div class="card" id="card">
+<h1>VIGNETTE</h1><p class="sub">Tile key</p><p class="dr">DRAGONS</p>
+<div class="grid" id="g"></div>
+<div class="foot"><img src="mark-navy.png" alt=""><span>OTTO MAHJONG</span></div>
+</div>
+<script>
+const T='../../../handoff/assets/tiles/';
+const rows=[
+ ['DOTS',[1,2,3,4,5,6,7,8,9].map(n=>n+'Dot'),'SoapDragon','Soap or White Dragon<small>Used as zero in some hands.</small>'],
+ ['BAMS',[1,2,3,4,5,6,7,8,9].map(n=>n+'Bam'),'GreenDragon','Green Dragon'],
+ ['CRAKS',[1,2,3,4,5,6,7,8,9].map(n=>n+'Crak'),'RedDragon','Red Dragon'],
+ ['FLOWERS',[1,2,3,4,5,6,7,8].map(n=>'Flower'+n),'Joker1','Jokers<small>Eight in the set.</small>'],
+ ['WINDS',['NorthWind','EastWind','WestWind','SouthWind'],null,'']];
+const g=document.getElementById('g');
+for(const[lab,tiles,end,note]of rows){
+ g.insertAdjacentHTML('beforeend',`<p class="l">${lab}</p>`);
+ for(let i=0;i<9;i++)g.insertAdjacentHTML('beforeend',tiles[i]?`<div class="t"><img src="${T+tiles[i]}.svg" alt="${tiles[i]}"></div>`:'<span></span>');
+ g.insertAdjacentHTML('beforeend',end?`<div class="t"><img src="${T+end}.svg" alt="${end}"></div>`:'<span></span>');
+ g.insertAdjacentHTML('beforeend',`<p class="n">${note}</p>`);
+}
+</script></body></html>

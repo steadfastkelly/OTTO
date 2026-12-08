@@ -93,6 +93,28 @@ header nav{display:flex;align-items:center;gap:22px;pointer-events:auto}
 header nav a{font-size:12px;letter-spacing:.06em;color:#f5eddf;text-decoration:none;padding:15px 0;border-bottom:1px solid #af6b4f}
 header nav a span{color:inherit}
 header nav a:focus-visible,.waitlist a:focus-visible{outline:2px solid #d5a896;outline-offset:3px}
+.presale{grid-column:1/-1;margin-top:8px;padding-top:32px;border-top:1px solid #1a213733;scroll-margin-top:96px}
+.presale-lead{font:400 clamp(22px,2.4vw,30px)/1.3 'Cormorant Garamond',Georgia,serif;margin:0 0 28px;max-width:720px}
+.presale-steps{list-style:none;padding:0;margin:0 0 36px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#1a213799}
+.presale-steps li::before{content:'';display:inline-block;width:8px;height:8px;border:1px solid currentColor;border-radius:50%;margin-right:8px;vertical-align:1px}
+.presale-steps .done{color:#694131}.presale-steps .done::before{background:#694131}
+.presale-steps .now{color:#1a2137;font-weight:500}.presale-steps .now::before{background:#1a2137;box-shadow:0 0 0 3px #1a213726}
+.presale-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tier{border:1px solid #1a213740;background:#fffaf0;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
+.tier h3{font:400 30px/1.1 'Poiret One',sans-serif;margin:0;letter-spacing:.04em}
+.tier .count{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#694131;margin:0}
+.tier dl{margin:8px 0 20px;display:grid;gap:12px;font-size:15px}
+.tier dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #1a21371f;padding-top:10px}
+.tier dt{color:#694131}.tier dd{margin:0;text-align:right}
+.tier a{margin-top:auto;min-height:52px;display:flex;align-items:center;justify-content:center;background:#1a2137;color:#f5eddf;text-decoration:none;font-size:16px}
+.tier a:hover{background:#2a3358}.tier a[aria-disabled=true]{background:transparent;color:#1a2137;border:1px solid #1a213780}
+.tier a:focus-visible{outline:2px solid #694131;outline-offset:3px}
+#presale-status{min-height:24px;margin:14px 0 0;font-size:16px;line-height:1.5}
+.presale-terms{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.7;max-width:760px}
+@media (max-width:760px){.presale-tiers{grid-template-columns:1fr}}
+#purchase .waitlist{grid-column:1/-1}
+#purchase .waitlist>*{max-width:720px}
+.presale-title{font:400 clamp(28px,3.4vw,44px)/1.05 'Poiret One',sans-serif;letter-spacing:.03em;margin:0 0 14px}
 .waitlist{max-width:640px;margin-top:48px;padding-top:32px;border-top:1px solid #f5eddf33;scroll-margin-top:96px}
 .waitlist-lead{font:400 clamp(20px,2.2vw,26px)/1.35 'Cormorant Garamond',Georgia,serif;margin:0 0 24px}
 .waitlist label{display:block;font-size:13px;letter-spacing:.12em;color:#d5a896;margin-bottom:8px}
@@ -136,7 +158,7 @@ header nav a:focus-visible,.waitlist a:focus-visible{outline:2px solid #d5a896;o
  .split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6vw;align-items:center}
  #questions .split{align-items:start}
  #purchase .split{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
- #purchase .waitlist{padding-top:0;border-top:0;padding-left:6vw;border-left:1px solid #1a213733;max-width:none}
+ #purchase .waitlist{padding-top:32px;border-top:1px solid #1a213733;max-width:none}
 }
 /* Headings in Poiret One (owner choice 2026-12-07). One light weight with thin strokes, so it is used at heading sizes only. */
 h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
@@ -145,7 +167,7 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-</head><body><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Waitlist"><a href="#waitlist"><span class="wide">Join the </span>Waitlist</a><span>VIGNETTE / 01</span></nav></header><div class="copy"><p class="kicker" id="chapter">01 / FORM</p><h1 id="heading">Vignette.</h1><p id="sub">The art of gathering.</p><div class="rule"></div><p id="desc">A design-forward American Mahjong set. Objects designed together, as one system.</p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>A language of play.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
+</head><body><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a><span>VIGNETTE / 01</span></nav></header><div class="copy"><p class="kicker" id="chapter">01 / FORM</p><h1 id="heading">Vignette.</h1><p id="sub">The art of gathering.</p><div class="rule"></div><p id="desc">A design-forward American Mahjong set. Objects designed together, as one system.</p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>A language of play.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
  <div class="detail-number">03 / The details</div>
  <h2 id="details-title">Designed as one.</h2>
  <p class="intro">Ivory, midnight navy and amber acrylic over a bronze underlay. Three equal layers, one continuous form.</p>
@@ -185,11 +207,21 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
  <p class="intro">An American Mahjong set in ivory, midnight navy and amber acrylic.</p>
  <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm<small>0.875 in</small></dd></div><div><dt>Height</dt><dd>31.75 mm<small>1.25 in</small></dd></div><div><dt>Thickness</dt><dd>14 mm<small>0.551 in</small></dd></div><div><dt>Corner radius</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Exterior bevel</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Layers</dt><dd>3 equal<small>4.667 mm, 0.184 in each</small></dd></div></dl>
  </div>
- <!-- WAITLIST ENDPOINT: paste the signup tool's form URL into data-endpoint. While it is empty nothing is sent and the form says so. -->
+ <!-- PRESALE. Prices, discounts, deposit, threshold, deadline and checkout links live in presale.js (one object). Empty values show "set after the factory quote" and buttons charge nothing. -->
+ <div id="presale" class="presale">
+ <h3 class="presale-title">Founding pre-order</h3>
+ <p class="presale-lead">Vignette is still in development. Reserve a founding set with a refundable deposit. Early reservations get the deepest discount and ship first.</p>
+ <ol class="presale-steps" aria-label="Where Vignette is now">
+ <li class="done">Designed</li><li class="now" aria-current="step">Factory quotes</li><li>Prototype</li><li>Production order</li><li>Ships to reservations</li>
+ </ol>
+ <div class="presale-tiers" id="presale-tiers"></div>
+ <p id="presale-status" role="status"></p>
+ <ul class="presale-terms" id="presale-terms"></ul>
+ </div>
  <form id="waitlist" class="waitlist" data-endpoint="" novalidate>
- <p class="waitlist-lead">Vignette is not on sale yet. Leave your email and we will write when there is a price and a ship date.</p>
+ <p class="waitlist-lead">Not ready to reserve? Leave your email for prototype photos, the final price and the ship date.</p>
  <label for="waitlist-email">Email address</label>
- <div class="waitlist-row"><input type="email" id="waitlist-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="waitlist-status"><button type="submit">Join the waitlist</button></div>
+ <div class="waitlist-row"><input type="email" id="waitlist-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="waitlist-status"><button type="submit">Send me updates</button></div>
  <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="waitlist-trap">
  <p id="waitlist-status" role="status"></p>
  </form>
@@ -197,9 +229,12 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
  <section id="questions" aria-labelledby="questions-title"><div class="product-story split"><div>
  <p class="detail-number">08 / Product information</p><h2 id="questions-title">The details, answered.</h2>
  </div><div>
+ <details><summary>Can I buy Vignette today?</summary><p>Not yet. The set is designed and we are getting factory quotes. Next comes a prototype, then the production order. A deposit reserves your set and your price now.</p></details>
+ <details><summary>What happens to my deposit?</summary><p>It holds your place and your tier price. We place the production order only once enough sets are reserved. If we fall short by the stated date, every deposit is refunded in full. You can also ask for a refund at any time before we charge the balance.</p></details>
+ <details><summary>When will it ship?</summary><p>We will give a date once the prototype is approved, not before. Reservations ship first, ahead of any other sales. We charge the balance only when your set is ready to leave us, and we email you first.</p></details>
  <details><summary>What are the tiles made of?</summary><p>Three acrylic layers: ivory, midnight navy and transparent amber over a thin bronze underlay.</p></details>
  <details><summary>How is the artwork applied?</summary><p>The face artwork is engraved and paint-filled. The reverse carries the blind-debossed Otto mark.</p></details>
- <details><summary>What is in the set?</summary><p>160 tiles in four packs of 40, including eight Jokers, eight Flowers and eight blanks. The box also holds two shufflers, two dice, four tile rods, a dealer tile and a tile pouch.</p></details>
+ <details><summary>What is in the set?</summary><p>160 tiles in four packs of 40, including eight Jokers, eight Flowers and eight blanks. The box also holds four shufflers, a tile key card, two dice, four tile rods, a dealer tile and a tile pouch.</p></details>
  </div></div></section></main>
  <div class="weave" aria-hidden="true"></div>
  <div class="site-footer" role="contentinfo"><div class="footer-layout"><div><img id="footer-logo" alt="Otto Mahjong"><p>One Table. Three Others.</p></div><nav aria-label="Footer navigation"><a href="#story">Vignette</a><a href="#end">Details</a><a href="#system">The Set</a><a href="#presentation">Presentation</a><a href="#questions">Product Information</a></nav></div></div>
@@ -655,5 +690,5 @@ status.textContent='';document.documentElement.dataset.renderer='webgl';document
 // The stills are Blender renders shipped as images (tools/render-gathering); the 3D builder loads only where a page still holds a live canvas.
 if(document.querySelector('canvas.product-shot'))import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,releaseFaces,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,bevelSeamMix,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
-</script><script type="module" src="./waitlist.js"></script>
+</script><script type="module" src="./waitlist.js"></script><script type="module" src="./presale.js"></script>
 </body></html>

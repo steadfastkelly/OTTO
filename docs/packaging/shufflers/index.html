@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Vignette shufflers, four 7 × 5 in navy cards, front and back</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+/* Print proof. Navy moulded or acrylic shuffler, 177.8 × 127 mm (7 × 5 in), 12 mm (0.47 in) corners.
+   Slot 150 × 6 mm (5.9 × 0.24 in), centred 14 mm (0.55 in) from the top edge, shows one line of a hand card.
+   Ink: ivory #f5eddf and bronze #d5a896. The dashed line is the die line and does not print. */
+@page{size:7in 5in;margin:0}
+:root{--navy:#1a2137;--ivory:#f5eddf;--bronze:#d5a896}
+*{box-sizing:border-box;margin:0}
+html,body{background:#ccc}
+.card{width:7in;height:5in;background:var(--navy);color:var(--ivory);position:relative;overflow:hidden;font-family:Jost,sans-serif;break-after:page;border-radius:.47in}
+.flat .card{border-radius:0}
+.slot{position:absolute;left:.55in;top:.43in;width:5.9in;height:.24in;border-radius:.12in;border:1px dashed rgba(245,237,223,.45)}
+.flat .slot{display:none}
+.wind{position:absolute;right:.5in;top:.95in;width:.62in;height:.62in;border:1.2px solid var(--bronze);border-radius:50%;text-align:center;font:400 27px/.62in 'Poiret One';color:var(--ivory);padding-left:1px}
+.logo{position:absolute;left:.55in;top:1.02in;width:1.3in}
+.say{position:absolute;left:.55in;bottom:.5in;font:400 41px/1.08 'Poiret One';letter-spacing:.03em;text-transform:uppercase}
+.back{text-align:center}
+.back .wind{width:.42in;height:.42in;font-size:18px;line-height:.42in;top:.9in}
+.rule{position:absolute;left:.9in;right:.9in;top:.98in;font:500 16px/1.3 Jost;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze)}
+.mark{display:block;width:.34in;margin:.16in auto .06in}
+.sets{font:400 11.5px/1.5 Jost;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory)}
+.sets b{display:block;font-weight:500;letter-spacing:.22em;color:var(--bronze);margin-top:.15in;font-size:10.5px}
+</style></head><body>
+<div id="cards"></div>
+<script>
+const seats=[['E','One more hand<br>before dessert.'],['S','Mahj first.<br>Dishes later.'],['W','Jokers wild.<br>So are we.'],['N','Same table.<br>New stories.']];
+const back=w=>`<div class="card back"><span class="slot"></span><p class="wind">${w}</p>
+<div class="rule">Jokers never fill<br>a single or a pair.<img class="mark" src="mark-bronze.png" alt="">
+<div class="sets"><b>Charleston</b>Right, across, left. Everyone passes.<br>Left, across, right. Optional, any player may stop it.<br>Courtesy pass across, 0 to 3 tiles.
+<b>Dragons</b>Dots with Soap · Bams with Green · Craks with Red
+<b>Calling</b>Claim a discard to expose a pung, kong or quint,<br>or to finish a pair for Mahjong.
+<b>Jokers on the table</b>On your turn, swap the real tile in for an exposed joker.</div></div></div>`;
+document.getElementById('cards').innerHTML=seats.map(([w,s])=>`<div class="card front"><span class="slot"></span><img class="logo" src="logo-bronze.png" alt="Otto Mahjong"><p class="wind">${w}</p><p class="say">${s}</p></div>`+back(w)).join('');
+if(location.hash==='#flat')document.body.classList.add('flat');
+</script></body></html>

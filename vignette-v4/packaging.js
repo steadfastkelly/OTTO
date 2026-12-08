@@ -29,7 +29,7 @@ const rodLength=152.4,rodChannel=rodLength+4,rodsX=(fit.trayW-(2*rodChannel+10))
 const rodWells=[0,1,2,3].map(i=>({x:rodsX+(i%2)*(rodChannel+10),y:10+Math.floor(i/2)*16,w:rodChannel,h:7,depth:7,notch:5}));
 const zoneMid=43+(fit.trayH-10-43)/2;
 export const trayWells={
- sleeve:{x:34,y:zoneMid-68.5,w:188,h:137,depth:11,notch:9},
+ sleeve:{x:34,y:zoneMid-68.5,w:188,h:137,depth:16,notch:9},
  dice:{x:246,y:zoneMid-47.5,w:80,h:95,depth:22,notch:0},
  dealer:{x:346,y:zoneMid-17.25,w:25,h:34.5,depth:6,notch:6},
  rods:rodWells
@@ -65,7 +65,7 @@ export function poses(shot){
   // B: every piece laid out square from above, the box open with its lid folded back flat.
   'package-knolling':{box:[-395,62,0],lid:back,packs:'laid',laid:[[-505,-238],[-297,-238],[-89,-238],[119,-238]],
    tray:{at:[42,190],full:false},
-   out:{zip:[461,190],shufflers:[[341,-206],[341,-74]],sleeve:[538,-74],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
+   out:{zip:[461,190],shufflers:[[341,-72,0,0,0],[335,-208,0,0,3],[338,-211,2.5,0,2],[341,-214,5,0,1,'back']],sleeve:[538,-74],guides:[[538,-30,5,0]],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
     pouch:[-110,23],dice:[[5,-52,23],[2,-24,23]],dealer:[12,23]}},
   // C: lid up, the tray lifted out beside the box, the dice pouch and dice set out in front.
   'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[235,-165,0,-.18],full:true},
@@ -181,7 +181,25 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  // Each piece is built standing on z=0 about its own centre, then set where the pose puts it.
  const set=(item,parent,[x,y,zz=0,turn=0])=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);return item};
  const group=()=>new THREE.Group();
- const shuffler=()=>{const g=group();add(g,new THREE.ExtrudeGeometry(rounded(177.8,127,4),{depth:2.5,bevelEnabled:false}),plastic);return g};
+ // Printed faces from the proofs in docs/packaging (tools/render-gathering/print_textures.js).
+ const loadMap=async src=>{const im=new Image();im.src=new URL(src,document.baseURI).href;await im.decode();const t=keep(new THREE.Texture(im));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
+ const [shufflerMap,guideMap]=await Promise.all([loadMap('renders/shuffler-print.webp'),loadMap('renders/guide-card.webp')]);
+ const shufflerInk=keep(new THREE.MeshPhysicalMaterial({name:'shuffler',map:shufflerMap,roughness:.42,clearcoat:.25,clearcoatRoughness:.4}));
+ const cardEdge=keep(new THREE.MeshStandardMaterial({name:'card',color:'#f7f1e6',roughness:.85}));
+ const cardInk=keep(new THREE.MeshStandardMaterial({name:'card',map:guideMap,roughness:.8}));
+ // A flat face over a shape, its UVs spread over the whole card, or over one cell of the 2 × 4 shuffler atlas [column, row].
+ const face=(shape,w,h,cell)=>{const g=new THREE.ShapeGeometry(shape,16),uv=g.attributes.uv,p=g.attributes.position;
+  for(let i=0;i<uv.count;i++){let u=(p.getX(i)+w/2)/w,v=(p.getY(i)+h/2)/h;if(cell){u=(cell[0]+u)/2;v=1-(cell[1]+1)/4+v/4}uv.setXY(i,u,v)}return g};
+ // Navy shuffler, 7 × 5 in with 12 mm corners and a 150 × 6 mm slot 14 mm from the top edge. seat 0 to 3 is E, S, W, N.
+ const shuffler=(seat=0)=>{const g=group(),s=rounded(177.8,127,12),y=63.5-14,hw=75,r=3,slot=new THREE.Path();
+  slot.moveTo(-hw+r,y-r);slot.lineTo(hw-r,y-r);slot.absarc(hw-r,y,r,-Math.PI/2,Math.PI/2,false);slot.lineTo(-hw+r,y+r);slot.absarc(-hw+r,y,r,Math.PI/2,Math.PI*1.5,false);s.holes.push(slot);
+  add(g,new THREE.ExtrudeGeometry(s,{depth:2.5,bevelEnabled:false,curveSegments:16}),plastic);
+  add(g,face(s,177.8,127,[0,seat]),shufflerInk,0,0,2.52,false);
+  add(g,face(s,177.8,127,[1,seat]),shufflerInk,0,0,-.02,false).rotation.y=Math.PI;return g};
+ // Ivory tile key card, 7 × 5 in on 0.4 mm board.
+ const guide=()=>{const g=group(),s=rounded(177.8,127,3);add(g,new THREE.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false}),cardEdge);add(g,face(s,177.8,127),cardInk,0,0,.42,false);return g};
+ // Lays a shuffler from a pose entry [x, y, z, turn, seat, 'back'], printed back up when asked.
+ const placeShuffler=(parent,[x,y,zz=0,turn=0,seat=0,side])=>{const item=set(shuffler(seat),parent,[x,y,zz,turn]);if(side==='back'){item.rotation.y=Math.PI;item.position.z+=2.5}return item};
  const sleeve=()=>{const g=group();board(g,184,133,5,0,0,2.5,[paper,paper,paper,paper,blind(paper,184/133,.2,-.5),paper]);return g};
  // Drawstring dice pouch, 70 x 90 mm flat: a soft body on a flat base, gathered at the neck by a cord loop with two knotted tails.
  // Standing it is about 60 mm tall; lying (in the tray, or laid out) it is pressed to about a third of its depth.
@@ -302,9 +320,9 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   const out=pose.out||{};
   if(pose.tray.full){
    const [sx,sy]=mid(trayWells.sleeve),sz=seat(trayWells.sleeve);
-   // Two navy plastic shufflers, with the guide sleeve resting on them.
-   if(!out.shufflers){set(shuffler(),tray,[sx,sy,sz]);set(shuffler(),tray,[sx,sy,sz+2.5])}
-   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+5]);
+   // Four navy shufflers, East on top, with the guide sleeve resting on them.
+   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]));
+   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10]);
    const [dx,dy]=mid(trayWells.dice),dz=seat(trayWells.dice);
    // Small drawstring pouch with the two dice set beside it.
    if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz]);
@@ -316,8 +334,9 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  }
  // Pieces the pose sets out on the surface, each at [x, y, z, turn] in millimetres.
  const out=pose.out||{};
- (out.shufflers||[]).forEach(at=>set(shuffler(),rig,at));
+ (out.shufflers||[]).forEach(at=>placeShuffler(rig,at));
  if(out.sleeve)set(sleeve(),rig,out.sleeve);
+ (out.guides||[]).forEach(at=>set(guide(),rig,at));
  if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch);
  (out.dice||[]).forEach(([top,...at])=>set(die(top),rig,at));
  (out.rods||[]).forEach(at=>set(rod(),rig,at));
