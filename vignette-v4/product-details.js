@@ -7,22 +7,22 @@ const STILL_FACE=256;
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
 const PHONE='(max-width:700px)';
-// The table still, in millimetres, seen from straight above. across is the side of the square table from the owner's first drawing, 1220 mm (48 in), with corner rounding its 12 in 256; not a specification. The table, chairs and rug are
+// The table still, in millimetres, seen from straight above. across is the owner's 48 in (1220 mm) round table; mat is the owner's 44 in (1118 mm) round navy faux-leather playing mat laid on it, 2 in in from the edge. Not specifications. The table, chairs and rug are
 // render ground only and no part of the set. stacks is the number of two-high stacks in each of the four walls, wall is how far a wall's centre line sits from the middle,
 // height is the tabletop above the floor and clear is the share of the picture's width left free on each side of the table. Chair heights are measured from the tabletop.
 // plate is a render-only colour for this still's copy of the bronze underlay, chosen so the backs read as the hero's amber from straight above. It is no finish specification.
-// wall moved out from 300 to 380 so the pusher and rack fit behind it; it is a render choice like the rest. The table props below are a setting, not part of the set and no
+// wall is 340 so the racks' outer edges sit 864 mm (34 in) apart, the owner's playing area on the mat (2026-12-08); it is a render choice like the rest. The table props below are a setting, not part of the set and no
 // specification. rack is the walnut body behind each wall: length along the wall, then from the centre side outward a raised flat ledge (where exposures lie face up),
 // a lower step the hand stands on, leaning back a little (lean, radians), and a lip; each with its height. pusher is a plain walnut strip as long as the rack, held flush
 // against the rack's inner face by magnets hidden inside it (owner, 2026-12-08), so nothing shows between them. dealer places the dealer tile beside East's rack; dice.at are on the table off the end of
 // that rack. phone is the closer frame under 700 px: the width of table it shows and its centre, toward East's seat at the bottom of the picture.
-const TABLE={size:[1200,1200],across:1220,corner:57,thick:32,stacks:19,wall:380,height:740,clear:.14,ground:'#163224',key:2.15,plate:'#f2bf81',
+const TABLE={size:[1200,1200],across:1220,thick:32,mat:{across:1118,thick:3,colour:'#1b2442'},stacks:19,wall:340,height:740,clear:.14,ground:'#163224',key:3.4,plate:'#f2bf81',
  chair:{colour:'#b5653a',width:460,front:380,seat:400,seatTop:-290,back:40,backTop:-100,round:50},
  rug:{size:2440,module:610,ground:'#ead9bd',square:'#2a3358',line:'#b0633c'},
- dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-262,-452,.3,Math.PI],[-286,-482,-.5,Math.PI]]},
+ dice:{size:16,body:'#1a2137',pip:'#b9805c',at:[[-262,-404,.3,Math.PI],[-288,-432,-.5,Math.PI]]},
  rack:{length:460,ledge:37,step:22,lip:5,ledgeTop:24,stepTop:7,lipTop:13,lean:.14,round:2,tint:'#d9c3b0'},
  pusher:{width:12,height:11},
- dealer:{at:[262,-458],turn:.2},
+ dealer:{at:[262,-405],turn:.2},
  phone:{across:620,at:[0,-310]}};
 // One moment of an American game: East (the dealer, at the bottom of the picture) has just drawn and holds 14, the others 13, each counting the tiles exposed on the rack.
 // The dice show two, so the wall in front of East was broken two stacks from its right end, and the deal and the draws have taken stacks from there, clockwise round
@@ -33,6 +33,28 @@ const PLAY={hands:[14,13,13,13],broken:2,seed:1979,curtsy:.38,
  discards:['1Crak','9Bam','SouthWind','4Dot','RedDragon','2Bam','8Crak','Flower1','WestWind','6Dot','SoapDragon','1Bam','9Crak','GreenDragon'],
  spread:{at:[0,-135],half:[175,100],turn:.34}};
 // The windowpane rug of the earlier drawing, with its own proportions: on a 128 unit module, an 80 unit navy square and 5 unit copper lines on the module edges.
+// Pebbled faux-leather grain, one repeating tile: small rounded cells (lighter tops, darker creases between them) over a faint larger mottle. Grey is height and roughness.
+function leatherGrain(){
+ const n=256,canvas=document.createElement('canvas');canvas.width=canvas.height=n;const pen=canvas.getContext('2d'),img=pen.createImageData(n,n);
+ let seed=31;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647,cells=[];for(let i=0;i<900;i++)cells.push([rand()*n,rand()*n]);
+ const grid=new Map();for(const c of cells){const k=Math.floor(c[0]/16)+','+Math.floor(c[1]/16);(grid.get(k)||grid.set(k,[]).get(k)).push(c)}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=1e9,b=1e9;const gx=Math.floor(x/16),gy=Math.floor(y/16);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const list=grid.get(((gx+i+16)%16)+','+((gy+j+16)%16))||[];for(const [cx,cy] of list){let dx=Math.abs(cx-x),dy=Math.abs(cy-y);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);const d=Math.hypot(dx,dy);if(d<a){b=a;a=d}else if(d<b)b=d}}
+  const crease=Math.min(1,(b-a)/2.2),v=Math.round(120+95*crease+12*Math.sin(x*.05)*Math.sin(y*.043)),i=(y*n+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}
+ pen.putImageData(img,0,0);return canvas;
+}
+// Golden-hour window light for the table still, as the sun lamp's cookie: the window's opening lit, its frame and muntins dark, and the shadows of leaves from trees
+// outside laid over it as soft blots, with a few bright gaps. Everything outside the opening is the room's wall, so no direct sun falls there.
+function windowCookie(){
+ const n=1024,canvas=document.createElement('canvas');canvas.width=canvas.height=n;const pen=canvas.getContext('2d');
+ pen.fillStyle='#000';pen.fillRect(0,0,n,n);
+ const [x0,y0,x1,y1]=[.1,.08,.9,.92].map(v=>v*n);pen.fillStyle='#fff';pen.fillRect(x0,y0,x1-x0,y1-y0);
+ pen.fillStyle='#000';const bar=.009*n;pen.fillRect(x0+(x1-x0)*.68-bar/2,y0,bar,y1-y0);for(const t of [1/3,2/3])pen.fillRect(x0,y0+(y1-y0)*t-bar/2,x1-x0,bar);
+ let seed=7;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const cluster=i%2,cx=n*(cluster?.02+.3*rand():.15+.7*rand()),cy=n*(cluster?.1+.8*rand():.02+.22*rand()),r=n*(.015+.05*rand()),dark=.3+.4*rand();
+  const g=pen.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(0,0,0,'+dark+')');g.addColorStop(.6,'rgba(0,0,0,'+dark*.7+')');g.addColorStop(1,'rgba(0,0,0,0)');pen.fillStyle=g;pen.beginPath();pen.arc(cx,cy,r,0,2*Math.PI);pen.fill()}
+ return canvas;
+}
 function drawRug(){
  const canvas=document.createElement('canvas'),n=canvas.width=canvas.height=2048,pen=canvas.getContext('2d',{willReadFrequently:true});
  const cells=TABLE.rug.size/TABLE.rug.module,cell=n/cells,unit=cell/128;
@@ -132,7 +154,7 @@ function drawWalnut(fine,round){
 // Product photography uses the approved live tile meshes, not generated imagery.
 export function installProductDetails(ctx){
  const {THREE,renderer,scene,cam,hero,face,geos,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,bevelSeamMix,markDirty}=ctx;
- const shots=[...document.querySelectorAll('.product-shot')];
+ const shots=[...document.querySelectorAll('canvas.product-shot')];
  let queue=Promise.resolve(),walnut=null;
  // The coarse pair is built once on first use and shared by the three box stills. The fine pair is twice the size, so the flat lay builds it for its one render and disposes it; so does the table still with its round pair.
  function walnutMaps(fine,round){
@@ -219,12 +241,17 @@ export function installProductDetails(ctx){
    // The top face maps the pair once over its width, u with x and v with y, as on the box stills' ground plane.
    const {colour,relief}=walnutMaps(false,true),span=TABLE.across;keep(colour);keep(relief);
    const wood=keep(new THREE.MeshStandardMaterial({map:colour,roughnessMap:relief,bumpMap:relief,bumpScale:.1,roughness:.68,metalness:0})),rim=keep(new THREE.MeshStandardMaterial({color:WALNUT.tone,roughness:.68,metalness:0}));
-   // Square top with rounded corners (owner, 2026-12-07: the table of the first drawing). The walnut pair is drawn over the full square, so every vertex maps straight onto it.
-   const edge=span/2,c=TABLE.corner,square=new THREE.Shape();square.moveTo(-edge+c,-edge);
-   for(const [x,y,a] of [[edge-c,-edge+c,-Math.PI/2],[edge-c,edge-c,0],[-edge+c,edge-c,Math.PI/2],[-edge+c,-edge+c,Math.PI]])square.absarc(x,y,c,a,a+Math.PI/2,false);
-   const topSlab=keep(new THREE.ExtrudeGeometry(square,{depth:TABLE.thick,bevelEnabled:false,curveSegments:12})),uvs=topSlab.attributes.uv,pts=topSlab.attributes.position;
+   // Round top (owner, 2026-12-08), under the mat, so the mat's face is the playing surface at z 0. The walnut pair is drawn over the full width, so every vertex maps straight onto it.
+   const edge=span/2,disc=new THREE.Shape();disc.absarc(0,0,edge,0,2*Math.PI,false);
+   const topSlab=keep(new THREE.ExtrudeGeometry(disc,{depth:TABLE.thick,bevelEnabled:false,curveSegments:96})),uvs=topSlab.attributes.uv,pts=topSlab.attributes.position;
    for(let i=0;i<pts.count;i++)uvs.setXY(i,(pts.getX(i)+edge)/span,(pts.getY(i)+edge)/span);
-   const top=new THREE.Mesh(topSlab,[wood,rim]);top.position.z=-TABLE.thick;top.castShadow=top.receiveShadow=true;group.add(top);
+   const top=new THREE.Mesh(topSlab,[wood,rim]);top.position.z=-TABLE.thick-TABLE.mat.thick;top.castShadow=top.receiveShadow=true;group.add(top);
+   // The mat: navy faux leather with a fine pebbled grain, its edge eased by a 1 mm bevel.
+   const grain=keep(new THREE.CanvasTexture(leatherGrain()));grain.wrapS=grain.wrapT=THREE.RepeatWrapping;const matShape=new THREE.Shape();matShape.absarc(0,0,TABLE.mat.across/2-1,0,2*Math.PI,false);
+   const matSlab=keep(new THREE.ExtrudeGeometry(matShape,{depth:TABLE.mat.thick-2,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:3,curveSegments:96}));
+   const mu=matSlab.attributes.uv,mp=matSlab.attributes.position;for(let i=0;i<mp.count;i++)mu.setXY(i,mp.getX(i)/90,mp.getY(i)/90);
+   const leather=keep(new THREE.MeshPhysicalMaterial({color:TABLE.mat.colour,roughness:.72,roughnessMap:grain,bumpMap:grain,bumpScale:.35,sheen:.4,sheenColor:'#6b7aa8',sheenRoughness:.6,clearcoat:.12,clearcoatRoughness:.55}));
+   const mat=new THREE.Mesh(matSlab,leather);mat.position.z=-TABLE.mat.thick+1;mat.receiveShadow=true;group.add(mat);
    const seats=[0,1,2,3].map(k=>new THREE.Matrix4().makeRotationZ(k*Math.PI/2)),place=(seat,...steps)=>steps.reduce((m,step)=>m.multiply(step),seats[seat].clone());
    const move=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),turnZ=a=>new THREE.Matrix4().makeRotationZ(a);
    // From the middle outward at each seat: wall, pusher, rack. inner is where each starts, in millimetres from the centre.
@@ -415,7 +442,9 @@ export function installProductDetails(ctx){
   }
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshStandardMaterial(finish));
   ground.position.z=floorZ;ground.rotation.y=0;ground.receiveShadow=true;studio.add(ground);
-  const key=new THREE.DirectionalLight('#fff1df',reverse?1.7:flat?2.8:table?TABLE.key:2.5);key.position.set(40,48,38);
+  // The table is lit as late afternoon: one low warm sun through a window, its cookie throwing the muntins and the trees' leaves across the mat and rug (owner, 2026-12-08).
+  const key=table?new THREE.SpotLight('#ffc78c',TABLE.key,0,.36,.15,0):new THREE.DirectionalLight('#fff1df',reverse?1.7:flat?2.8:2.5);key.position.set(40,48,38);
+  if(table){key.map=new THREE.CanvasTexture(windowCookie());key.map.colorSpace=THREE.SRGBColorSpace}
   // The reverse key sits about 2.6 degrees off the camera's mirror direction on the back face, toward the lower right of the frame. Exactly on it, the frosted face
   // and the bronze both peak over the mark as a cream glare; further off to the left, the right half of the bronze goes dark.
   if(reverse)key.position.set(-23,16,68);
@@ -423,22 +452,22 @@ export function installProductDetails(ctx){
   if(packaging)key.position.set(-300,-360,640);
   // The flat lay is lit from high on the upper left, so each tile drops a short shadow into the gap beside it and none onto its neighbour's face.
   if(flat)key.position.set(-150,150,170);
-  // The table is lit from the upper left like the flat lay, but from higher, so the top drops a short shadow on the rug and the walls a thin one on the wood.
-  if(table)key.position.set(-660,825,2200);
+  // The sun stands 26 degrees up from the upper left of the frame, 6 m off, so its rays are near parallel and every rack, wall and chair drops a long shadow toward the lower right.
+  if(table)key.position.set(-3800,3800,2630);
   key.castShadow=true;key.shadow.mapSize.setScalar(flat||table?2048:1024);
   const extent=packaging?340:table?1100:flat?Math.ceil(Math.hypot(lay.width,lay.height)/2):40;
-  Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:packaging?1400:table?3800:flat?700:230});key.shadow.camera.updateProjectionMatrix();
+  if(table)Object.assign(key.shadow.camera,{near:4000,far:8000});else Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:packaging?1400:flat?700:230});key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias=-.000055;key.shadow.normalBias=packaging?.04:table?.5:.009;
   studio.add(key,key.target);
-  const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);if(!flat)studio.add(rim);
-  const fill=new THREE.DirectionalLight('#e1d8c8',flat||table?.7:reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(packaging)fill.position.set(30,-25,18);if(!flat)studio.add(fill);
-  studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:flat?.2:table?.26:.12));
+  const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);if(!flat&&!table)studio.add(rim);
+  const fill=new THREE.DirectionalLight(table?'#a9b6d3':'#e1d8c8',table?.55:flat?.7:reverse||packaging?.85:.42);fill.position.set(-30,-15,30);if(table)fill.position.set(30,-30,40);if(packaging)fill.position.set(30,-25,18);if(!flat)studio.add(fill);
+  studio.add(new THREE.AmbientLight('#c5b7a6',packaging?.3:flat?.2:table?.4:.12));
   const savedDirection=cutLightDirection.clone(),savedSpot=cutSpotPosition.clone(),savedMix=cutSpotMix.value,savedWash=setWashMix.value,savedSeam=bevelSeamMix.value;
   const oldSize=renderer.getSize(new THREE.Vector2()),oldDpr=renderer.getPixelRatio();
   try{
    cutLightDirection.copy(key.position).normalize();cutSpotPosition.copy(key.position);cutSpotMix.value=0;setWashMix.value=0;bevelSeamMix.value=0;
    renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false);
-   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:table?25:flat?10:reverse?12:6;
+   const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?13:table?55:flat?10:reverse?12:6;
    // Accumulate a small area-light sample set for soft penumbras; exact physical contacts are retained.
    // The flat lay is one sharp key, so it takes a single pass; its forty recessed faces make each pass costly.
    const offsets=packaging?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4],[0,1.4],[-1.4,0],[1.4,0]]:flat?[[0,0]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
@@ -453,7 +482,7 @@ export function installProductDetails(ctx){
    cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;bevelSeamMix.value=savedSeam;
    renderer.setPixelRatio(oldDpr);renderer.setSize(oldSize.x,oldSize.y,false);
    if(document.querySelector('#stage').getBoundingClientRect().bottom>0)renderer.render(scene,cam);markDirty();
-   ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();packageModel?.dispose();lay?.dispose();fineMaps?.colour.dispose();fineMaps?.relief.dispose();if(flat||table)ctx.releaseFaces();
+   ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();key.map?.dispose?.();packageModel?.dispose();lay?.dispose();fineMaps?.colour.dispose();fineMaps?.relief.dispose();if(flat||table)ctx.releaseFaces();
   }
  }
  const enqueue=canvas=>{
