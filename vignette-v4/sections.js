@@ -63,8 +63,8 @@ if (!still && gsap && ST) {
   });
   // Bento: each render opens from a smaller frame and settles.
   for (const f of $$('.unveil')) {
-    const img = f.querySelector('img');
-    gsap.fromTo(f, { clipPath: 'inset(7% 7% 7% 7% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none', scrollTrigger: { trigger: f, start: 'top 95%', end: 'top 45%', scrub: .5 } });
+    const box = f.querySelector('.b-media') || f, img = f.querySelector('img');
+    gsap.fromTo(box, { clipPath: 'inset(6% 6% 6% 6% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', ease: 'none', scrollTrigger: { trigger: f, start: 'top 95%', end: 'top 50%', scrub: .5 } });
     gsap.fromTo(img, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f, start: 'top 95%', end: 'bottom 40%', scrub: .5 } });
   }
   // The table: the scene settles from a slow push-in as the copy rises over it.
