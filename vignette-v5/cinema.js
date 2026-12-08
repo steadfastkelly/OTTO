@@ -24,24 +24,38 @@ if (!reduced) {
   const words = $$('#c-say .w');
   drive($('#c-say'), p => words.forEach((w, i) => w.classList.toggle('on', p > (i / words.length) * 0.85)));
 
-  // 2. Macro zoom
-  const frame = $('#c-macro .frame'), img = $('#c-macro img'), cap = $('#c-macro .cap');
-  drive($('#c-macro'), p => {
-    const z = ease(seg(p, 0, 0.6)), k = 1 - z;
-    frame.style.clipPath = `inset(${k * 30}% ${k * 32}% ${k * 30}% ${k * 32}% round ${k * 14}px)`;
-    img.style.transform = `scale(${1.25 - 0.25 * z + seg(p, 0.6, 1) * 0.06})`;
-    const c = seg(p, 0.62, 0.8); cap.style.opacity = c; cap.style.transform = `translateY(${16 - 16 * c}px)`;
+  // 2. The turn. 72 frames: 0 front, 36 edge, 71 back. Scroll holds on each face, then turns.
+  const turn = $('#c-turn'), cv = $('#c-turn canvas'), cx = cv.getContext('2d'), faces = $$('#c-turn .faces li');
+  const N = 72, size = innerWidth <= 860 ? 960 : 1440, frames = new Array(N); let want = 0, shown = -1, fi2 = -1;
+  const src = i => `renders/turn/${size}/f${String(i).padStart(3, '0')}.webp`;
+  const draw = () => {
+    let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;  // nearest loaded frame at or below
+    const im = frames[i]; if (!im || !im.complete || i === shown && cv.dataset.w == cv.clientWidth) return;
+    shown = i; const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio); cv.dataset.w = cv.clientWidth;
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    if (h > w) {  // portrait: cover would blow the tile up, so show the frame wider than the screen, set high, over a ground continued from its own edges
+      const k = w / iw * 1.6, dh = ih * k, y = h * 0.42 - dh / 2, g = { addColorStop() {} };
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h); cx.drawImage(im, (w - iw * k) / 2, y, iw * k, dh);
+      // blend the frame's bottom edge into the floor colour of its corners (#2c3242), which then runs to the bottom of the screen
+      const y0 = y + dh * 0.7, y1 = y + dh; g.addColorStop(0, '#2c324200'); g.addColorStop(1, '#2c3242');
+      const fade = cx.createLinearGradient(0, y0, 0, y1); fade.addColorStop(0, '#2c324200'); fade.addColorStop(1, '#2c3242');
+      cx.fillStyle = fade; cx.fillRect(0, y0, w, y1 - y0 + 1); cx.fillStyle = '#2c3242'; cx.fillRect(0, y1, w, h - y1);
+    } else { const k = Math.max(w / iw, h / ih); cx.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); }
+  };
+  const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) draw(); }; im.src = src(i); frames[i] = im; };
+  new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
+    [0, 36, 71].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(turn);
+  const sm = t => t * t * (3 - 2 * t);
+  // progress -> frame: hold front, turn to edge, hold edge, turn to back, hold back
+  const map = p => p < .18 ? 0 : p < .4 ? 36 * sm(seg(p, .18, .4)) : p < .58 ? 36 : p < .8 ? 36 + 35 * sm(seg(p, .58, .8)) : 71;
+  drive(turn, p => {
+    want = Math.round(map(p)); load(want); draw();
+    const f = p < .3 ? 0 : p < .7 ? 1 : 2;
+    if (f !== fi2) { fi2 = f; faces.forEach((li, i) => li.classList.toggle('on', i === f)); }
   });
+  addEventListener('resize', () => { shown = -1; draw(); });
 
-  // 3. Layers
-  const steps = $$('#c-layers li'), shots = $$('#c-layers .stack img'); let last = -1;
-  drive($('#c-layers'), p => {
-    const k = Math.min(steps.length - 1, Math.floor(p * steps.length));
-    if (k === last) return; last = k;
-    steps.forEach((s, i) => s.classList.toggle('on', i <= k));
-    shots.forEach((s, i) => s.classList.toggle('on', i === k));
-  });
-
+  // 3. (layers list merged into the turn above)
   // 4. Numbers count up once
   const nums = $$('#c-nums b'); nums.forEach(b => b.textContent = '0');
   const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();

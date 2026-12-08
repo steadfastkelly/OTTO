@@ -15,25 +15,15 @@
 #c-say .w.on{opacity:1}
 #c-say em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;color:#d5a896}
 
-/* 2. Macro: a small card opens to the full screen */
-#c-macro{height:240svh}
-#c-macro .frame{position:absolute;inset:0;clip-path:inset(30% 32% 30% 32% round 14px);will-change:clip-path}
-#c-macro .frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);will-change:transform}
-#c-macro .cap{position:absolute;left:6%;bottom:8svh;max-width:30ch;padding:22px 24px;border-radius:12px;background:#111829d9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transform:translateY(16px)}
-#c-macro .cap h3{margin:0;font-weight:400}
-#c-macro .cap p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
-
-/* 3. Layers: one frame changes as the list advances */
-#c-layers{height:300svh;background:#f5eddf;color:#1a2137}
-#c-layers .pin{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5vw;padding:0 6%}
-#c-layers .stack{position:relative;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#d9c8af}
-#c-layers .stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease-out)}
-#c-layers .stack img.on{opacity:1}
-#c-layers .steps{list-style:none;margin:0;padding:0;display:grid;gap:28px}
-#c-layers li{opacity:.22;transform:translateX(-10px);border-left:2px solid transparent;padding-left:18px;transition:opacity .6s var(--ease-out),transform .6s var(--ease-out),border-color .6s var(--ease-out)}
-#c-layers li.on{opacity:1;transform:none;border-color:#af6b4f}
-#c-layers li h3{margin:0;font-weight:400;font-family:'Poiret One',Jost,sans-serif}
-#c-layers li p{margin:6px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#5e574f}
+/* 2. The turn: one tile, front to edge to back, the key light sweeping right to left (Blender frame sequence, renders/turn/). */
+#c-turn{height:420svh;background:#03040a}
+#c-turn canvas,#c-turn .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#c-turn .still{opacity:0}
+#c-turn .faces{list-style:none;margin:0;padding:0;position:absolute;left:6%;top:50%;transform:translateY(-50%);display:grid;width:min(30ch,30vw)}
+#c-turn .faces li{grid-area:1/1;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+#c-turn .faces li.on{opacity:1;transform:none}
+#c-turn h3{margin:0;font-weight:400;font-family:'Poiret One',Jost,sans-serif;color:#f5eddf}
+#c-turn .faces p{margin:6px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#cfc6b8}
 
 /* 4. Numbers */
 #c-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:clamp(56px,8vw,112px) 6%;background:#1a2137}
@@ -82,9 +72,8 @@
 #c-table .tablecopy p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
 
 @media(max-width:860px){
- #c-layers .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px}
- #c-layers .steps{gap:12px}
- #c-layers li p{display:none}
+ #c-turn .faces{left:6%;right:6%;top:auto;bottom:9svh;transform:none;width:auto}
+ #c-turn .faces li{text-align:center}
  #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
  #c-set .board{width:150vw}
  #c-box figure{width:84vw}
@@ -95,11 +84,10 @@
  .cine .scene{height:auto!important}
  .cine .pin{position:relative;height:auto;padding:12svh 0;overflow:visible}
  #c-say .w{opacity:1}
- #c-macro .frame{position:relative;clip-path:none;height:70svh;width:100%}
- #c-macro .frame img{transform:none}
- #c-macro .cap{position:relative;left:auto;bottom:auto;opacity:1;transform:none;margin:20px 6% 0}
- #c-layers .stack img:first-child{opacity:1}
- #c-layers li{opacity:1;transform:none}
+ #c-turn canvas{display:none}
+ #c-turn .still{position:relative;opacity:1;height:auto}
+ #c-turn .faces{position:relative;top:auto;bottom:auto;transform:none;width:auto;gap:18px;padding:0 6%}
+ #c-turn .faces li{grid-area:auto;opacity:1;transform:none}
  #c-set .board{width:100vw}
  #c-set .fam{position:relative;bottom:auto;margin-top:24px}
  #c-box .track{flex-direction:column;align-items:stretch;padding:0 6%;transform:none!important}
