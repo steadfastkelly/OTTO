@@ -203,3 +203,8 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Brand row (logo, brand line, nav incl. Questions and Pre-order), then "Before you go: draw a wind to find your seat". Four amber-back tiles, shuffled; tap one to flip it to an approved Wind face from `artwork-registry.js` (lazy-loaded near the footer) and read your seat. Reduced motion drops the flip.
 - Legal row: "© 2026 Otto Mahjong. All rights reserved." (year updates), a renders-not-photographs note, Back to the top.
 - Stays inside the four type sizes. Seat lines use standard American Mahjong seating (East deals; South right, West across, North left of East).
+
+## 2026-12-08 Bronze underlay to the edge (owner)
+- Owner: the bronze underlay spans to the tile edges on every mockup, for mark legibility and a metal line around the edge. `plateInset` .8 to .02 mm in `vignette-v4/index.html` (one function, `coating()`, feeds the hero, the set, packaging and every Blender export). Spec amended at the top.
+- Factory question, not settled: a metal layer exposed at a polished edge can chip, tarnish or show a seam where the acrylic layers bond. Ask the factory whether bronze can run to the edge, or must stop 0.5 to 1 mm in and be sealed.
+- Blender stills with tiles re-rendered: profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering. package-hero and package-detail show no tile faces and were left as they were.

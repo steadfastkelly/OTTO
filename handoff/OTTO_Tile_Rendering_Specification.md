@@ -1,3 +1,5 @@
+> OWNER AMENDMENT, 2026-12-08: the bronze underlay runs to the tile edge (render `plateInset` .02 mm, was .8), so a thin metal line shows around the seam between navy and amber and backs the blind mark across the whole reverse. This replaces "NOT ... foil around the perimeter" in 4.3 for the plate's extent only; it stays a thin layer, not a fourth body layer. Whether a bronze layer can be exposed at the edge is a factory question.
+
 > OWNER AMENDMENT, 2026-12-07: the back layer is transparent AMBER acrylic, not warm clear. Geometry is unchanged: three equal layers, bronze stays a thin coating, no fourth layer. Wherever this document says "warm clear" or "clear acrylic", read amber. Current code values: `glass` attenuation colour `#eb9a45`, distance 20; `glassEdge` distance 8 with emissive `#a8500f` at .3; `reverse` distance 15.
 
 # Otto Mahjong / Vignette

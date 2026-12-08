@@ -677,7 +677,7 @@ bronze.onBeforeCompile=shader=>{
   #include <opaque_fragment>`);
 };
 bronze.customProgramCacheKey=()=>'otto-underlay-mark-shadow-v2';
-const plateInset=.8,plateThickness=.3;
+const plateInset=.02,plateThickness=.3;// Owner, 2026-12-08: the plate runs to the tile edge (.02 mm keeps it off the side wall), so a thin bronze line shows around the seam.
 function coating(){
  // Outline of the plate: the layer outline pulled in by plateInset, so clear amber runs around it. Back face first, then the rim down to the navy layer.
  const a=W/2-plateInset,b=H/2-plateInset,r=R-plateInset,ring=[];for(let c=0;c<4;c++){const sx=[1,-1,-1,1][c],sy=[1,1,-1,-1][c];for(let i=0;i<12;i++){const ang=c*Math.PI/2+i*Math.PI/22;ring.push([sx*(a-r)+r*Math.cos(ang),sy*(b-r)+r*Math.sin(ang)])}}
