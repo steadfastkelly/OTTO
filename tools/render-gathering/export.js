@@ -26,7 +26,8 @@ const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q
   const glb=new Uint8Array(await new GLTFExporter().parseAsync(scene,{binary:true,maxTextureSize:4096}));
   for(let i=0;i<glb.length;i+=4e6){let s='';const part=glb.subarray(i,i+4e6);for(let j=0;j<part.length;j+=8192)s+=String.fromCharCode.apply(null,part.subarray(j,j+8192));await window.__chunk(name,btoa(s))}
   const bg=studio.background&&studio.background.isColor?studio.background.getHex():null;
-  await window.__meta(name,JSON.stringify({name,width:canvas.width,height:canvas.height,fov:camera.fov,lights,background:bg}));window.__grabbed.push(name)}},want);
+  const u=camera.userData||{},focus=u.focus?camera.position.distanceTo(new THREE.Vector3(...u.focus)):null;
+  await window.__meta(name,JSON.stringify({name,width:canvas.width,height:canvas.height,fov:camera.fov,lights,background:bg,focus,fstop:u.fstop||null}));window.__grabbed.push(name)}},want);
  await pg.goto(`http://localhost:${server.address().port}/vignette-v4/`);await pg.waitForTimeout(5000);
  const shots=await pg.evaluate(w=>[...document.querySelectorAll('canvas[data-shot]')].map(c=>c.dataset.shot).filter(n=>!w.length||w.includes(n)),want);
  for(const n of shots){await pg.evaluate(n=>document.querySelector(`[data-shot="${n}"]`).scrollIntoView(),n);await pg.waitForFunction(n=>window.__grabbed.includes(n),n,{timeout:400000})}

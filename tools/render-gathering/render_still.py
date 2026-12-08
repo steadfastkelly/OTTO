@@ -74,6 +74,8 @@ amb_bg.inputs['Color'].default_value=(*lin(hexcol(0xc5b7a6)),1);amb_bg.inputs['S
 cam_bg.inputs['Color'].default_value=(*lin(hexcol(meta['background'] or 0x78523a)),1)
 nt.links.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);nt.links.new(amb_bg.outputs[0],mix.inputs[1]);nt.links.new(cam_bg.outputs[0],mix.inputs[2]);nt.links.new(mix.outputs[0],wo.inputs[0])
 cam=next(o for o in sc.objects if o.type=='CAMERA');cam.data.sensor_fit='VERTICAL';cam.data.angle=math.radians(meta['fov']);cam.data.clip_start=.002;cam.data.clip_end=30;sc.camera=cam
+if meta.get('focus') and meta.get('fstop'):   # a photographer's depth of field: focus in the page's millimetres, a real f-stop at real scale
+    cam.data.dof.use_dof=True;cam.data.dof.focus_distance=meta['focus']*.001;cam.data.dof.aperture_fstop=meta['fstop']
 r=sc.render;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;sc.cycles.use_denoising=True;sc.cycles.denoiser='OPENIMAGEDENOISE'
 sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=10;sc.cycles.transparent_max_bounces=10;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False
 r.resolution_x=round(meta['width']*scale);r.resolution_y=round(meta['height']*scale);r.resolution_percentage=100

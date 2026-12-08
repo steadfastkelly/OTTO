@@ -4,6 +4,16 @@ const WALNUT={along:768,across:384,tone:'#78523a'};
 // Flat lay of the set, in millimetres: canvas size, tile pitch, the least wood left around the grid and the camera's lean in radians (none: straight down) and the lens's vertical field of view in degrees.
 // Faces for the flat lay and the table: a tile spans about 60 canvas px there, so 256 px faces still carry four texels per pixel at a quarter of the memory of 512.
 const STILL_FACE=256;
+// The owner's photographic set for the packaging (2026-12-08): camera, aim, focus point and f-stop for the Blender render, key light and surface.
+// Felt is the mat's navy; paper is a warm seamless sweep. Walnut is the table the other stills share.
+const FELT='#1b2442',PAPER='#d6c4a8';
+const SET={
+ 'package-hero':{camera:[430,-540,120],at:[30,-30,42],fov:30,focus:[204,-106,40],fstop:4,key:[-520,-180,380]},
+ 'package-knolling':{camera:[0,0,1830],up:[0,1,0],at:[0,0,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT},
+ 'package-unboxing':{camera:[260,-980,760],at:[40,-70,30],fov:34,focus:[300,-150,25],fstop:5.6,key:[-420,-260,700]},
+ 'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER},
+ 'package-pour':{camera:[240,-440,215],at:[0,0,5],fov:32,focus:[0,-20,7],fstop:3.5,key:[-520,260,420],surface:FELT}
+};
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
 const PHONE='(max-width:700px)';
@@ -384,7 +394,7 @@ export function installProductDetails(ctx){
   const packaging=name.startsWith('package-'),flat=name==='family',reverse=name==='reverse',table=name==='gathering';
   const joker=flat||table?null:await face('Joker1');
   const studio=new THREE.Scene();studio.environment=scene.environment;
-  const surface=table?TABLE.ground:packaging||flat?WALNUT.tone:'#cbb89c';
+  const surface=table?TABLE.ground:SET[name]?.surface??(packaging||flat?WALNUT.tone:'#cbb89c');
   studio.background=new THREE.Color(surface);
   const camera=new THREE.PerspectiveCamera(35,canvas.width/canvas.height,.1,450);
   const rig=new THREE.Group();studio.add(rig);
@@ -405,7 +415,9 @@ export function installProductDetails(ctx){
   }else if(packaging){
    packageModel=await makePackaging({THREE,studio,hero,geos,markImage,shot:name});floorZ=0;camera.far=1800;
    camera.up.set(0,0,1);
-   if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
+   const look=SET[name];
+   if(look){camera.position.set(...look.camera);if(look.up)camera.up.set(...look.up);camera.lookAt(...look.at);camera.fov=look.fov;camera.near=10;camera.far=4000;camera.userData={focus:look.focus,fstop:look.fstop}}
+   else if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
   }else if(table){
    lay=await tableSetting(studio);floorZ=-TABLE.height;
    canvas.dataset.tiles=String(lay.count);canvas.dataset.wall=String(lay.wall);canvas.dataset.hands=lay.hands;canvas.dataset.exposed=String(lay.exposed);canvas.dataset.discards=String(lay.discards);
@@ -433,7 +445,8 @@ export function installProductDetails(ctx){
   // The box cameras see about 1700 mm of table, so their plane is wide enough that no edge enters the frame.
   const span=packaging?6000:table?TABLE.rug.size:flat?960:480;let finish={color:surface,roughness:.89,metalness:0};
   if(table)finish={map:lay.rug,roughness:.95,metalness:0};
-  if(packaging||flat){
+  if(SET[name]?.surface)finish={color:surface,roughness:.95,metalness:0};
+  else if(packaging||flat){
    if(flat)fineMaps=walnutMaps(true);
    const {colour,relief}=fineMaps||walnutMaps();
    // Repeat is set in millimetres and the grain is pinned to the scene origin, so the box stills and the flat lay show one table. The origin sits mid-board on straight grain.
@@ -450,13 +463,14 @@ export function installProductDetails(ctx){
   if(reverse)key.position.set(-23,16,68);
   // The box is photographed from the front, so its key light comes over the camera's left shoulder.
   if(packaging)key.position.set(-300,-360,640);
+  if(SET[name])key.position.set(...SET[name].key);
   // The flat lay is lit from high on the upper left, so each tile drops a short shadow into the gap beside it and none onto its neighbour's face.
   if(flat)key.position.set(-150,150,170);
   // The sun stands 26 degrees up from the upper left of the frame, 6 m off, so its rays are near parallel and every rack, wall and chair drops a long shadow toward the lower right.
   if(table)key.position.set(-3800,3800,2630);
   key.castShadow=true;key.shadow.mapSize.setScalar(flat||table?2048:1024);
-  const extent=packaging?340:table?1100:flat?Math.ceil(Math.hypot(lay.width,lay.height)/2):40;
-  if(table)Object.assign(key.shadow.camera,{near:4000,far:8000});else Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:packaging?1400:flat?700:230});key.shadow.camera.updateProjectionMatrix();
+  const extent=SET[name]?800:packaging?340:table?1100:flat?Math.ceil(Math.hypot(lay.width,lay.height)/2):40;
+  if(table)Object.assign(key.shadow.camera,{near:4000,far:8000});else Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:SET[name]?2600:packaging?1400:flat?700:230});key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias=-.000055;key.shadow.normalBias=packaging?.04:table?.5:.009;
   studio.add(key,key.target);
   const rim=new THREE.DirectionalLight('#ffbf83',1.5);rim.position.set(-35,14,18);if(!flat&&!table)studio.add(rim);
