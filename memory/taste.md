@@ -31,6 +31,7 @@ Newest last. Format: date, what was shown, the pick, the owner's words.
 - 2026-12-07: amber over clear for the back layer.
 - 2026-12-07: wants "upscale mid century warmth and inviting", with period patterns and textures.
 - 2026-12-07: section 06, with a reference image of a game table: wants that fidelity for the 3D table, and an authentic American game in the middle of play: walls with one curtsied, hands on walnut racks with magnetic pushers, discards in the middle, the dice off to the side and the bronze stainless dealer tile by the dealer's rack. Positions in the image are not to be copied; keep our perspective and proportions and show only the pieces in our set.
+- 2026-12-08: photography reference folder "Mahjong Photograohy Inspo" (Dropbox id `id:lqmvqdgvWUAAAAAAAB2Hvg`, next to the skill library; reach it through the Dropbox connector, never write its link here). 41 images, for realism and pose ideas for the whole product, packaging renders first. Most are other brands' product photos: take light, camera, surface, depth of field and arrangement only, never their tiles, art, colours, props or logos. Three are the owner's own mood renders (same as `handoff/reference/mood/`). Patterns worth taking: overhead knolling of every piece on one surface; low camera with shallow depth of field; tiles poured from a pouch; a dice pouch with two dice beside it; a rack with tiles standing and a few loose in front; one soft side light with a deep, soft shadow on a plain or felt surface.
 
 ## Deal-breakers
 
