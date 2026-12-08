@@ -29,13 +29,13 @@ Repository: https://github.com/ottomahjong/website. Brand domain: https://ottoma
 | `vignette-v4/product-details.js` | Lazy still-image capture for editorial macro views and packaging, reusing the live WebGL renderer |
 | `vignette-v4/packaging.js` | Provisional millimetre fit, box/foam/lid, instanced tile packs, accessory tray, branding and metal token |
 | `vignette-v4/set-assets.js` | Supplemental packed SVG subset loaded during collection preparation |
-| `vignette/assets.js` | Packed initial assets (original logo/mark and tile art subset) |
+| `vignette-v4/assets.js` (moved from `vignette/` 2026-12-08) | Packed initial assets (original logo/mark and tile art subset) |
 | `.github/workflows/packaging-candidate-qa.yml` | Candidate Playwright, Unslop and screenshot pipeline |
 | `.github/workflows/vignette-set-qa.yml` | Established hero/orbit regression pipeline |
 | `.github/workflows/vignette-material-qa.yml`, `vignette-visual-qa.yml` | Historical QA workflows; review rather than blindly rerun |
 | `.unslop-anything/chart.md` | Standing project rules and mandatory two-loop gate |
-| `tasks/lessons.md` | Earlier geometry lessons; current actual V4 geometry wins if old implementation notes differ |
-| `index.html`, `vignette/`, `vignette-v2/`, `vignette-v3/` | Earlier work, not the new implementation target |
+| `memory/working-rules.md` (was `tasks/lessons.md`) | Earlier geometry lessons; current actual V4 geometry wins if old implementation notes differ |
+| `index.html` | Earlier work (Tile Studio prototype), not the implementation target. `vignette/`, `vignette-v2/` and `vignette-v3/` were deleted 2026-12-08 with owner approval. |
 
 ## 2. First recovery task (do this before adding features)
 
