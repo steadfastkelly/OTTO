@@ -37,6 +37,13 @@ for o in list(sc.objects):
 root.rotation_euler=(-math.pi/2,0,0);root.scale=(.001,)*3;bpy.context.view_layer.update()   # three's millimetres, z up, become Blender metres, z up
 def hexcol(h):return tuple(((h>>s)&255)/255 for s in (16,8,0))
 def lin(c):return tuple(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in c)
+def sidesglow(nt,p):
+    e=p.inputs['Emission Strength'].default_value
+    if e<=0:return
+    N=nt.nodes.new;L=nt.links.new;g=N('ShaderNodeNewGeometry');vt=N('ShaderNodeVectorTransform');vt.vector_type='NORMAL';vt.convert_from='WORLD';vt.convert_to='OBJECT'
+    sep=N('ShaderNodeSeparateXYZ');ab=N('ShaderNodeMath');ab.operation='ABSOLUTE';mr=N('ShaderNodeMapRange');mr.inputs['From Min'].default_value=.15;mr.inputs['From Max'].default_value=.45;mr.inputs['To Min'].default_value=e;mr.inputs['To Max'].default_value=0
+    L(g.outputs['Normal'],vt.inputs[0]);L(vt.outputs[0],sep.inputs[0]);L(sep.outputs[AXIS],ab.inputs[0]);L(ab.outputs[0],mr.inputs['Value']);L(mr.outputs['Result'],p.inputs['Emission Strength'])
+AXIS='Y'   # glTF is Y-up: the tile's thickness axis imports as Y
 faces=set()
 for m in bpy.data.materials:
     if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes:continue
@@ -44,8 +51,9 @@ for m in bpy.data.materials:
     base=p.inputs['Base Color'].default_value
     if p.inputs['Transmission Weight'].default_value>.5:   # amber acrylic, light passing through it to the bronze beneath; smoother than .18 and the sun burns a white disc into it
         p.inputs['Base Color'].default_value=(1,.74,.42,1);p.inputs['IOR'].default_value=1.49;p.inputs['Specular IOR Level'].default_value=.3;p.inputs['Roughness'].default_value=max(p.inputs['Roughness'].default_value,.18)
-        # The page's glassEdge glows (emissive) to fake light piped to the cut edge; Cycles transmits real light, and the glow read as an amber halo around the bronze on the 2 mm round-over.
-        p.inputs['Emission Strength'].default_value=0;[nt.links.remove(l) for l in list(nt.links) if l.to_socket==p.inputs['Emission Color']];continue
+        # The page's glassEdge glows (emissive) to fake light piped to the cut edge. Keep it on the upright sides (it is what reads as amber there),
+        # fade it out as the 2 mm round-over turns to face the back, where it read as an amber halo around the bronze (owner, 2026-12-08).
+        sidesglow(nt,p);continue
     if p.inputs['Metallic'].default_value>.5:   # brushed metal; below .35 the sun lands as one white point
         p.inputs['Anisotropic'].default_value=.4;p.inputs['Roughness'].default_value=max(p.inputs['Roughness'].default_value,.35);continue
     if len(imgs)>=3:   # faces: glossy acrylic over the paint. The cut walls step one pixel at a time (the relief comes from a pixel grid) and a gloss picks out every
