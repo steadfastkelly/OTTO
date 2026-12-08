@@ -164,12 +164,46 @@ header nav a:focus-visible,.waitlist a:focus-visible{outline:2px solid #d5a896;o
 h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
 #set-copy h2{font:400 clamp(44px,8.4vw,90px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
 .product-story h2,#end .product-story h2,#system .product-story h2{font:400 clamp(36px,5.4vw,76px)/1.04 'Poiret One',Jost,sans-serif;letter-spacing:0}
+
+/* Type scale, owner rule 2026-12-08: four sizes only. This block is the last word on size, so earlier per-section sizes give way to it. */
+:root{--t-display:clamp(40px,6vw,84px);--t-lead:clamp(20px,2.2vw,28px);--t-body:17px;--t-label:12px;--ease-out:cubic-bezier(.16,1,.3,1)}
+main :is(p,span,strong,em,b,summary,dd,dt,li,a,button,input,select,label,small,figcaption,blockquote,div),.site-footer :is(p,a,span){font-size:var(--t-body)!important}
+:is(h1,h2,#set-copy h2,#end h2){font-size:var(--t-display)!important;line-height:1!important}
+:is(#sub,.intro,.presale-lead,.waitlist-lead,h3,#set-copy p:last-child,.site-footer .footer-layout > div > p,#purchase dd){font-size:var(--t-lead)!important;line-height:1.25!important}
+:is(.kicker,.detail-number,header nav a,header nav a span,.count,label,dt,small,#purchase dd small,#status,.presale-steps li){font-size:var(--t-label)!important}
+#labels text,#labels .detail{font-size:var(--t-label)!important}
+h1 span,#sub span,.cta-row span{font-size:inherit!important}
+
+/* Hero: one brand line, one product line, one action, kept in the left column. */
+.copy{top:24%;width:min(40%,600px)}#heading .line{white-space:nowrap}
+#heading{font-family:'Poiret One',Jost,sans-serif;letter-spacing:0;margin:0 0 22px}
+#sub{font-style:normal;color:#e9d8c4;margin:0 0 30px;max-width:22ch}
+.cta-row{margin:0}
+.cta{display:inline-block;pointer-events:auto;color:#0c101a;background:#d5a896;text-decoration:none;letter-spacing:.06em;padding:15px 22px;transition:background .3s var(--ease-out)}
+.cta:hover{background:#f5eddf}.cta:focus-visible{outline:2px solid #f5eddf;outline-offset:3px}
+#stage[data-mode="hero"] header nav{opacity:0;pointer-events:none}header nav{transition:opacity .4s var(--ease-out)}
+@media(max-width:700px){.copy{top:clamp(78px,12%,116px);width:88%}#heading{margin-bottom:14px}#sub{margin-bottom:20px}.cta{padding:13px 18px}}
+
+/* Preloader: under two seconds, then the hero lines rise into place. */
+#preloader{position:fixed;inset:0;z-index:50;background:#0c101a;display:grid;place-items:center;align-content:center;gap:22px;transition:opacity .5s var(--ease-out),visibility 0s .5s}
+#pre-mark{width:132px;height:46px;object-fit:contain;opacity:0;transition:opacity .4s var(--ease-out)}#pre-mark[src]{opacity:1}
+#preloader .bar{display:block;width:132px;height:1px;background:#d5a8962e;position:relative;overflow:hidden}
+#preloader .bar:after{content:'';position:absolute;inset:0;background:#d5a896;transform:scaleX(0);transform-origin:left;animation:fill 1.1s var(--ease-out) forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+body.loaded #preloader{opacity:0;visibility:hidden}
+.copy .line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.copy .line > span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease-out)}
+body.loaded .copy .line > span{transform:none}
+body.loaded #heading .line:nth-child(2) > span{transition-delay:.09s}
+body.loaded #sub .line > span{transition-delay:.2s}
+body.loaded .cta-row .line > span{transition-delay:.3s}
+@media(prefers-reduced-motion:reduce){#preloader .bar:after{animation:none;transform:none}.copy .line > span{transform:none;transition:none}#preloader{transition:opacity .2s}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-</head><body><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a><span>VIGNETTE / 01</span></nav></header><div class="copy"><p class="kicker" id="chapter">01 / FORM</p><h1 id="heading">Vignette.</h1><p id="sub">The art of gathering.</p><div class="rule"></div><p id="desc">A design-forward American Mahjong set. Objects designed together, as one system.</p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>A language of play.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
+</head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><p class="cta-row"><span class="line"><span><a class="cta" href="#presale">Reserve a founding set</a></span></span></p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
  <div class="detail-number">03 / The details</div>
- <h2 id="details-title">Designed as one.</h2>
+ <h2 id="details-title">Three layers, one tile.</h2>
  <p class="intro">Ivory, midnight navy and amber acrylic over a bronze underlay. Three equal layers, one continuous form.</p>
  <div class="detail-gallery">
   <figure><img class="product-shot" data-shot="engraving" src="renders/engraving-800.webp" srcset="renders/engraving-800.webp 800w, renders/engraving.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Close-up of Otto Joker artwork recessed into ivory acrylic"><figcaption><strong>Cut into the surface.</strong><span>Recessed artwork with glossy paint infill. Light catches the cut edges as the tile turns.</span></figcaption></figure>
@@ -198,7 +232,7 @@ h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing
  </div></section>
  <section id="gathering" aria-labelledby="gathering-title"><div class="product-story split"><div>
  <p class="detail-number">06 / The gathering</p>
- <h2 id="gathering-title">The art of gathering.</h2>
+ <h2 id="gathering-title">At the table.</h2>
  <p class="intro">Four seats at a table. A familiar ritual, a different game every time. Vignette is designed for the moments in between the moves.</p>
  </div><figure class="table-shot"><picture><source media="(max-width:700px)" srcset="renders/gathering-phone-800.webp 800w, renders/gathering-phone.webp 1200w" sizes="100vw"><img class="product-shot table-render" data-shot="gathering" src="renders/gathering-table.webp" srcset="renders/gathering-table-800.webp 800w, renders/gathering-table.webp 1200w" sizes="(max-width:700px) 100vw, 620px" width="1200" height="1200" loading="lazy" decoding="async" alt="Photographic 3D render, seen from above, of an American mahjong game in play on a round walnut table with a navy faux-leather mat, in late-afternoon window light: four walls of tiles face down, hands standing on walnut racks, exposures on the racks, discards face up in the middle, two dice to one side and the bronze dealer tile beside the dealer's rack"></picture><figcaption><strong>A game in play.</strong><span>Late-afternoon light, walls built, hands on the racks and discards in the middle. From the set: the tiles, the two dice and the bronze-finished stainless dealer tile beside the dealer's rack. The table, mat, racks with pushers and chairs are a setting, not part of the set.</span></figcaption></figure></div></section>
  <section id="purchase" aria-labelledby="purchase-title"><div class="product-story split"><div>
@@ -243,10 +277,10 @@ import {packed} from './assets.js';
 const $=id=>document.getElementById(id),status=$('status'),view=$('view'),stage=$('stage'),story=$('story'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let art;
 const uri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));art=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());$('logo').src=uri(art.logo);$('footer-logo').src=uri(art.logo);$('flat').src=uri(art.Joker1);const ico=document.createElement('link');ico.rel='icon';ico.href=uri(art.mark);document.head.append(ico)}catch(e){status.textContent='Artwork could not load. '+e.message;throw e}
+try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));art=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());$('logo').src=uri(art.logo);$('pre-mark').src=uri(art.logo);window.ottoReady?.();$('footer-logo').src=uri(art.logo);$('flat').src=uri(art.Joker1);const ico=document.createElement('link');ico.rel='icon';ico.href=uri(art.mark);document.head.append(ico)}catch(e){status.textContent='Artwork could not load. '+e.message;throw e}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let p=0,q=0,yaw=0,pitch=0,dirty=true,drag=null,hero;
-function copy(){const k=p<.28?0:p<.78?1:2;const c=[['01 / FORM','Vignette.','The art of gathering.','A design-forward American Mahjong set. Objects designed together, as one system.'],['02 / MATERIAL','Three layers.','One continuous form.','Engraved ivory, midnight navy and amber acrylic.'],['03 / REVERSE','Together.','Designed as one.','A bronze underlay and a blind-debossed Otto mark.']][k];['chapter','heading','sub','desc'].forEach((id,i)=>{if($(id).textContent!==c[i])$(id).textContent=c[i]});const reveal=smooth(.07,.18,q),exit=1-smooth(0,.10,q),setMode=q>.04;document.querySelector('.copy').style.opacity=exit;$('set-copy').style.opacity=reveal;$('set-copy').setAttribute('aria-hidden',String(!setMode));document.querySelector('.copy').setAttribute('aria-hidden',String(setMode));stage.dataset.mode=setMode?'set':'hero'}
+function copy(){const reveal=smooth(.07,.18,q),exit=1-smooth(0,.10,q),setMode=q>.04;document.querySelector('.copy').style.opacity=exit;$('set-copy').style.opacity=reveal;$('set-copy').setAttribute('aria-hidden',String(!setMode));document.querySelector('.copy').setAttribute('aria-hidden',String(setMode));stage.dataset.mode=setMode?'set':'hero'}
 function setP(v){p=Math.max(0,Math.min(1,v));dirty=true;copy()}
 function heroSpan(){return Math.max(1,stage.offsetHeight*(reduced?1.4:2.8))}
 function setSpan(){return Math.max(1,story.offsetHeight-stage.offsetHeight-heroSpan())}
