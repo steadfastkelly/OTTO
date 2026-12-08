@@ -285,9 +285,12 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   const mat=keep(shellMats[0][2].clone());mat.color.set('#ffffff');mat.map=map;mapCache.set(name,mat);return mat;
  }
  // The tile geometry is the hero's and shared, so these meshes are not handed to keep() and never disposed here.
+ const markCap=hero&&hero.layers&&hero.layers[2]?hero.layers[2].children[hero.layers[2].children.length-1]:null;
  const loose=(name,faceDown=false)=>{
   const g=group(),tile=group();tile.position.z=fit.tileT/2;if(faceDown)tile.rotation.y=Math.PI;g.add(tile);
   for(const [geo,mat,shadow] of [[geos[0],[shellMats[0][0],shellMats[0][1],mapCache.get(name)||shellMats[0][2]],true],[geos[1],shellMats[1],true],[geos[2],shellMats[2],false],[bronze.geometry,bronze.material,false]]){const m=new THREE.Mesh(geo,mat);m.castShadow=shadow;m.receiveShadow=true;tile.add(m)}
+  // Face-down tiles show their back, so they carry the hero's real reverse cap: the blind-debossed Otto mark cut into the amber (owner, 2026-12-08). Only the few face-down tiles get it, which keeps the still cheap.
+  if(faceDown&&markCap){const m=new THREE.Mesh(markCap.geometry,markCap.material);m.receiveShadow=true;tile.add(m)}
   return g;
  };
  const film=keep(new THREE.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.09,roughness:.12,metalness:0,depthWrite:false,clearcoat:1,clearcoatRoughness:.08}));
