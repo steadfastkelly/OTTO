@@ -209,3 +209,9 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Built in `vignette-v4/index.html`: amber shell is `geo(-T/2,-L/2-plateThickness)`, `coating()` uses the full outline (`plateInset` 0) and its rim reaches the navy. Render values: bronze .3 mm, amber 4.367 mm; ivory and navy 4.667; tile 14 mm. Hero labels updated. Spec amended at the top.
 - Factory questions: bronze and amber thickness; whether a bronze layer can be exposed and polished at the edge without chipping, tarnishing or a visible bond line; how it is made (sheet, foil, PVD on the amber).
 - Blender stills with tiles to re-render: profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering.
+
+## 2026-12-08 Type refresh (owner)
+- All eyebrows removed (section labels, "Before you go", the hero's "02 / THE SET"; its empty `.kicker` stays because the hero ring measures from it).
+- Headings h1 to h3 and the stats: Jost 300 (Poiret One dropped and no longer loaded). Lead and paragraph serif: Besley 400 at 1.25 to 1.4 line height. The intro paragraphs' word spans had fallen to body size under a lead-size line height, which made the wide gaps; they now inherit the lead size. Hero sub follows (Besley, upright). Footer brand line stays Cormorant italic.
+- Uppercase labels (roadmap, tier counts) unchanged: owner asked for Palm Canyon Drive in Title Case, a paid font not on Google Fonts; needs the owner's licence and webfont files.
+- Copy corrected for the four-layer tile: stat "acrylic layers, with a bronze line", spec row "3 acrylic, 1 bronze", FAQ.
