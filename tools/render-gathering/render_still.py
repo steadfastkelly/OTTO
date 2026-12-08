@@ -1,0 +1,81 @@
+# Photographic Cycles render of one of the page's 3D stills from export.js (geometry, placement, camera and approved artwork unchanged).
+# Usage: blender -b -P render_still.py -- scene.glb scene.json out.png scale samples exposure
+# The page's lights come over as they are (direction, colour, strength); Cycles adds what the browser fakes: soft shadows, bounce light, light through the amber.
+import bpy,sys,json,math
+from mathutils import Vector
+a=sys.argv[sys.argv.index('--')+1:];glb,meta,out,scale,samples,exposure=a[0],json.load(open(a[1])),a[2],float(a[3]),int(a[4]),float(a[5])
+import struct,tempfile,os
+# Blender's importer drops EXT_materials_bump (the lid's blind mark, the soft-touch and foam texture), so name the materials,
+# import, then wire each bump map in by hand.
+raw=open(glb,'rb').read();n=struct.unpack('<I',raw[12:16])[0];gj=json.loads(raw[20:20+n]);rest=raw[20+n:]
+for i,m in enumerate(gj.get('materials',[])):m['name']=f'm{i}'
+js=json.dumps(gj).encode();js+=b' '*(-len(js)%4)
+tmp=tempfile.mkdtemp();glb2=os.path.join(tmp,'s.glb')
+open(glb2,'wb').write(raw[:8]+struct.pack('<I',12+8+len(js)+len(rest))+struct.pack('<I',len(js))+b'JSON'+js+rest)
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=glb2);sc=bpy.context.scene
+bin_=rest[8:]
+for i,m in enumerate(gj.get('materials',[])):
+    e=m.get('extensions',{}).get('EXT_materials_bump',{});t=e.get('bumpTexture')
+    bm=bpy.data.materials.get(f'm{i}')
+    if not t or not bm:continue
+    im=gj['images'][gj['textures'][t['index']]['source']];bv=gj['bufferViews'][im['bufferView']]
+    path=os.path.join(tmp,f'b{i}.png');open(path,'wb').write(bin_[bv.get('byteOffset',0):bv.get('byteOffset',0)+bv['byteLength']])
+    nt=bm.node_tree;p=nt.nodes['Principled BSDF'];tx=nt.nodes.new('ShaderNodeTexImage');tx.label='extbump'
+    tx.image=bpy.data.images.load(path);tx.image.colorspace_settings.name='Non-Color'
+    tr=t.get('extensions',{}).get('KHR_texture_transform',{});sx,sy=tr.get('scale',[1,1]);ox,oy=tr.get('offset',[0,0])
+    uv=nt.nodes.new('ShaderNodeUVMap');mp=nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value=(sx,sy,1);mp.inputs['Location'].default_value=(ox,1-sy-oy,0)   # glTF v runs down, Blender's up
+    nt.links.new(uv.outputs[0],mp.inputs[0]);nt.links.new(mp.outputs[0],tx.inputs[0])
+    b=nt.nodes.new('ShaderNodeBump');k=e.get('bumpFactor',1);b.inputs['Strength'].default_value=min(1,abs(k));b.invert=k<0;b.inputs['Distance'].default_value=.0015
+    nt.links.new(tx.outputs[0],b.inputs['Height'])
+    if p.inputs['Normal'].links:nt.links.new(p.inputs['Normal'].links[0].from_socket,b.inputs['Normal'])
+    nt.links.new(b.outputs['Normal'],p.inputs['Normal'])
+root=bpy.data.objects.new('root',None);sc.collection.objects.link(root)
+for o in list(sc.objects):
+    if o.parent is None and o is not root:o.parent=root
+root.rotation_euler=(-math.pi/2,0,0);root.scale=(.001,)*3;bpy.context.view_layer.update()   # three's millimetres, z up, become Blender metres, z up
+def hexcol(h):return tuple(((h>>s)&255)/255 for s in (16,8,0))
+def lin(c):return tuple(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in c)
+faces=set()
+for m in bpy.data.materials:
+    if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes:continue
+    nt=m.node_tree;p=nt.nodes['Principled BSDF'];imgs=[n for n in nt.nodes if n.type=='TEX_IMAGE' and n.label!='extbump']
+    base=p.inputs['Base Color'].default_value
+    if p.inputs['Transmission Weight'].default_value>.5:   # amber acrylic, light passing through it to the bronze beneath
+        p.inputs['Base Color'].default_value=(1,.74,.42,1);p.inputs['IOR'].default_value=1.49;p.inputs['Specular IOR Level'].default_value=.3;continue
+    if p.inputs['Metallic'].default_value>.5:   # brushed metal; below .35 the sun lands as one white point
+        p.inputs['Anisotropic'].default_value=.4;p.inputs['Roughness'].default_value=max(p.inputs['Roughness'].default_value,.35);continue
+    if len(imgs)>=3:   # faces: glossy acrylic over the paint. The cut walls step one pixel at a time (the relief comes from a pixel grid) and a gloss picks out every
+        # step, so walls (normals across the face, small object-space z) are matte and only the face plane takes the coat and specular.
+        tc=nt.nodes.new('ShaderNodeTexCoord');sep=nt.nodes.new('ShaderNodeSeparateXYZ');ab=nt.nodes.new('ShaderNodeMath');ab.operation='ABSOLUTE';mr=nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value=.5;mr.inputs['From Max'].default_value=.9;nt.links.new(tc.outputs['Normal'],sep.inputs[0]);nt.links.new(sep.outputs['Z'],ab.inputs[0]);nt.links.new(ab.outputs[0],mr.inputs['Value'])
+        for socket,top in [('Coat Weight',.3),('Specular IOR Level',.5)]:
+            k=nt.nodes.new('ShaderNodeMath');k.operation='MULTIPLY';k.inputs[1].default_value=top;nt.links.new(mr.outputs['Result'],k.inputs[0]);nt.links.new(k.outputs[0],p.inputs[socket])
+        p.inputs['Coat Roughness'].default_value=.12;continue
+    if not imgs and p.inputs['Roughness'].default_value<.4:p.inputs['Coat Weight'].default_value=max(p.inputs['Coat Weight'].default_value,.5);p.inputs['Coat Roughness'].default_value=.05
+    rough=[l.from_node for l in nt.links if l.to_socket.name=='Roughness']
+    if rough:   # a drawn roughness map (walnut grain, weave, foam) doubles as its relief
+        src=rough[0]
+        if src.type=='SEPARATE_COLOR' and src.inputs[0].links:src=src.inputs[0].links[0].from_node
+        b=nt.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.2;b.inputs['Distance'].default_value=.0003
+        nt.links.new(src.outputs[0],b.inputs['Height'])
+        if p.inputs['Normal'].links:nt.links.new(p.inputs['Normal'].links[0].from_socket,b.inputs['Normal'])   # keep a drawn normal map (the lid's blind mark)
+        nt.links.new(b.outputs['Normal'],p.inputs['Normal'])
+        if p.inputs['Roughness'].default_value>.8 or (rough and p.inputs['Metallic'].default_value<.1 and len(imgs)<=1):p.inputs['Sheen Weight'].default_value=.25
+amb=0
+for l in meta['lights']:
+    if l['type']=='AmbientLight':amb+=l['intensity'];continue
+    d=(Vector(l['position'])-Vector(l['target'])).normalized()
+    s=bpy.data.lights.new('key','SUN');s.energy=l['intensity']*1.0;s.color=lin(hexcol(l['color']));s.angle=math.radians(4)
+    o=bpy.data.objects.new('key',s);sc.collection.objects.link(o);o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;nt.nodes.clear()
+lp=nt.nodes.new('ShaderNodeLightPath');mix=nt.nodes.new('ShaderNodeMixShader');amb_bg=nt.nodes.new('ShaderNodeBackground');cam_bg=nt.nodes.new('ShaderNodeBackground');wo=nt.nodes.new('ShaderNodeOutputWorld')
+amb_bg.inputs['Color'].default_value=(*lin(hexcol(0xc5b7a6)),1);amb_bg.inputs['Strength'].default_value=.35+amb
+cam_bg.inputs['Color'].default_value=(*lin(hexcol(meta['background'] or 0x78523a)),1)
+nt.links.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);nt.links.new(amb_bg.outputs[0],mix.inputs[1]);nt.links.new(cam_bg.outputs[0],mix.inputs[2]);nt.links.new(mix.outputs[0],wo.inputs[0])
+cam=next(o for o in sc.objects if o.type=='CAMERA');cam.data.sensor_fit='VERTICAL';cam.data.angle=math.radians(meta['fov']);cam.data.clip_start=.002;cam.data.clip_end=30;sc.camera=cam
+r=sc.render;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;sc.cycles.use_denoising=True;sc.cycles.denoiser='OPENIMAGEDENOISE'
+sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=10;sc.cycles.transparent_max_bounces=10;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False
+r.resolution_x=round(meta['width']*scale);r.resolution_y=round(meta['height']*scale);r.resolution_percentage=100
+sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=exposure
+r.image_settings.file_format='PNG';r.filepath=out;bpy.ops.render.render(write_still=True)
