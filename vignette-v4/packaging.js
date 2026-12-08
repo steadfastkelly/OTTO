@@ -106,6 +106,7 @@ export async function printFace(svg,width){
 }
 
 export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
+ const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
  const {width:w,height:h,wall:t,wallTop:z,foamTop:f,innerW:iw,innerH:ih,wellW:ww,wellH:wh}=fit;
  const pose=poses(shot),closed=pose.lid===0;
  const art=pose.packs==='box'||pose.packs==='laid'||pose.loose?await loadArtwork():null;
@@ -118,8 +119,8 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const nc=noiseCanvas.getContext('2d'),data=nc.createImageData(128,128);
  let seed=241;for(let i=0;i<data.data.length;i+=4){seed=(1664525*seed+1013904223)>>>0;const value=120+(seed>>>27);data.data[i]=data.data[i+1]=data.data[i+2]=value;data.data[i+3]=255}nc.putImageData(data,0,0);
  const grain=keep(new THREE.CanvasTexture(noiseCanvas));grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(12,8);
- const paper=keep(new THREE.MeshStandardMaterial({color:'#1a2137',roughness:.88,metalness:0,bumpMap:grain,bumpScale:.09}));
- const foam=keep(new THREE.MeshStandardMaterial({color:'#2b2c31',roughness:.97,bumpMap:grain,bumpScale:.18}));
+ const paper=keep(new THREE.MeshStandardMaterial({name:'softtouch',color:'#1a2137',roughness:.88,metalness:0,bumpMap:grain,bumpScale:.09}));
+ const foam=keep(new THREE.MeshStandardMaterial({name:'foam',color:'#2b2c31',roughness:.97,bumpMap:grain,bumpScale:.18}));
  const add=(parent,geometry,material,x=0,y=0,zz=0,shadow=true)=>{const mesh=new THREE.Mesh(keep(geometry),material);mesh.position.set(x,y,zz);mesh.castShadow=shadow;mesh.receiveShadow=true;parent.add(mesh);return mesh};
  const board=(parent,width,height,depth,x,y,zz,mat)=>add(parent,new THREE.BoxGeometry(width,height,depth),mat,x,y,zz);
  const rounded=(width,height,radius)=>{const s=new THREE.Shape(),a=width/2,b=height/2;s.moveTo(-a+radius,-b);s.lineTo(a-radius,-b);s.absarc(a-radius,-b+radius,radius,-Math.PI/2,0,false);s.lineTo(a,b-radius);s.absarc(a-radius,b-radius,radius,0,Math.PI/2,false);s.lineTo(-a+radius,b);s.absarc(-a+radius,b-radius,radius,Math.PI/2,Math.PI,false);s.lineTo(-a,-b+radius);s.absarc(-a+radius,-b+radius,radius,Math.PI,1.5*Math.PI,false);return s};
@@ -161,21 +162,21 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  // Shared finishes for the accessories.
  const cloth=keep(new THREE.MeshStandardMaterial({color:'#1a2137',roughness:.96,bumpMap:grain,bumpScale:.22}));
  const plastic=keep(new THREE.MeshPhysicalMaterial({color:'#1b2440',roughness:.42,clearcoat:.25,clearcoatRoughness:.4}));
- const silicone=keep(new THREE.MeshStandardMaterial({color:'#e6dccb',roughness:.62}));
- const steel=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.92,roughness:.3}));
+ const silicone=keep(new THREE.MeshStandardMaterial({name:'silicone',color:'#e6dccb',roughness:.62}));
+ const steel=keep(new THREE.MeshStandardMaterial({name:'steel',color:'#b47d50',metalness:.92,roughness:.3}));
  // Navy tweed for the tile bag: the 6 mm herringbone of docs/packaging/patterns/herringbone.svg in navy yarns, with a few light and bronze flecks. One texture repeat is 48 mm.
  const tweedCanvas=document.createElement('canvas');tweedCanvas.width=tweedCanvas.height=512;
- {const x=tweedCanvas.getContext('2d'),m=64;x.fillStyle='#161d33';x.fillRect(0,0,512,512);
+ {const x=tweedCanvas.getContext('2d'),m=64;x.fillStyle='#141b30';x.fillRect(0,0,512,512);
   // Herringbone: columns of short diagonal ribs, the slant reversing from one column to the next.
-  x.lineWidth=6;x.lineCap='butt';for(let i=0;i<8;i++){x.save();x.beginPath();x.rect(i*m,0,m,512);x.clip();const k=i%2?1:-1;for(let j=-2;j<20;j++){x.strokeStyle=j%2?'#27325a':'#1f2846';x.beginPath();x.moveTo(i*m,j*m/2.5);x.lineTo(i*m+m,j*m/2.5+k*m*.9);x.stroke()}x.restore()}
+  x.lineWidth=6;x.lineCap='butt';for(let i=0;i<8;i++){x.save();x.beginPath();x.rect(i*m,0,m,512);x.clip();const k=i%2?1:-1;for(let j=-3;j<23;j++){x.strokeStyle=j%2?'#3a4876':'#26315a';x.beginPath();x.moveTo(i*m,j*m/2.5);x.lineTo(i*m+m,j*m/2.5+k*m*.9);x.stroke()}x.restore()}
   let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let k=0;k<900;k++){x.fillStyle=k%9?'rgba(205,196,174,.28)':'rgba(170,112,72,.45)';x.fillRect(rnd()*512,rnd()*512,1+rnd()*3,1+rnd()*1.5)}}
+  for(let k=0;k<900;k++){x.fillStyle=k%9?'rgba(205,196,174,.34)':'rgba(170,112,72,.45)';x.fillRect(rnd()*512,rnd()*512,1+rnd()*3,1+rnd()*1.5)}}
  const tweedMap=keep(new THREE.CanvasTexture(tweedCanvas));tweedMap.colorSpace=THREE.SRGBColorSpace;tweedMap.wrapS=tweedMap.wrapT=THREE.RepeatWrapping;tweedMap.anisotropy=8;
- const tweed=keep(new THREE.MeshStandardMaterial({color:'#ffffff',map:tweedMap,roughness:.94,bumpMap:tweedMap,bumpScale:.5}));
- const tan=keep(new THREE.MeshStandardMaterial({color:'#9c6a43',roughness:.62,bumpMap:grain,bumpScale:.12}));
+ const tweed=keep(new THREE.MeshStandardMaterial({name:'tweed',color:'#ffffff',map:tweedMap,roughness:.94,bumpMap:tweedMap,bumpScale:.5}));
+ const tan=keep(new THREE.MeshStandardMaterial({name:'leather',color:'#9c6a43',roughness:.62,bumpMap:grain,bumpScale:.12}));
  // Forest green velvet and copper-colour cord for the dice pouch (premium-spec line 9).
- const velvet=keep(new THREE.MeshPhysicalMaterial({color:'#20372a',roughness:.82,sheen:1,sheenColor:'#6f9a7e',sheenRoughness:.42,side:THREE.DoubleSide,bumpMap:grain,bumpScale:.08}));
- const cord=keep(new THREE.MeshStandardMaterial({color:'#a8693f',roughness:.72,bumpMap:grain,bumpScale:.25}));
+ const velvet=keep(new THREE.MeshPhysicalMaterial({name:'velvet',color:'#20372a',roughness:.82,sheen:1,sheenColor:'#6f9a7e',sheenRoughness:.42,side:THREE.DoubleSide,bumpMap:grain,bumpScale:.08}));
+ const cord=keep(new THREE.MeshStandardMaterial({name:'cord',color:'#a8693f',roughness:.72,bumpMap:grain,bumpScale:.25}));
  const brass=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.85,roughness:.34}));
  // Each piece is built standing on z=0 about its own centre, then set where the pose puts it.
  const set=(item,parent,[x,y,zz=0,turn=0])=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);return item};
@@ -207,7 +208,8 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const dieFace=count=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#1a2137';x.fillRect(0,0,128,128);x.fillStyle='#b9805c';for(const [u,v] of pips[count]){x.beginPath();x.arc(u*128,v*128,11,0,2*Math.PI);x.fill()}const map=keep(new THREE.CanvasTexture(c));map.colorSpace=THREE.SRGBColorSpace;return keep(new THREE.MeshStandardMaterial({map,roughness:.5}))};
  const dieFaces=[3,4,2,5,6,1].map(dieFace);
  // A die's top face is chosen by turning it about x. Faces [3,4,2,5,6,1] sit on +x,-x,+y,-y,+z,-z, so 6, 1, 2 and 5 can be on top.
- const die=(top=6)=>{const g=group(),m=board(g,16,16,16,0,0,8,dieFaces);m.rotation.x={6:0,1:Math.PI,2:Math.PI/2,5:-Math.PI/2}[top]??0;return g};
+ // Edges rounded at the tiles' 2 mm radius.
+ const die=(top=6)=>{const g=group(),m=add(g,new RoundedBoxGeometry(16,16,16,4,2),dieFaces,0,0,8);m.rotation.x={6:0,1:Math.PI,2:Math.PI/2,5:-Math.PI/2}[top]??0;return g};
  const rodLength=152.4;
  const rod=()=>{const g=group();add(g,new THREE.CapsuleGeometry(3,rodLength-6,8,20),silicone,0,0,3).rotation.z=Math.PI/2;return g};
  // Bronze-finished stainless dealer tile with the mark engraved into its face.

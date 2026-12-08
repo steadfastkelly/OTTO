@@ -8,11 +8,12 @@ const STILL_FACE=256;
 // Felt is the mat's navy; paper is a warm seamless sweep. Walnut is the table the other stills share.
 const FELT='#1b2442',PAPER='#d6c4a8';
 const SET={
- 'package-hero':{camera:[360,-440,240],at:[10,-20,20],fov:32,focus:[204,-106,40],fstop:4,key:[-520,-180,380]},
- 'package-knolling':{camera:[20,38,1900],up:[0,1,0],at:[20,38,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT},
- 'package-unboxing':{camera:[360,-840,640],at:[100,-60,55],fov:34,focus:[150,-200,20],fstop:5.6,key:[-420,-260,700]},
- 'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER},
- 'package-pour':{camera:[250,-500,370],at:[-30,10,50],fov:37,focus:[40,-10,20],fstop:4.5,key:[-520,260,420]}
+ // window: one window-sized light, low and to the side, for the Blender render only (render_still.py); the page's own lights are not used then.
+ 'package-hero':{camera:[360,-440,240],at:[10,-20,20],fov:32,focus:[204,-106,40],fstop:4,key:[-520,-180,380],window:[-1300,-200,700]},
+ 'package-knolling':{camera:[20,38,1900],up:[0,1,0],at:[20,38,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT,window:[-1500,600,900]},
+ 'package-unboxing':{camera:[360,-840,640],at:[100,-60,55],fov:34,focus:[150,-200,20],fstop:5.6,key:[-420,-260,700],window:[-1200,200,800]},
+ 'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER,window:[-900,250,300]},
+ 'package-pour':{camera:[250,-500,370],at:[-30,10,50],fov:37,focus:[40,-10,20],fstop:4.5,key:[-520,260,420],window:[-1500,-500,480]}
 };
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';
 // The page's phone width, at which the table still takes its closer frame.
@@ -416,7 +417,7 @@ export function installProductDetails(ctx){
    packageModel=await makePackaging({THREE,studio,hero,geos,markImage,shot:name});floorZ=0;camera.far=1800;
    camera.up.set(0,0,1);
    const look=SET[name];
-   if(look){camera.position.set(...look.camera);if(look.up)camera.up.set(...look.up);camera.lookAt(...look.at);camera.fov=look.fov;camera.near=10;camera.far=4000;camera.userData={focus:look.focus,fstop:look.fstop}}
+   if(look){camera.position.set(...look.camera);if(look.up)camera.up.set(...look.up);camera.lookAt(...look.at);camera.fov=look.fov;camera.near=10;camera.far=4000;camera.userData={focus:look.focus,fstop:look.fstop,window:look.window?{position:look.window,target:look.at}:null}}
    else if(packageModel.closed){camera.position.set(250,-500,330);camera.lookAt(0,-5,28);camera.fov=33}else if(name==='package-covered'){camera.position.set(40,-760,620);camera.lookAt(-10,-95,20);camera.fov=38}else{camera.position.set(70,-420,720);camera.lookAt(0,32,50);camera.fov=36}
   }else if(table){
    lay=await tableSetting(studio);floorZ=-TABLE.height;
