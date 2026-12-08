@@ -204,7 +204,8 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Legal row: "© 2026 Otto Mahjong. All rights reserved." (year updates), a renders-not-photographs note, Back to the top.
 - Stays inside the four type sizes. Seat lines use standard American Mahjong seating (East deals; South right, West across, North left of East).
 
-## 2026-12-08 Bronze underlay to the edge (owner)
-- Owner: the bronze underlay spans to the tile edges on every mockup, for mark legibility and a metal line around the edge. `plateInset` .8 to .02 mm in `vignette-v4/index.html` (one function, `coating()`, feeds the hero, the set, packaging and every Blender export). Spec amended at the top.
-- Factory question, not settled: a metal layer exposed at a polished edge can chip, tarnish or show a seam where the acrylic layers bond. Ask the factory whether bronze can run to the edge, or must stop 0.5 to 1 mm in and be sealed.
-- Blender stills with tiles re-rendered: profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering. package-hero and package-detail show no tile faces and were left as they were.
+## 2026-12-08 Bronze becomes a thin fourth layer (owner)
+- First pass (plate inset .8 to .02 mm, still inside the amber) left an amber halo from above in Blender: light through the amber's 2 mm round-over exits the side before reaching the bronze. Owner then chose: bronze has the tile outline and 2 mm corners and is flush with the sides, "as if it's a thin fourth layer".
+- Built in `vignette-v4/index.html`: amber shell is `geo(-T/2,-L/2-plateThickness)`, `coating()` uses the full outline (`plateInset` 0) and its rim reaches the navy. Render values: bronze .3 mm, amber 4.367 mm; ivory and navy 4.667; tile 14 mm. Hero labels updated. Spec amended at the top.
+- Factory questions: bronze and amber thickness; whether a bronze layer can be exposed and polished at the edge without chipping, tarnishing or a visible bond line; how it is made (sheet, foil, PVD on the amber).
+- Blender stills with tiles to re-render: profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering.
