@@ -193,45 +193,107 @@ body.loaded .copy .line > span{transform:none}
 body.loaded #heading .line:nth-child(2) > span{transition-delay:.09s}
 body.loaded #sub .line > span{transition-delay:.2s}
 @media(prefers-reduced-motion:reduce){#preloader .bar:after{animation:none;transform:none}.copy .line > span{transform:none;transition:none}#preloader{transition:opacity .2s}}
+
+/* Phase 1 sections (owner, 2026-12-08): alternate dark and ivory chapters, full-bleed renders, one motion idea per section. Motion lives in sections.js. */
+main>section.dark:is(#end,#numbers,#gathering){background:#0c101a;color:#f5eddf}
+main>section.ivory:is(#system,#presentation){background:#f5eddf;color:#1a2137}
+h2 span,.stat-label{font-size:inherit}h2 .line,h2 .line>span{font-size:inherit!important}
+main>section.dark .detail-number{color:#d5a896}main>section.ivory .detail-number{color:#694131}
+main>section:is(#end,#system,#numbers,#presentation,#gathering){padding:clamp(80px,12vw,180px) 0;min-height:0}
+.band-head,.pan-head,.scene-copy{padding:0 6%;max-width:1320px}
+:is(#end,#system,#presentation,#gathering) h2{font-family:'Poiret One',Jost,sans-serif;font-weight:400;letter-spacing:0;margin:0}
+:is(#end,#system,#presentation,#gathering) .intro{font-family:'Cormorant Garamond',Georgia,serif;max-width:34ch;margin:22px 0 0}
+.rise .line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}.rise .line>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease-out)}.rise.in .line>span{transform:none}
+.lit .w{opacity:.22;transition:opacity .25s linear}
+.ivory figure,.dark figure{margin:0}
+/* Highlights: a swipeable strip of cinema-frame renders. */
+#end .band-head{margin-bottom:clamp(36px,5vw,64px)}
+.hl-track{list-style:none;margin:0;padding:0 6%;display:flex;gap:clamp(14px,1.6vw,24px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 6%;scrollbar-width:none;overscroll-behavior-x:contain}
+.hl-track::-webkit-scrollbar{display:none}
+.hl-card{flex:0 0 min(64vw,980px);scroll-snap-align:start}
+.hl-card figure{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/10;background:#141923}
+.hl-card .product-shot{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:#141923;transform:scale(1.1);transition:transform 2.8s var(--ease-out)}
+.hl-card.on .product-shot{transform:none}
+.hl-card figcaption{position:absolute;left:0;right:0;bottom:0;padding:clamp(18px,2.4vw,32px);background:linear-gradient(transparent,#0c101ad9);color:#e9dccb;max-width:none}
+.hl-card figcaption strong{color:#f5eddf;font-weight:500}
+.hl-controls{display:flex;align-items:center;gap:18px;padding:28px 6% 0}
+.hl-btn{width:48px;height:48px;border-radius:50%;border:1px solid #d5a89666;background:transparent;color:#f5eddf;display:grid;place-items:center;padding:0;transition:background .3s var(--ease-out),border-color .3s}
+.hl-btn:hover{background:#f5eddf1a;border-color:#d5a896}.hl-btn:disabled{opacity:.3;cursor:default}
+.hl-dots{display:flex;gap:8px}.hl-dots i{display:block;width:8px;height:8px;border-radius:4px;background:#f5eddf40;transition:width .5s var(--ease-out),background .3s}.hl-dots i.on{width:28px;background:#d5a896}
+/* The set: pinned, the flat lay pans sideways under the heading. */
+.pan{height:260vh;position:relative}
+.pan-stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4svh,48px);overflow:hidden}
+#system{padding:0!important}
+.pan-frame{margin:0 0 0 6%;width:min(88vw,calc(62svh * 1.6667));border-radius:18px;overflow:hidden;aspect-ratio:1600/960}
+.pan-move{width:100%;height:100%;transform-origin:0 0;will-change:transform}
+#system .product-shot{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:#78523a}
+/* By the numbers. */
+.stats{list-style:none;margin:0 auto;padding:0 6%;max-width:1320px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.stat{display:block;font:400 var(--t-display)/1 'Poiret One',Jost,sans-serif!important;color:#f5eddf;font-variant-numeric:tabular-nums}
+.stat-label{display:block;margin-top:14px;color:#cdbba8;max-width:16ch}
+/* Presentation: a bento of renders that open as they arrive. */
+#presentation .band-head{margin:0 auto clamp(40px,6vw,80px) 0}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding:0 6%}
+.bento figure{position:relative;border-radius:24px;overflow:hidden;background:#1a2137}
+.b-big{grid-column:span 8;aspect-ratio:4/3}.b-tall{grid-column:span 4}.b-wide{grid-column:1/-1;aspect-ratio:16/9}
+.bento .product-shot{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:#1a2137}
+.bento figcaption{position:absolute;left:0;right:0;bottom:0;padding:clamp(18px,2.2vw,30px);background:linear-gradient(transparent,#0c101acc);color:#e9dccb}
+.bento figcaption strong{color:#f5eddf;font-weight:500}
+#presentation .concept-note{padding:0 6%;margin-top:24px;color:#694131}
+.unveil{clip-path:inset(0 round 24px)}
+/* Gathering: full-bleed scene, copy scrolls up over it. */
+#gathering{padding:0!important}
+.scene{position:relative;height:175svh}
+.scene-img{position:sticky;top:0;height:100svh;overflow:hidden}
+.scene-img picture,.scene-img .product-shot{display:block;width:100%;height:100%;aspect-ratio:auto!important;object-fit:cover;background:#163224}
+.scene-img:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c101aeb 0,#0c101aa6 34%,#0c101a00 62%),linear-gradient(180deg,#0c101a00 60%,#0c101a 100%)}
+.scene-copy{position:absolute;left:0;right:0;bottom:14svh;z-index:2}
+.scene-note{color:#cdbba8;max-width:46ch;margin:26px 0 0}
+@media(max-width:700px){
+ .hl-card{flex-basis:86vw}.hl-card figure{aspect-ratio:4/5}
+ .pan{height:230vh}.pan-frame{aspect-ratio:auto;width:auto;height:44svh;margin-right:0;border-radius:18px 0 0 18px}.pan-move{width:max-content}#system .product-shot{width:auto;aspect-ratio:1600/960}
+ .scene-img:after{background:linear-gradient(180deg,#0c101a33 0,#0c101a 78%)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px}
+ .bento{grid-template-columns:1fr}.b-big,.b-tall,.b-wide{grid-column:auto;aspect-ratio:4/5}
+}
+@media(prefers-reduced-motion:reduce){
+ .rise .line>span,.hl-card .product-shot{transform:none!important;transition:none}.lit .w{opacity:1}
+ .pan{height:auto}.pan-stage{position:static;height:auto;padding:96px 0}.pan-frame{overflow-x:auto}.pan-move{transform:none!important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-</head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><div class="rule"></div></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
- <div class="detail-number">03 / The details</div>
- <h2 id="details-title">Three layers, one tile.</h2>
- <p class="intro">Ivory, midnight navy and amber acrylic over a bronze underlay. Three equal layers, one continuous form.</p>
- <div class="detail-gallery">
-  <figure><img class="product-shot" data-shot="engraving" src="renders/engraving-800.webp" srcset="renders/engraving-800.webp 800w, renders/engraving.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Close-up of Otto Joker artwork recessed into ivory acrylic"><figcaption><strong>Cut into the surface.</strong><span>Recessed artwork with glossy paint infill. Light catches the cut edges as the tile turns.</span></figcaption></figure>
-  <figure><img class="product-shot" data-shot="profile" src="renders/profile-800.webp" srcset="renders/profile-800.webp 800w, renders/profile.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Three assembled Otto tiles showing their ivory, navy and amber acrylic layers"><figcaption><strong>One continuous edge.</strong><span>Three equal layers, joined in a continuous profile with a 2 mm exterior bevel.</span></figcaption></figure>
-  <figure><img class="product-shot" data-shot="reverse" src="renders/reverse-800.webp" srcset="renders/reverse-800.webp 800w, renders/reverse.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Close-up of the blind-debossed Otto mark in amber acrylic"><figcaption><strong>A signature in the material.</strong><span>The Otto mark is cut into the amber acrylic above the bronze underlay.</span></figcaption></figure>
- </div>
- </div></section>
- <section id="system" aria-labelledby="system-title"><div class="product-story">
- <div class="detail-number">04 / The system</div>
- <h2 id="system-title">Distinct by design.</h2>
- <p class="intro">Eight families of symbols, brought together in one consistent form.</p>
- <figure class="system-shot"><img class="product-shot" data-shot="family" src="renders/family-1600.webp" srcset="renders/family-1600.webp 1600w, renders/family.webp 2400w" sizes="(max-width:700px) 100vw, 50vw" width="1600" height="960" loading="lazy" decoding="async" alt="Flat lay of forty Vignette tiles in four rows of ten on a walnut table, the last tile turned over to show its amber back"><figcaption><strong>The set, laid out.</strong><span>Craks, Bams and Dots, one to nine, each with its Dragon. Four Winds, two Flowers, two Jokers, a blank and the amber back.</span></figcaption></figure>
- </div></section>
-<section id="presentation" aria-labelledby="presentation-title"><div class="product-story">
- <p class="detail-number">05 / The presentation</p>
- <h2 id="presentation-title">The first impression.</h2>
- <p class="intro">Midnight navy, a quiet impression of the Otto mark, and a considered reveal.</p>
- <div class="detail-gallery">
-  <figure class="wide"><img class="product-shot" data-shot="package-hero" src="renders/package-hero-1600.webp" srcset="renders/package-hero-1600.webp 1600w, renders/package-hero.webp 2400w" sizes="(max-width:700px) 100vw, 90vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for the closed navy presentation box seen low from its front corner, with two navy dice in front"><figcaption><strong>Without ornament.</strong><span>A soft-touch matte wrap and blind branding.</span></figcaption></figure>
-  <figure><img class="product-shot" data-shot="package-unboxing" src="renders/package-unboxing-800.webp" srcset="renders/package-unboxing-800.webp 800w, renders/package-unboxing.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Concept for the open presentation box with two packs of tiles in charcoal foam, the lift-out tray beside it and the dice pouch and dice in front"><figcaption><strong>The opening.</strong><span>A lift-out tray for the guide sleeve and shufflers, dice, rods and dealer tile. Beneath it, four packs of 40 in fitted charcoal foam.</span></figcaption></figure>
-  <figure><img class="product-shot" data-shot="package-detail" src="renders/package-detail-800.webp" srcset="renders/package-detail-800.webp 800w, renders/package-detail.webp 1600w" sizes="(max-width:700px) 100vw, 50vw" width="800" height="600" loading="lazy" decoding="async" alt="Concept for the navy drawstring dice pouch with two navy dice and the bronze-finished dealer tile"><figcaption><strong>The small things.</strong><span>The bronze-finished stainless dealer tile, mark on one face and DEALER on the other, with two 16 mm (5/8 in) dice in a drawstring pouch.</span></figcaption></figure>
-  <figure class="wide"><img class="product-shot" data-shot="package-knolling" src="renders/package-knolling-1600.webp" srcset="renders/package-knolling-1600.webp 1600w, renders/package-knolling.webp 2400w" sizes="(max-width:700px) 100vw, 90vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for every piece of the set laid out from above on navy felt: the open box, four packs of 40 tiles, the tray, shufflers, guide sleeve, rods, dice, pouch, dealer tile and zip pouch"><figcaption><strong>A place for every piece.</strong><span>Everything in the box: 160 tiles in four packs, the tray, four shufflers, the guide sleeve with four tile key cards, four rods, dice and pouch, the dealer tile and the tweed tile pouch.</span></figcaption></figure>
-  <figure class="wide"><img class="product-shot" data-shot="package-pour" src="renders/package-pour-1600.webp" srcset="renders/package-pour-1600.webp 1600w, renders/package-pour.webp 2400w" sizes="(max-width:700px) 100vw, 90vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for Otto tiles spilled across a navy mat from the flat zip pouch, a few showing their amber backs"><figcaption><strong>Ready to play.</strong><span>The navy tweed pouch folds flat in the box and stands on its own at the table.</span></figcaption></figure>
+</head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><div class="rule"></div></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" class="dark" aria-labelledby="details-title">
+ <div class="band-head"><p class="detail-number">The highlights</p><h2 id="details-title" class="rise">Three layers, one tile.</h2></div>
+ <div class="hl"><ul class="hl-track" id="hl-track"><li class="hl-card"><figure><img class="product-shot" data-shot="engraving" src="renders/engraving-800.webp" srcset="renders/engraving-800.webp 800w, renders/engraving.webp 1600w" sizes="(max-width:700px) 86vw, 62vw" width="800" height="600" loading="lazy" decoding="async" alt="Close-up of Otto Joker artwork recessed into ivory acrylic"><figcaption><strong>Cut into the surface.</strong> Recessed artwork with glossy paint infill.</figcaption></figure></li><li class="hl-card"><figure><img class="product-shot" data-shot="profile" src="renders/profile-800.webp" srcset="renders/profile-800.webp 800w, renders/profile.webp 1600w" sizes="(max-width:700px) 86vw, 62vw" width="800" height="600" loading="lazy" decoding="async" alt="Three assembled Otto tiles showing their ivory, navy and amber acrylic layers"><figcaption><strong>Three layers, one edge.</strong> Ivory, midnight navy and amber acrylic, joined with a 2 mm bevel.</figcaption></figure></li><li class="hl-card"><figure><img class="product-shot" data-shot="reverse" src="renders/reverse-800.webp" srcset="renders/reverse-800.webp 800w, renders/reverse.webp 1600w" sizes="(max-width:700px) 86vw, 62vw" width="800" height="600" loading="lazy" decoding="async" alt="Close-up of the blind-debossed Otto mark in amber acrylic"><figcaption><strong>A signature in the amber.</strong> The Otto mark, cut into the back above a bronze underlay.</figcaption></figure></li><li class="hl-card"><figure><img class="product-shot" data-shot="package-hero" src="renders/package-hero-1600.webp" srcset="renders/package-hero-1600.webp 1600w, renders/package-hero.webp 2400w" sizes="(max-width:700px) 86vw, 62vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for the closed navy presentation box seen low from its front corner, with two navy dice in front"><figcaption><strong>A box without ornament.</strong> Soft-touch navy and a blind Otto mark.</figcaption></figure></li><li class="hl-card"><figure><img class="product-shot" data-shot="package-pour" src="renders/package-pour-1600.webp" srcset="renders/package-pour-1600.webp 1600w, renders/package-pour.webp 2400w" sizes="(max-width:700px) 86vw, 62vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for Otto tiles spilled across a navy mat from the flat zip pouch, a few showing their amber backs"><figcaption><strong>Ready to play.</strong> The tweed pouch stands on its own at the table.</figcaption></figure></li></ul>
+ <div class="hl-controls"><button type="button" class="hl-btn" data-dir="-1" aria-label="Previous highlight">&#8592;</button><span class="hl-dots" aria-hidden="true"></span><button type="button" class="hl-btn" data-dir="1" aria-label="Next highlight">&#8594;</button></div></div>
+ </section>
+ <section id="system" class="ivory" aria-labelledby="system-title"><div class="pan">
+ <div class="pan-stage">
+  <div class="pan-head"><p class="detail-number">The set</p><h2 id="system-title" class="rise">Distinct by design.</h2><p class="intro lit">Eight families of symbols, brought together in one consistent form. Craks, Bams and Dots, one to nine, each with its Dragon. Winds, Flowers, Jokers and the amber back.</p></div>
+  <figure class="pan-frame"><div class="pan-move"><img class="product-shot" data-shot="family" src="renders/family-1600.webp" srcset="renders/family-1600.webp 1600w, renders/family.webp 2400w" sizes="(max-width:700px) 220vw, 140vw" width="1600" height="960" loading="lazy" decoding="async" alt="Flat lay of forty Vignette tiles in four rows of ten on a walnut table, the last tile turned over to show its amber back"></div></figure>
+ </div></div></section>
+ <section id="numbers" class="dark" aria-label="Vignette by the numbers"><ul class="stats">
+  <li><span class="stat" data-count="160">160</span><span class="stat-label">tiles in four packs of 40</span></li>
+  <li><span class="stat" data-count="14">14</span><span class="stat-label">mm (0.55 in) thick</span></li>
+  <li><span class="stat" data-count="3">3</span><span class="stat-label">equal layers in every tile</span></li>
+  <li><span class="stat" data-count="4">4</span><span class="stat-label">seats, one table</span></li>
+ </ul></section>
+ <section id="presentation" class="ivory" aria-labelledby="presentation-title">
+ <div class="band-head"><p class="detail-number">The presentation</p><h2 id="presentation-title" class="rise">The first impression.</h2><p class="intro lit">Midnight navy, a quiet impression of the Otto mark, and a place for every piece.</p></div>
+ <div class="bento">
+  <figure class="b-big unveil"><img class="product-shot" data-shot="package-unboxing" src="renders/package-unboxing-800.webp" srcset="renders/package-unboxing-800.webp 800w, renders/package-unboxing.webp 1600w" sizes="(max-width:700px) 100vw, 64vw" width="800" height="600" loading="lazy" decoding="async" alt="Concept for the open presentation box with two packs of tiles in charcoal foam, the lift-out tray beside it and the dice pouch and dice in front"><figcaption><strong>The opening.</strong> A lift-out tray over four packs of 40 in fitted charcoal foam.</figcaption></figure>
+  <figure class="b-tall unveil"><img class="product-shot" data-shot="package-detail" src="renders/package-detail-800.webp" srcset="renders/package-detail-800.webp 800w, renders/package-detail.webp 1600w" sizes="(max-width:700px) 100vw, 32vw" width="800" height="600" loading="lazy" decoding="async" alt="Concept for the navy drawstring dice pouch with two navy dice and the bronze-finished dealer tile"><figcaption><strong>The dealer tile.</strong> Bronze-finished steel, the mark on one face and DEALER on the other.</figcaption></figure>
+  <figure class="b-wide unveil"><img class="product-shot" data-shot="package-knolling" src="renders/package-knolling-1600.webp" srcset="renders/package-knolling-1600.webp 1600w, renders/package-knolling.webp 2400w" sizes="(max-width:700px) 100vw, 96vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for every piece of the set laid out from above on navy felt: the open box, four packs of 40 tiles, the tray, shufflers, guide sleeve, rods, dice, pouch, dealer tile and zip pouch"><figcaption><strong>Everything in the box.</strong> 160 tiles, the tray, four shufflers, four tile key cards, four rods, dice, pouch, the dealer tile and the tweed pouch.</figcaption></figure>
  </div>
  <p class="concept-note">Packaging development study. Accessory sizes and manufacturing tolerances remain provisional.</p>
+ </section>
+ <section id="gathering" class="dark" aria-labelledby="gathering-title"><div class="scene">
+ <figure class="scene-img"><picture><source media="(max-width:700px)" srcset="renders/gathering-phone-800.webp 800w, renders/gathering-phone.webp 1200w" sizes="100vw"><img class="product-shot table-render" data-shot="gathering" src="renders/gathering-table.webp" srcset="renders/gathering-table-800.webp 800w, renders/gathering-table.webp 1200w" sizes="(max-width:700px) 100vw, 620px" width="1200" height="1200" loading="lazy" decoding="async" alt="Photographic 3D render, seen from above, of an American mahjong game in play on a round walnut table with a navy faux-leather mat, in late-afternoon window light: four walls of tiles face down, hands standing on walnut racks, exposures on the racks, discards face up in the middle, two dice to one side and the bronze dealer tile beside the dealer's rack"></picture></figure>
+ <div class="scene-copy"><p class="detail-number">The gathering</p><h2 id="gathering-title" class="rise">At the table.</h2><p class="intro lit">Four seats at a table. A familiar ritual, a different game every time. Vignette is made for the moments in between the moves.</p><p class="scene-note">Late-afternoon light, walls built, hands on the racks. The table, mat, racks and chairs are a setting, not part of the set.</p></div>
  </div></section>
- <section id="gathering" aria-labelledby="gathering-title"><div class="product-story split"><div>
- <p class="detail-number">06 / The gathering</p>
- <h2 id="gathering-title">At the table.</h2>
- <p class="intro">Four seats at a table. A familiar ritual, a different game every time. Vignette is designed for the moments in between the moves.</p>
- </div><figure class="table-shot"><picture><source media="(max-width:700px)" srcset="renders/gathering-phone-800.webp 800w, renders/gathering-phone.webp 1200w" sizes="100vw"><img class="product-shot table-render" data-shot="gathering" src="renders/gathering-table.webp" srcset="renders/gathering-table-800.webp 800w, renders/gathering-table.webp 1200w" sizes="(max-width:700px) 100vw, 620px" width="1200" height="1200" loading="lazy" decoding="async" alt="Photographic 3D render, seen from above, of an American mahjong game in play on a round walnut table with a navy faux-leather mat, in late-afternoon window light: four walls of tiles face down, hands standing on walnut racks, exposures on the racks, discards face up in the middle, two dice to one side and the bronze dealer tile beside the dealer's rack"></picture><figcaption><strong>A game in play.</strong><span>Late-afternoon light, walls built, hands on the racks and discards in the middle. From the set: the tiles, the two dice and the bronze-finished stainless dealer tile beside the dealer's rack. The table, mat, racks with pushers and chairs are a setting, not part of the set.</span></figcaption></figure></div></section>
  <section id="purchase" aria-labelledby="purchase-title"><div class="product-story split"><div>
- <p class="detail-number">07 / Vignette</p>
+ <p class="detail-number">Vignette</p>
  <h2 id="purchase-title">Made for the table.</h2>
  <p class="intro">An American Mahjong set in ivory, midnight navy and amber acrylic.</p>
  <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm<small>0.875 in</small></dd></div><div><dt>Height</dt><dd>31.75 mm<small>1.25 in</small></dd></div><div><dt>Thickness</dt><dd>14 mm<small>0.551 in</small></dd></div><div><dt>Corner radius</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Exterior bevel</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Layers</dt><dd>3 equal<small>4.667 mm, 0.184 in each</small></dd></div></dl>
@@ -256,7 +318,7 @@ body.loaded #sub .line > span{transition-delay:.2s}
  </form>
  </div></section>
  <section id="questions" aria-labelledby="questions-title"><div class="product-story split"><div>
- <p class="detail-number">08 / Product information</p><h2 id="questions-title">The details, answered.</h2>
+ <p class="detail-number">Product information</p><h2 id="questions-title">The details, answered.</h2>
  </div><div>
  <details><summary>Can I buy Vignette today?</summary><p>Not yet. The set is designed and we are getting factory quotes. Next comes a prototype, then the production order. A deposit reserves your set and your price now.</p></details>
  <details><summary>What happens to my deposit?</summary><p>It holds your place and your tier price. We place the production order only once enough sets are reserved. If we fall short by the stated date, every deposit is refunded in full. You can also ask for a refund at any time before we charge the balance.</p></details>
@@ -719,5 +781,5 @@ status.textContent='';document.documentElement.dataset.renderer='webgl';document
 // The stills are Blender renders shipped as images (tools/render-gathering); the 3D builder loads only where a page still holds a live canvas.
 if(document.querySelector('canvas.product-shot'))import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,releaseFaces,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,bevelSeamMix,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
-</script><script type="module" src="./waitlist.js"></script><script type="module" src="./presale.js"></script>
+</script><script type="module" src="./waitlist.js"></script><script type="module" src="./presale.js"></script><script type="module" src="./sections.js"></script>
 </body></html>

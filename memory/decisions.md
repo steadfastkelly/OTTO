@@ -190,3 +190,10 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Preloader: navy screen, Otto mark, bronze line; leaves at 0.9 s after the art decodes, 1.8 s at most. Then the hero lines rise in with cubic-bezier(.16,1,.3,1), 90 ms stagger. Reduced motion: no movement.
 
 - Founder story section: owner wants one; waiting on their answers.
+
+## Changed 2026-12-08: below-hero redesign, Phase 1 (owner approved plan)
+- Owner: page felt generic and boxy past the hero; asked for Apple-feature-page variety and cinematic use of the renders. Hero 3D and animation stay; hero type may be refined to match.
+- Sections now alternate dark (#0c101a) and ivory: Highlights strip (#end, dark, 5 swipe cards with push-in), The set (#system, ivory, pinned: desktop zooms from the Craks out to the whole lay, phone pans sideways), By the numbers (#numbers, dark, count-up), Presentation (#presentation, ivory, bento that opens on scroll), Gathering (#gathering, dark, full-bleed sticky scene, copy rises over it). Numbered labels ("03 / ...") removed.
+- Motion is in vignette-v4/sections.js (GSAP ScrollTrigger, IntersectionObserver). Reduced motion: everything static.
+- Dropped from the page: package-hero and package-pour from the presentation gallery (both now in Highlights), the separate detail cards (now Highlights).
+- Next: Phase 2, a 48-frame Blender box-opening sequence scrubbed by scroll (approved packaging: rear hinge, 45 mm flap). Phase 3: 4K engraving zoom, lamplight gathering render, wide gathering render (the 1200 px square render is soft full-bleed on wide screens).
