@@ -57,14 +57,14 @@ if (!reduced) {
     [3.6, 28.8, 92.8, 21.1, 'Bams and the Green Dragon.', 'Forest green lines, counted at a glance.'],
     [3.6, 50.1, 92.8, 21.1, 'Dots and the Soap.', 'Navy circles, open and filled.'],
     [3.6, 71.3, 92.8, 21.1, 'Winds, Flowers and Jokers.', 'And one tile turned over to show its amber back.']];
-  const hole = $('#c-set .hole'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
+  const dim = $('#c-set .dim'), rows = $$('#c-set .row'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
   drive($('#c-set'), p => {
     const pan = Math.max(0, board.offsetWidth - innerWidth); // phones: the board is wider than the screen, so pan across it
     board.style.transform = `translateX(${-pan * p}px) scale(${1 + 0.08 * Math.sin(p * Math.PI)})`;
     const f = Math.min(fams.length - 1, Math.floor(p * fams.length));
     if (f === fi) return; fi = f;
-    const [x, y, w, h, t, s] = fams[f];
-    Object.assign(hole.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%', opacity: f ? 1 : 0 });
+    const t = fams[f][4], s = fams[f][5];
+    dim.style.opacity = f ? 0.62 : 0; rows.forEach((r, i) => r.classList.toggle('up', i === f - 1));
     ft.textContent = t; fp.textContent = s;
   });
 
@@ -72,10 +72,10 @@ if (!reduced) {
   const track = $('#c-box .track');
   drive($('#c-box'), p => { const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`; });
 
-  // 7. Turning table
+  // 7. The table: a slow push-in from overhead
   const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');
   drive($('#c-table'), p => {
-    disc.style.transform = `rotate(${-40 + 70 * p}deg) scale(${0.82 + 0.18 * ease(seg(p, 0, 0.5))})`;
+    disc.style.transform = `scale(${0.86 + 0.2 * ease(seg(p, 0, 0.8))})`; // slow overhead push-in; owner found rotation dizzying
     const c = seg(p, 0.55, 0.75); copy.style.opacity = c; copy.style.transform = `translateY(${16 - 16 * c}px)`;
   });
 

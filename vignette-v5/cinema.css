@@ -44,9 +44,16 @@
 /* 5. The set: a spotlight walks the families */
 #system{background:#2a1d15!important}
 #c-set{height:340svh}
-#c-set .board{position:relative;width:min(100vw,166svh);aspect-ratio:5/3;will-change:transform}
+#c-set .board{position:relative;width:min(94vw,140svh);aspect-ratio:5/3;will-change:transform}
 #c-set .board img{width:100%;height:100%;display:block}
-#c-set .hole{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:10px;opacity:0;box-shadow:0 0 0 200vmax #111829b8;transition:left .8s var(--ease-out),top .8s var(--ease-out),width .8s var(--ease-out),height .8s var(--ease-out),opacity .6s;pointer-events:none}
+#c-set .dim{position:absolute;inset:0;background:#111829;opacity:0;transition:opacity .7s var(--ease-out);pointer-events:none}
+/* Each row is a slice of the same flat lay, cut by background position, that lifts toward the viewer when its family is named. */
+#c-set .row{position:absolute;left:3.6%;width:92.8%;height:21.1%;background-image:url(renders/family-1600.webp);background-size:107.76% 473.93%;border-radius:.6vw;opacity:0;transition:transform .9s var(--ease-out),box-shadow .9s var(--ease-out),opacity .5s var(--ease-out);pointer-events:none}
+#c-set .row:nth-child(3){top:7.4%;background-position:50% 9.38%}
+#c-set .row:nth-child(4){top:28.8%;background-position:50% 36.50%}
+#c-set .row:nth-child(5){top:50.1%;background-position:50% 63.50%}
+#c-set .row:nth-child(6){top:71.3%;background-position:50% 90.37%}
+#c-set .row.up{opacity:1;transform:translateY(-2.2%) scale(1.07);box-shadow:0 2.4vw 3.6vw #0009,0 .5vw 1vw #0006;z-index:2}
 #c-set .fam{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;color:#f5eddf}
 #c-set .fam h2{margin:0;text-shadow:0 2px 24px #0c101a}
 #c-set .fam p{margin:8px auto 0;max-width:40ch;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb;text-shadow:0 1px 12px #0c101a}
@@ -68,7 +75,7 @@
 /* 7. The table turns as you scroll */
 #gathering{background:#163224!important;color:#f5eddf}
 #c-table{height:280svh}
-#c-table .disc{width:min(80svh,88vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:rotate(-40deg) scale(.82);will-change:transform;box-shadow:0 40px 80px #0006}
+#c-table .disc{width:min(80svh,88vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:scale(.86);will-change:transform;box-shadow:0 40px 80px #0006}
 #c-table .disc img{width:100%;height:100%;object-fit:cover;display:block}
 #c-table .tablecopy{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;opacity:0;transform:translateY(16px)}
 #c-table .tablecopy h2{margin:0;text-shadow:0 2px 24px #0c1a12}
