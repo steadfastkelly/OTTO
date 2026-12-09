@@ -24,9 +24,11 @@ def fan(scale=1):
         acts[n] = {'keys': keys}
     return acts
 desk = fan()
-desk['tilepouch'] = {'keys': [[60, 0, 0, 0], [72, 0, 0, 150], [95, 300, 120, -64, 0, 0, .2]]}
+# The tile pouch lifts out folded, then stands on its gusset base and fills, zip along the top seam. Its eighth value is the fill.
+UP, FULL, STAND = -math.pi / 2, 58 / 8, 13
+desk['tilepouch'] = {'keys': [[60, 0, 0, 0, 0, 0, 0, 1], [72, 0, 0, 150, 0, 0, 0, 1], [95, 300, 120, STAND, UP, 0, .2, FULL]]}
 phone = fan(1.3)
-phone['tilepouch'] = {'keys': [[60, 0, 0, 0], [72, 0, 0, 150], [95, 30, -255, -64, 0, 0, .12], [160, 30, -255, -64, 0, 0, .12], [178, 520, -255, -64, 0, 0, .12]]}   # clears the foreground before the camera looks in
+phone['tilepouch'] = {'keys': [[60, 0, 0, 0, 0, 0, 0, 1], [72, 0, 0, 150, 0, 0, 0, 1], [95, 30, -255, STAND, UP, 0, .12, FULL], [160, 30, -255, STAND, UP, 0, .12, FULL], [178, 520, -255, STAND, UP, 0, .12, FULL]]}   # clears the foreground before the camera looks in
 cam = lambda *k: [[f, list(p), list(t)] for f, p, t in k]
 A = {'frames': 192, 'bounce': .6, 'light': {'at': [-350, -450, 1500], 'to': [0, 0, 0], 'size': 1500, 'power': 30},
      'camera': {'desktop': {'size': [1600, 1000], 'fov': 30, 'keys': cam(

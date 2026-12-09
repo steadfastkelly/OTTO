@@ -170,7 +170,7 @@ acts={n:(bpy.data.objects[n],bpy.data.objects[n].matrix_world.copy(),bpy.data.ob
 for ob,rest,pc,keys in acts.values():ob.parent=None;ob.matrix_world=rest
 if os.environ.get('CENTRES'):print('CENTRES',json.dumps({n:[round(v*1000,1) for v in pc] for n,(ob,rest,pc,k) in acts.items()}))
 def ease(keys,f):
-    keys=[k+[0]*(7-len(k)) if not isinstance(k[1],list) else k for k in keys]   # short keys mean no turn
+    keys=[k+[0]*(max(7,len(keys[0]))-len(k)) if not isinstance(k[1],list) else k for k in keys]   # short keys mean no turn
     if f<=keys[0][0]:return keys[0][1:]
     for k0,k1 in zip(keys,keys[1:]):
         if f<=k1[0]:
@@ -183,8 +183,9 @@ except Exception:pass
 r.use_persistent_data=True
 for f in range(film['range'][0],film['range'][1]+1):
     for name,(ob,rest,pc,keys) in acts.items():
-        dx,dy,dz,rx,ry,rz=(ease(keys,f)+[0,0,0])[:6];R=(Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X'))
-        ob.matrix_world=Matrix.Translation(pc+mm((dx,dy,dz)))@R@Matrix.Translation(-pc)@rest
+        v=ease(keys,f)+[0,0,0];dx,dy,dz,rx,ry,rz=v[:6];R=(Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X'))
+        fill=Matrix.Diagonal((1,1,v[6] or 1,1))   # an eighth key value swells the piece along three's own y (Blender's local z after import): the tile pouch's gusset filling
+        ob.matrix_world=Matrix.Translation(pc+mm((dx,dy,dz)))@R@Matrix.Translation(-pc)@rest@fill
     p,t=ease(cd['keys'],f)[:2];cam.location=mm(p);cam.rotation_mode='QUATERNION';cam.rotation_quaternion=(mm(t)-mm(p)).to_track_quat('-Z','Y')
     bpy.context.view_layer.update()
     if cd.get('focus'):cam.data.dof.focus_distance=(centre(bpy.data.objects[cd['focus']])-cam.location).length
