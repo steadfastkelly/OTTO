@@ -61,6 +61,19 @@ if (!still && gsap && ST) {
     if (c.conditions.phone) gsap.to(move, { x: () => -Math.max(0, move.scrollWidth - innerWidth * .94), ease: 'none', scrollTrigger: st });
     else gsap.fromTo(move, { scale: 2.4, x: 0, y: 0 }, { scale: 1, ease: 'power1.inOut', scrollTrigger: st });
   });
+  // The opening film: 48 Blender frames of the lid swinging on its rear hinge, played by scroll while the frame holds still.
+  // Without motion or GSAP the markup's last frame (box open) stays as a still.
+  const film = document.getElementById('film');
+  if (film) {
+    const img = film.querySelector('img'), last = 47, size = matchMedia('(max-width:700px)').matches ? 800 : 1600;
+    const url = i => `renders/opening/f${String(i).padStart(2, '0')}-${size}.webp`, ready = [];
+    const show = i => { let k = i; while (k > 0 && !ready[k]) k--; if (ready[k] && img.dataset.at !== String(k)) { img.src = url(k); img.dataset.at = k; } };
+    let want = 0;
+    const load = () => { for (let i = 0; i <= last; i++) { const im = new Image(); im.src = url(i); im.decode().then(() => { ready[i] = true; show(want); }, () => {}); } };
+    film.classList.add('on'); img.removeAttribute('srcset'); img.src = url(0); img.dataset.at = 0;
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '100% 0px' }).observe(film);
+    ST.create({ trigger: film, start: 'top top', end: 'bottom bottom', onUpdate: s => { want = Math.round(s.progress * last); show(want); } });
+  }
   // Bento: each render opens from a smaller frame and settles.
   for (const f of $$('.unveil')) {
     const box = f.querySelector('.b-media') || f, img = f.querySelector('img');

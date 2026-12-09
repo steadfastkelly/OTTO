@@ -1,5 +1,6 @@
 # Photographic Cycles render of one of the page's 3D stills from export.js (geometry, placement, camera and approved artwork unchanged).
-# Usage: blender -b -P render_still.py -- scene.glb scene.json out.png scale samples exposure
+# Usage: blender -b -P render_still.py -- scene.glb scene.json out.png scale samples exposure [frames open first]
+# With frames, out holds {f} (frame number) and the object named 'lid' swings on its rear hinge from 0 to open radians, eased, over frames numbered from first.
 # The page's lights come over as they are (direction, colour, strength); Cycles adds what the browser fakes: soft shadows, bounce light, light through the amber.
 import bpy,sys,json,math
 from mathutils import Vector
@@ -119,4 +120,14 @@ r=sc.render;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;s
 sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=10;sc.cycles.transparent_max_bounces=10;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False
 r.resolution_x=round(meta['width']*scale);r.resolution_y=round(meta['height']*scale);r.resolution_percentage=100
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=exposure
-r.image_settings.file_format='PNG';r.filepath=out;bpy.ops.render.render(write_still=True)
+r.image_settings.file_format='PNG'
+if len(a)>6:
+    frames,opened,first=int(a[6]),float(a[7]),int(a[8]) if len(a)>8 else 0
+    from mathutils import Matrix
+    lid=bpy.data.objects['lid'];bpy.context.view_layer.update();rest=lid.matrix_world.copy();pivot=rest.to_translation();axis=(rest.to_3x3()@Vector((1,0,0))).normalized()
+    r.use_persistent_data=True
+    for f in range(first,frames):
+        t=f/(frames-1);e=.5-.5*math.cos(math.pi*t)   # eased like a hand on a magnetic lid: slow off the catch, slow to rest
+        lid.matrix_world=Matrix.Translation(pivot)@Matrix.Rotation(opened*e,4,axis)@Matrix.Translation(-pivot)@rest
+        r.filepath=out.format(f=f);bpy.ops.render.render(write_still=True)
+else:r.filepath=out;bpy.ops.render.render(write_still=True)

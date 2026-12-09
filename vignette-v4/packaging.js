@@ -59,6 +59,8 @@ export function poses(shot){
  const pose={
   'package-closed':{box:[0,0,0],lid:0},
   'package-open':{box:[0,0,0],lid:open,packs:'box'},
+  // F: the opening film. Closed as it ships: tray in, tile pouch folded flat on top. Blender swings the lid named 'lid' on its rear hinge, frame by frame.
+  'package-opening':{box:[0,0,0],lid:0,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[0,0,fit.foamTop+fit.trayDepth]}},
   'package-covered':{box:[0,0,0],lid:open,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[-30,-h/2-135,0,.1]}},
   // A: the closed box from low on its front corner, two dice in the foreground.
   'package-hero':{box:[0,0,0,0],lid:0,out:{dice:[[5,70,-160,0,.5],[2,108,-142,0,-.25]]}},
@@ -151,7 +153,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  add(box,new THREE.ExtrudeGeometry(slab,{depth:fit.wellDepth,bevelEnabled:false,curveSegments:20}),foam,0,0,t+fit.foamFloor);
 
  // Book-style lid hinged on the rear long edge, with a magnetic front flap.
- const lid=new THREE.Group();lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
+ const lid=new THREE.Group();lid.name='lid';lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
  await document.fonts.load('italic 40px "Cormorant Garamond"').catch(()=>{});
  const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=Math.round(1024*h/w);
  const pc=printCanvas.getContext('2d');pc.fillStyle='#1a2137';pc.fillRect(0,0,printCanvas.width,printCanvas.height);
