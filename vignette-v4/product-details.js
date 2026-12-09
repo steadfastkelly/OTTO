@@ -12,7 +12,10 @@ const SET={
  'package-hero':{camera:[360,-440,240],at:[10,-20,20],fov:32,focus:[204,-106,40],fstop:4,key:[-520,-180,380],window:[-1300,-200,700]},
  'package-knolling':{camera:[20,38,1900],up:[0,1,0],at:[20,38,0],fov:25,fstop:0,key:[-700,600,1100],surface:FELT,window:[-1500,600,900]},
  'package-unboxing':{camera:[360,-840,640],at:[100,-60,55],fov:34,focus:[150,-200,20],fstop:5.6,key:[-420,-260,700],window:[-1200,200,800]},
- 'package-detail':{camera:[95,-235,72],at:[5,-15,10],fov:28,focus:[-23,-38,8],fstop:2.8,key:[-460,160,300],surface:PAPER,window:[-900,250,300]},
+ 'package-detail':{camera:[38,-178,62],at:[0,-38,6],fov:30,focus:[0,-59,4],fstop:2.8,key:[-460,160,300],surface:PAPER,window:[-900,250,300]},
+ 'package-opening':{camera:[380,-820,620],at:[0,40,95],fov:33,focus:[0,-60,70],fstop:5.6,key:[-520,-180,500],window:[-1300,-200,700]},
+ 'package-film':{camera:[380,-820,620],at:[0,40,95],fov:33,fstop:0,key:[-520,-180,500]},
+ 'package-dealer':{camera:[0,-160,60],at:[0,0,16],fov:30,fstop:0,key:[-460,160,300]},
  'package-pour':{camera:[250,-500,370],at:[-30,10,50],fov:37,focus:[40,-10,20],fstop:4.5,key:[-520,260,420],window:[-1500,-500,480]}
 };
 const LAY={size:[1600,960],pitchX:24.5,pitchY:34,margin:11,tilt:0,fov:10},BLANK='Blank',BACK='Back';

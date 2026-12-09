@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Vignette packaging dielines and build notes</title>
+<style>
+@page{size:Letter landscape;margin:12mm}
+body{margin:0;font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#1a2137;background:#fbf8f2}
+main{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:36px 0 8px;padding-top:12px;border-top:2px solid #1a2137;break-after:avoid}
+.meta{color:#5b6072;margin:0 0 4px}.status{display:inline-block;margin:10px 0;padding:6px 10px;border:1px solid #8a5a3f;color:#8a5a3f;font-weight:600}
+.warn{background:#fff;border-left:4px solid #d0342c;padding:12px 16px;margin:16px 0}
+.note{background:#fff;border-left:3px solid #8a5a3f;padding:10px 14px;margin:12px 0}
+section.part{break-inside:avoid;page-break-inside:avoid}
+figure{margin:8px 0;background:#fff;border:1px solid #d9d3c7;padding:8px}figure img{width:100%;height:auto;display:block;max-height:640px;object-fit:contain}
+ul{margin:6px 0 0;padding-left:20px}li{max-width:90ch}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px;margin:10px 0;padding:0;list-style:none}
+.legend li{display:flex;gap:8px;align-items:center}.sw{width:34px;height:12px;flex:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #d9d3c7;vertical-align:top}th{background:#efe9dd}
+a{color:#1a2137}
+@media(max-width:640px){.legend{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
+</style></head><body><main>
+<h1>Vignette packaging: dielines and build notes</h1>
+<p class="meta">Otto Mahjong · Version 1 · 8 December 2026 · Confidential · Companion to the kit specification</p>
+<p class="meta">Every drawing is true scale in millimetres. Each is also a separate SVG file the factory can open in Illustrator or ArtiosCAD. Inches in brackets.</p>
+<p class="status">Design intent for quotation and sampling. The factory's own dielines, from its real board and wrap thickness, replace these before printing.</p>
+
+<h2>How to read the drawings</h2>
+<ul class="legend">
+<li><svg class="sw" viewBox="0 0 34 12"><line x1="0" y1="6" x2="34" y2="6" stroke="#111" stroke-width="2"/></svg>Trim or cut: solid black</li>
+<li><svg class="sw" viewBox="0 0 34 12"><line x1="0" y1="6" x2="34" y2="6" stroke="#d0342c" stroke-width="2" stroke-dasharray="6 4"/></svg>Bleed, 3 mm (0.12 in) past trim</li>
+<li><svg class="sw" viewBox="0 0 34 12"><line x1="0" y1="6" x2="34" y2="6" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="8 3 2 3"/></svg>Fold or score</li>
+<li><svg class="sw" viewBox="0 0 34 12"><line x1="0" y1="6" x2="34" y2="6" stroke="#2e8b57" stroke-width="2" stroke-dasharray="2 3"/></svg>Safe area: keep text inside</li>
+<li><svg class="sw" viewBox="0 0 34 12"><rect width="34" height="12" fill="#fff6cc"/><path d="M0 12L12 0M8 12L20 0M16 12L28 0M24 12L34 2" stroke="#e8b100" stroke-width="1.5"/></svg>Glue area</li>
+<li><svg class="sw" viewBox="0 0 34 12"><rect width="34" height="12" fill="#e9dcc4"/></svg>Board under the wrap</li>
+</ul>
+
+<h2>Build order</h2>
+<ol>
+<li>Cut boards (P1, P2, A1) from greyboard. Cut wraps and liners from printed, laminated sheets.</li>
+<li>Glue the case wrap, set the four case boards with hinge gaps, turn in and mitre the corners (P1). Sink the flap magnets before turning in.</li>
+<li>Build the four-wall tray, tape the corners, sink the mating magnets in the front wall, wrap it (P2).</li>
+<li>Glue the tray into the case: base to base board, rear wall to spine.</li>
+<li>Deboss the lid mark. Glue in the lid, flap and spine liners (P3). Foil the lid text panel before gluing.</li>
+<li>Drop in the base insert (P4). Pack tiles. Fit the accessory tray (P5) with its parts. Fold the tile pouch on top.</li>
+<li>Close, fit the belly band (S1), apply the FNSKU label to the shipping carton (S2), pack four to a master carton.</li>
+</ol>
+
+<div class="warn"><b>Fit warning, owner decision needed.</b> The approved outside size is 409 × 213 × 75 mm (16.10 × 8.39 × 2.95 in). The fit study treated it as one 3 mm wall. A hinged rigid box is a case plus a tray, and the extra boards take space: the stack below needs about 77.5 mm of height. Width and depth also lose 3 to 6 mm, so the insert margins shrink (side 12.5 to about 11, rear 30 to about 26). Options: raise the box to about 80 mm (3.15 in) tall, or thin the boards (2 mm case, 1.5 mm tray) and the pouch. The drawings keep 75 mm until the owner decides.</div>
+
+<h2>Assumptions to confirm</h2>
+<table><tr><th>Item</th><th>Value used</th></tr>
+<tr><td>Case and lid board</td><td>3 mm greyboard</td></tr><tr><td>Tray and sleeve board</td><td>2 mm greyboard</td></tr>
+<tr><td>Wrap turn-in</td><td>15 mm</td></tr><tr><td>Hinge gap</td><td>6 mm (2 × board)</td></tr><tr><td>Print bleed</td><td>3 mm</td></tr>
+<tr><td>Magnets</td><td>Ø12 × 2 mm neodymium, two pairs</td></tr><tr><td>Shuffler acrylic</td><td>2.5 mm cast</td></tr></table>
+
+<section class="part"><h2>X1 · Section through the closed box</h2><figure><img src="X1-section.svg" alt="Section through the closed box dieline"></figure><ul><li>Stack needs 77.5 mm against 75 mm approved, before the pouch grows from 8 to the estimated 10 to 12 mm.</li></ul><p class="meta">Vector file: <a href="X1-section.svg">X1-section.svg</a></p></section>
+<section class="part"><h2>P1 · Case wrap and boards (outside of box)</h2><figure><img src="P1-case-wrap.svg" alt="Case wrap and boards (outside of box) dieline"></figure><ul><li>Wrap: 157 gsm art paper, navy soft-touch lamination, printed solid navy, flat trim 439 mm (17.28 in) × 594 mm (23.39 in), plus 3 mm bleed.</li><li>Boards: 3 mm greyboard, 409 wide: flap 45, lid 213, spine 75, base 213. Hinge gaps 6 mm (ASSUME 2 × board).</li><li>Turn-in 15 mm on all four edges, corners mitred at 45° so the turn-ins butt cleanly.</li><li>Glue: full coverage animal or PVA glue on the wrap back; boards placed into the wet wrap; hinge gaps glued so the wrap bonds to itself and flexes.</li><li>Magnets: two Ø12 × 2 mm neodymium discs (ASSUME) sunk into the flap board, 14 mm from its free edge, 120 mm either side of centre. Mating pair in the tray front wall (P2).</li><li>Inside faces are covered by liners P3 after wrapping.</li></ul><p class="meta">Vector file: <a href="P1-case-wrap.svg">P1-case-wrap.svg</a></p></section>
+<section class="part"><h2>P2 · Base tray wrap and tray blank</h2><figure><img src="P2-tray-wrap.svg" alt="Base tray wrap and tray blank dieline"></figure><ul><li>Tray outside 405 × 206 × 69 mm, 2 mm greyboard, V-grooved corners taped before wrapping.</li><li>Wrap: same navy paper as P1. Walls 69 mm, turn-in 15 mm over the top edge into the tray. Corner tabs 15 mm (hatched) glue round the corners.</li><li>Interior after board and wrap: about 400 × 201 × 67 mm. The fit study needs 403 × 207 × 69. See the fit warning.</li><li>Glue the finished tray into the case: base board full glue, rear wall to spine.</li></ul><p class="meta">Vector file: <a href="P2-tray-wrap.svg">P2-tray-wrap.svg</a></p></section>
+<section class="part"><h2>P3 · Inside liners for lid, flap and spine</h2><figure><img src="P3-liners.svg" alt="Inside liners for lid, flap and spine dieline"></figure><ul><li>157 gsm art paper, matte lamination, 3 mm bleed, trimmed to size. Each liner sits 3 mm inside the board edge so it covers the raw turn-in edge.</li><li>Lid liner: windowpane pattern, CMYK plus one metallic bronze spot. Copper hot foil text on a plain navy panel.</li><li>Glue: full coverage, applied after the case is wrapped and the tray is fitted.</li></ul><p class="meta">Vector file: <a href="P3-liners.svg">P3-liners.svg</a></p></section>
+<section class="part"><h2>P4 · Base insert, top view</h2><figure><img src="P4-base-insert.svg" alt="Base insert, top view dieline"></figure><ul><li>High-density EVA, 34 mm total: 4 mm floor under 30 mm wells. Die cut, laminated in two layers if needed. Premium: forest green flocking on all visible faces.</li><li>Sizes follow the approved fit study. Real interior may be smaller: see the fit warning.</li></ul><p class="meta">Vector file: <a href="P4-base-insert.svg">P4-base-insert.svg</a></p></section>
+<section class="part"><h2>P5 · Lift-out accessory tray, top view</h2><figure><img src="P5-accessory-tray.svg" alt="Lift-out accessory tray, top view dieline"></figure><ul><li>EVA, 25 mm deep: 3 mm floor plus cut wells at the depths shown. Premium: 0.6 mm walnut veneer top, green flocked wells.</li><li>Well sizes are the approved fit-study sizes; only their placement changed. Layout: 21.3 mm (0.84 in) outer margin at the ends, 23 mm (0.91 in) front and rear, 12 to 14 mm (0.5 in) foam webs, all wells on two shared centre lines. No web thinner than 8 mm, so the foam does not tear.</li><li>Finger notches: Ø25 mm (1 in) half circles cut to the floor of the well they serve: both long sides of the sleeve well, the front of the dice well, the front of the dealer well (Ø18). One Ø25 thumb scoop, 12 mm deep, crosses the four rod channels at their middle.</li><li>Each part should sit at or just below the tray top when seated, so the lid closes without pressure: confirm with the sample.</li><li>Rust grosgrain lift tabs 15 mm wide on both short ends, glued under the veneer.</li></ul><p class="meta">Vector file: <a href="P5-accessory-tray.svg">P5-accessory-tray.svg</a></p></section>
+<section class="part"><h2>A1 · Guide sleeve wrap</h2><figure><img src="A1-guide-sleeve.svg" alt="Guide sleeve wrap dieline"></figure><ul><li>Two 2 mm boards 184 × 133 mm and a 5 mm spine, navy soft-touch wrap, windowpane paper liner inside. Open on the right short edge.</li><li>Top and bottom gussets close the long edges so the four cards cannot fall out. Inside clearance for 177.8 × 127 cards: 3 mm each way.</li><li>Front board: blind-debossed mark, 30 mm, centred.</li></ul><p class="meta">Vector file: <a href="A1-guide-sleeve.svg">A1-guide-sleeve.svg</a></p></section>
+<section class="part"><h2>A2 · Tile key card</h2><figure><img src="A2-tile-key-card.svg" alt="Tile key card dieline"></figure><ul><li>400 gsm uncoated ivory or white card, CMYK one side, 3 mm bleed, 5 mm safe area, die-cut 3 mm round corners. Four per set, identical.</li></ul><p class="meta">Vector file: <a href="A2-tile-key-card.svg">A2-tile-key-card.svg</a></p></section>
+<section class="part"><h2>A3 · Shuffler cut path</h2><figure><img src="A3-shuffler.svg" alt="Shuffler cut path dieline"></figure><ul><li>Navy cast acrylic 2.5 mm (ASSUME, factory to confirm), laser or CNC cut, flame or diamond polished edges, 12 mm corners.</li><li>Print: UV flatbed after cutting, kept 1 mm inside every cut edge (green dotted line), or printed on sheet before cutting with 2 mm bleed. Factory to advise.</li><li>Four per set, wind letters E, S, W and N. Backs share the rule text; only the wind letter changes.</li></ul><p class="meta">Vector file: <a href="A3-shuffler.svg">A3-shuffler.svg</a></p></section>
+<section class="part"><h2>T2 · Tile pack band</h2><figure><img src="T2-pack-band.svg" alt="Tile pack band dieline"></figure><ul><li>120 gsm uncoated paper, windowpane print, 3 mm bleed. Wraps a shrink-wrapped pack of 40 tiles (178 × 70.2 mm) the long way round, 15 mm glue overlap. Four per set.</li></ul><p class="meta">Vector file: <a href="T2-pack-band.svg">T2-pack-band.svg</a></p></section>
+<section class="part"><h2>S1 · Belly band</h2><figure><img src="S1-belly-band.svg" alt="Belly band dieline"></figure><ul><li>250 gsm uncoated ivory card, windowpane print, product name in navy. Trim 596 mm (23.46 in) × 60 mm, 3 mm bleed.</li><li>Four light scores at the box edges. 20 mm overlap (hatched) closes with a removable glue dot or a kiss-cut seal sticker: it must hold the magnetic flap shut in transit (Amazon rule) and peel without tearing the wrap.</li></ul><p class="meta">Vector file: <a href="S1-belly-band.svg">S1-belly-band.svg</a></p></section>
+<section class="part"><h2>S2 · Shipping carton, FEFCO 0201</h2><figure><img src="S2-shipping-carton.svg" alt="Shipping carton, FEFCO 0201 dieline"></figure><ul><li>Inside 439 × 243 × 105 mm (17.28 × 9.57 × 4.13 in). Double-wall corrugated, ECT-32 or better. Blank shown at inside sizes; the factory adds its board allowances.</li><li>Glue or stitch the manufacturer's joint (hatched). One-colour print. Pulp or foam corners give 15 mm clearance all round.</li><li>Keep the outside length under 457 mm (18 in) to stay in Amazon's large standard tier.</li></ul><p class="meta">Vector file: <a href="S2-shipping-carton.svg">S2-shipping-carton.svg</a></p></section>
+
+<h2>Files to send with these drawings</h2>
+<ul><li>Patterns: windowpane.svg, herringbone.svg</li><li>Shuffler and tile key print PDFs</li><li>Otto mark and wordmark vectors</li><li>Kit specification (parts list, colours, Amazon packing rules)</li></ul>
+</main></body></html>

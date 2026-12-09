@@ -59,19 +59,25 @@ export function poses(shot){
  const pose={
   'package-closed':{box:[0,0,0],lid:0},
   'package-open':{box:[0,0,0],lid:open,packs:'box'},
+  // F: the opening film. Closed as it ships: tray in, tile pouch folded flat on top. Blender swings the lid named 'lid' on its rear hinge, frame by frame.
+  'package-opening':{box:[0,0,0],lid:0,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[0,0,fit.foamTop+fit.trayDepth]}},
+  // G: the unboxing film, one scene Blender moves piece by piece (tools/render-gathering/film.json): shipped state, every piece named, the packs under the tray.
+  'package-film':{box:[0,0,0],lid:0,packs:'box',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{folded:[0,0,fit.foamTop+fit.trayDepth]}},
+  // H: the film's highlight, the dealer tile alone; Blender stands it on edge and turns it.
+  'package-dealer':{lid:0,out:{dealer:[0,0,0,0,'both']}},
   'package-covered':{box:[0,0,0],lid:open,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[-30,-h/2-135,0,.1]}},
   // A: the closed box from low on its front corner, two dice in the foreground.
   'package-hero':{box:[0,0,0,0],lid:0,out:{dice:[[5,70,-160,0,.5],[2,108,-142,0,-.25]]}},
   // B: every piece laid out square from above, the box open with its lid folded back flat.
   'package-knolling':{box:[-395,62,0],lid:back,packs:'laid',laid:[[-505,-238],[-297,-238],[-89,-238],[119,-238]],
    tray:{at:[42,190],full:false},
-   out:{zip:[461,190],shufflers:[[341,-72,0,0,0],[335,-208,0,0,3],[338,-211,2.5,0,2],[341,-214,5,0,1,'back']],sleeve:[538,-74],guides:[[538,-30,5,0]],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
+   out:{bagFlat:[461,108,29],shufflers:[[341,-72,0,0,0],[335,-208,0,0,3],[338,-211,2.5,0,2],[341,-214,5,0,1,'back']],sleeve:[538,-74],guides:[[538,-30,5,0]],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
     pouch:[-110,23],dice:[[5,-52,23],[2,-24,23]],dealer:[12,23]}},
   // C: lid up, the tray lifted out beside the box, the dice pouch and dice set out in front.
   'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[235,-165,0,-.18],full:true},
    out:{pouch:[0,-235,0,.4],dice:[[5,52,-268,0,.3],[2,82,-246,0,-.4]]}},
   // D: close on the dice pouch, the two dice and the bronze dealer tile.
-  'package-detail':{lid:0,out:{pouch:[0,10,0,0,'stand'],dice:[[5,-38,-30,0,.35],[2,-8,-46,0,-.3]],dealer:[42,-12,0,-.22]}},
+  'package-detail':{lid:0,out:{pouch:[18,48,0,0,'stand'],dice:[[5,-28,6,0,.35],[2,-2,-8,0,-.3]],dealers:[['front',-15,-62,0,.22],['back',14,-56,0,-.28]]}},
   // E: the tile pouch standing on its gusset base, tiles spilled out in front of it across the mat, a few face down.
   'package-pour':{lid:0,out:{bag:[-20,115,0,.14]},loose:spill(tiles)}
  }[shot];
@@ -112,7 +118,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const art=pose.packs==='box'||pose.packs==='laid'||pose.loose?await loadArtwork():null;
  const rig=new THREE.Group();studio.add(rig);
  // The box and its lid, placed by the pose; the detail shots leave it out.
- const box=new THREE.Group();if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
+ const box=new THREE.Group();box.name='box';if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
  const owned=[],materials=[];
  const keep=(...items)=>{for(const item of items)(item.isMaterial?materials:owned).push(item);return items[0]};
  const noiseCanvas=document.createElement('canvas');noiseCanvas.width=noiseCanvas.height=128;
@@ -136,6 +142,8 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   for(let i=0;i<px.data.length;i+=4){const a=px.data[i+3]/255,l=Math.max(px.data[i],px.data[i+1],px.data[i+2]);const v=255-Math.round(235*a*Math.min(1,l/150));px.data[i]=px.data[i+1]=px.data[i+2]=v;px.data[i+3]=255}
   mx.putImageData(px,0,0);return keep(new THREE.CanvasTexture(mask));
  };
+ // Engraved text as a height map, for the back of the dealer tile.
+ const textRelief=(aspect,word)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512/aspect);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.save();x.translate(c.width/2,c.height/2);x.fillStyle='#141414';x.font='500 84px Jost, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.letterSpacing='10px';x.fillText(word,0,4);x.restore();return keep(new THREE.CanvasTexture(c))};
  const blind=(base,aspect,scale,depth)=>{const mat=keep(base.clone());mat.bumpMap=relief(aspect,scale);mat.bumpScale=depth;return mat};
 
  // Rigid base: floor and four wrapped walls.
@@ -149,7 +157,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  add(box,new THREE.ExtrudeGeometry(slab,{depth:fit.wellDepth,bevelEnabled:false,curveSegments:20}),foam,0,0,t+fit.foamFloor);
 
  // Book-style lid hinged on the rear long edge, with a magnetic front flap.
- const lid=new THREE.Group();lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
+ const lid=new THREE.Group();lid.name='lid';lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
  await document.fonts.load('italic 40px "Cormorant Garamond"').catch(()=>{});
  const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=Math.round(1024*h/w);
  const pc=printCanvas.getContext('2d');pc.fillStyle='#1a2137';pc.fillRect(0,0,printCanvas.width,printCanvas.height);
@@ -179,7 +187,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const cord=keep(new THREE.MeshStandardMaterial({name:'cord',color:'#a8693f',roughness:.72,bumpMap:grain,bumpScale:.25}));
  const brass=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.85,roughness:.34}));
  // Each piece is built standing on z=0 about its own centre, then set where the pose puts it.
- const set=(item,parent,[x,y,zz=0,turn=0])=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);return item};
+ const set=(item,parent,[x,y,zz=0,turn=0],name)=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);if(name)item.name=name;return item};   // named pieces are what the Blender film moves
  const group=()=>new THREE.Group();
  // Printed faces from the proofs in docs/packaging (tools/render-gathering/print_textures.js).
  const loadMap=async src=>{const im=new Image();im.src=new URL(src,document.baseURI).href;await im.decode();const t=keep(new THREE.Texture(im));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
@@ -231,9 +239,13 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const rodLength=152.4;
  const rod=()=>{const g=group();add(g,new THREE.CapsuleGeometry(3,rodLength-6,8,20),silicone,0,0,3).rotation.z=Math.PI/2;return g};
  // Bronze-finished stainless dealer tile with the mark engraved into its face.
- const dealer=()=>{
+ // Dealer tile: the mark on one face, DEALER on the other. side 'back' lays it DEALER up.
+ const dealer=(side)=>{
   const g=group(),d=add(g,new THREE.ExtrudeGeometry(rounded(fit.tileW,fit.tileH,2),{depth:4.4,bevelEnabled:true,bevelThickness:.3,bevelSize:.3,bevelSegments:3}),steel,0,0,.3);
-  const engraved=blind(steel,fit.tileW/fit.tileH,.62,.5);engraved.roughness=.36;add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),engraved,0,0,d.position.z+4.72,false);return g;
+  const engraved=side==='back'?Object.assign(keep(steel.clone()),{bumpMap:textRelief(fit.tileW/fit.tileH,'DEALER'),bumpScale:.5}):blind(steel,fit.tileW/fit.tileH,.62,.5);engraved.roughness=.36;add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),engraved,0,0,d.position.z+4.72,false);
+  // 'both': the film turns the tile in the air, so DEALER is engraved on the underside too, reading true when the tile is turned over on its long side.
+  if(side==='both'){const under=Object.assign(keep(steel.clone()),{bumpMap:textRelief(fit.tileW/fit.tileH,'DEALER'),bumpScale:.5,roughness:.36});add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),under,0,0,-.02,false).rotation.y=Math.PI}
+  return g;
  };
  // Tile pouch in navy tweed with an antique copper zip and a tan leather pull. Folded flat it is 360 x 195 mm.
  const zipPouch=()=>{
@@ -242,7 +254,14 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   board(g,330,3,.8,0,82,8.3,brass);board(g,12,50,2.2,150,58,9.2,tan);board(g,9,7,2.4,150,84,9.4,brass);return g;
  };
  // Standing, filled: a 56 mm gusset base, about 360 mm wide and 165 mm tall, the sides closing to the zip.
- const standingPouch=()=>{
+ // Tan twill zip tape and pull, with OTTO embroidered on the pull (owner, 2026-12-08).
+ const twillCanvas=document.createElement('canvas');twillCanvas.width=128;twillCanvas.height=512;{const x=twillCanvas.getContext('2d');x.fillStyle='#a77b52';x.fillRect(0,0,128,512);x.lineWidth=2;for(let i=-512;i<640;i+=6){x.strokeStyle=i%12?'#b8895d':'#93693f';x.beginPath();x.moveTo(i,0);x.lineTo(i+512,512);x.stroke()}
+  x.save();x.translate(64,256);x.rotate(-Math.PI/2);x.font='600 64px Jost, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=3;x.strokeStyle='#121a33';x.setLineDash([5,3]);x.strokeText('OTTO',0,0);x.fillStyle='#1a2137';x.fillText('OTTO',0,0);x.restore()}
+ const twillMap=keep(new THREE.CanvasTexture(twillCanvas));twillMap.colorSpace=THREE.SRGBColorSpace;twillMap.anisotropy=8;
+ const twill=keep(new THREE.MeshStandardMaterial({name:'twill',color:'#a77b52',roughness:.9,bumpMap:grain,bumpScale:.15}));
+ const twillPull=keep(new THREE.MeshStandardMaterial({name:'twill',map:twillMap,roughness:.88,bumpMap:twillMap,bumpScale:.4}));
+ // Standing tile pouch. lying: laid on its back for the flat lay, with the pull resting on the face.
+ const standingPouch=(lying=false)=>{
   const g=group(),H=165,N=128,levels=[0,.5,2,4.5,8,12];for(let k=1;k<=40;k++)levels.push(12+(H-12)*k/40);
   const pos=[],uv=[],idx=[];
   levels.forEach(zz=>{
@@ -257,8 +276,9 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   const nm=sides.attributes.normal;for(let l=0;l<levels.length;l++){const p=l*R,q=p+N;const v=new THREE.Vector3(nm.getX(p)+nm.getX(q),nm.getY(p)+nm.getY(q),nm.getZ(p)+nm.getZ(q)).normalize();nm.setXYZ(p,v.x,v.y,v.z);nm.setXYZ(q,v.x,v.y,v.z)}
   add(g,sides,tweed);
   const base=new THREE.ShapeGeometry(rounded(350-16,58-16,18));base.attributes.uv.array.forEach((v,k,a)=>a[k]=v/48);add(g,base,tweed,0,0,.05).rotation.x=Math.PI;
-  const zip=add(g,new THREE.CylinderGeometry(1.7,1.7,336,10),brass,0,0,H+.6);zip.rotation.z=Math.PI/2;
-  board(g,8,6,5,158,0,H+1.5,brass);board(g,12,2.2,50,158,-11.5,H-25,tan).rotation.x=-.29;
+  board(g,338,12,1.4,0,0,H+.1,twill);const zip=add(g,new THREE.CylinderGeometry(1.4,1.4,336,10),brass,0,0,H+1.2);zip.rotation.z=Math.PI/2;
+  board(g,8,6,5,158,0,H+1.8,brass);
+  const pull=board(g,16,2.4,52,158,lying?-13.5:-11.5,H-27,[twill,twill,twillPull,twillPull,twill,twill]);pull.rotation.x=lying?-.1:-.29;if(!lying)pull.rotation.z=Math.PI;
   return g;
  };
 
@@ -298,14 +318,14 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const painted=pose.packs==='box'?[packManifest.leftTop,packManifest.rightTop]:pose.packs==='laid'?Object.values(packManifest):[];
  await Promise.all([...new Set([...painted.flat(),...(pose.loose||[]).map(t=>t[0])])].map(paint));
  if(pose.packs==='box'||pose.packs==='hidden')for(let well=0;well<2;well++)for(let layer=0;layer<2;layer++){
-  const p=set(pack(lists[well][layer],pose.packs==='box'&&layer===1),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer]);p.visible=pose.packs==='box';
+  const p=set(pack(lists[well][layer],pose.packs==='box'&&layer===1),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer],`pack${well*2+layer}`);p.visible=pose.packs==='box';
  }
  if(pose.packs==='laid')[packManifest.leftTop,packManifest.leftUnder,packManifest.rightTop,packManifest.rightUnder].forEach((list,i)=>set(pack(list,true),rig,pose.laid[i]));
 
  // The lift-out tray: foam with fitted wells, and, when full, every accessory in its well.
  if(pose.tray){
   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,floor=fit.trayFloor,body=td-floor;
-  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at);holder.rotation.x=pose.tray.tilt||0;
+  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at,'tray');holder.rotation.x=pose.tray.tilt||0;
   const tray=group();tray.position.set(-tw/2,-th/2,0);holder.add(tray);
   board(tray,tw,th,floor,tw/2,th/2,floor/2,paper);
   const wells=[trayWells.sleeve,trayWells.dice,trayWells.dealer,...trayWells.rods];
@@ -321,15 +341,15 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   if(pose.tray.full){
    const [sx,sy]=mid(trayWells.sleeve),sz=seat(trayWells.sleeve);
    // Four navy shufflers, East on top, with the guide sleeve resting on them.
-   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]));
-   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10]);
+   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]).name=`shuffler${i}`);
+   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10],'sleeve');
    const [dx,dy]=mid(trayWells.dice),dz=seat(trayWells.dice);
    // Small drawstring pouch with the two dice set beside it.
-   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz]);
-   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn])=>set(die(6),tray,[dx+ox,dy+oy,dz,turn]));
+   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz],'dicepouch');
+   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn],i)=>set(die(6),tray,[dx+ox,dy+oy,dz,turn],`die${i}`));
    // Four bone silicone rods, each in its own channel.
-   if(!out.rods)for(const v of trayWells.rods){const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)])}
-   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)]);
+   if(!out.rods)trayWells.rods.forEach((v,i)=>{const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)],`rod${i}`)});
+   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)],'dealer');
   }
  }
  // Pieces the pose sets out on the surface, each at [x, y, z, turn] in millimetres.
@@ -340,8 +360,13 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch);
  (out.dice||[]).forEach(([top,...at])=>set(die(top),rig,at));
  (out.rods||[]).forEach(at=>set(rod(),rig,at));
- if(out.dealer)set(dealer(),rig,out.dealer);
- if(out.zip)set(zipPouch(),rig,out.zip);
+ if(out.dealer)set(dealer(out.dealer[4]),rig,out.dealer,'dealer');
+ (out.dealers||[]).forEach(([side,...at])=>set(dealer(side),rig,at));
+ if(out.zip)set(zipPouch(),rig,out.zip,'tilepouch');
+ // The film's tile pouch: the standing pouch laid on its back, zip toward the front, its gusset pressed to the folded thickness.
+ // Blender stands it up and lets the gusset fill (film.json), so the zip ends on the top seam.
+ if(out.folded){const w=set(group(),rig,out.folded),p=standingPouch();p.name='tilepouch';p.rotation.x=Math.PI/2;p.scale.y=fit.pouchFlat/58;p.position.set(0,82.5,fit.pouchFlat/2);w.add(p)}
+ if(out.bagFlat){const p=set(standingPouch(true),rig,out.bagFlat);p.rotation.x=-Math.PI/2}
  if(out.bag)set(standingPouch(),rig,out.bag);
  // Loose tiles: [name, x, y, z, turn, faceDown, tiltX].
  for(const [name,x,y,zz,turn,down,tilt] of pose.loose||[]){const g=set(loose(name,down),rig,[x,y,zz,turn]);if(tilt)g.rotation.x=tilt}
