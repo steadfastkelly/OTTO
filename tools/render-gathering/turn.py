@@ -19,6 +19,17 @@ bpy.context.view_layer.update()
 meshes = [o for o in sc.objects if o.type == 'MESH']
 for o in [o for o in meshes if max(o.dimensions) > 0.1]: bpy.data.objects.remove(o)  # the page's ground plane
 meshes = [o for o in sc.objects if o.type == 'MESH']
+FIX = os.environ.get('TURN_FIX', '')
+for o in meshes:
+    m = o.active_material
+    if not (m and m.node_tree): continue
+    imgs = [n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE']
+    if 'u' in FIX and o.name == 'Mesh_4':  # bronze underlay: drop the streak map, keep a smooth polished bronze
+        for n in imgs:
+            for out in n.outputs:
+                for l in list(out.links): m.node_tree.links.remove(l)
+        print('underlay inputs', [(i.name, i.is_linked) for i in m.node_tree.nodes['Principled BSDF'].inputs if i.is_linked])
+    if 'c' in FIX and o.name == 'Mesh_5': o.hide_render = True
 pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
