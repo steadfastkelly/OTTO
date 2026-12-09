@@ -61,6 +61,10 @@ export function poses(shot){
   'package-open':{box:[0,0,0],lid:open,packs:'box'},
   // F: the opening film. Closed as it ships: tray in, tile pouch folded flat on top. Blender swings the lid named 'lid' on its rear hinge, frame by frame.
   'package-opening':{box:[0,0,0],lid:0,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[0,0,fit.foamTop+fit.trayDepth]}},
+  // G: the unboxing film, one scene Blender moves piece by piece (tools/render-gathering/film.json): shipped state, every piece named, the packs under the tray.
+  'package-film':{box:[0,0,0],lid:0,packs:'box',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{folded:[0,0,fit.foamTop+fit.trayDepth]}},
+  // H: the film's highlight, the dealer tile alone; Blender stands it on edge and turns it.
+  'package-dealer':{lid:0,out:{dealer:[0,0,0,0,'both']}},
   'package-covered':{box:[0,0,0],lid:open,packs:'hidden',tray:{in:'box',at:[0,0,fit.foamTop],full:true},out:{zip:[-30,-h/2-135,0,.1]}},
   // A: the closed box from low on its front corner, two dice in the foreground.
   'package-hero':{box:[0,0,0,0],lid:0,out:{dice:[[5,70,-160,0,.5],[2,108,-142,0,-.25]]}},
@@ -114,7 +118,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const art=pose.packs==='box'||pose.packs==='laid'||pose.loose?await loadArtwork():null;
  const rig=new THREE.Group();studio.add(rig);
  // The box and its lid, placed by the pose; the detail shots leave it out.
- const box=new THREE.Group();if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
+ const box=new THREE.Group();box.name='box';if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
  const owned=[],materials=[];
  const keep=(...items)=>{for(const item of items)(item.isMaterial?materials:owned).push(item);return items[0]};
  const noiseCanvas=document.createElement('canvas');noiseCanvas.width=noiseCanvas.height=128;
@@ -183,7 +187,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const cord=keep(new THREE.MeshStandardMaterial({name:'cord',color:'#a8693f',roughness:.72,bumpMap:grain,bumpScale:.25}));
  const brass=keep(new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.85,roughness:.34}));
  // Each piece is built standing on z=0 about its own centre, then set where the pose puts it.
- const set=(item,parent,[x,y,zz=0,turn=0])=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);return item};
+ const set=(item,parent,[x,y,zz=0,turn=0],name)=>{item.position.set(x,y,zz);item.rotation.z=turn;parent.add(item);if(name)item.name=name;return item};   // named pieces are what the Blender film moves
  const group=()=>new THREE.Group();
  // Printed faces from the proofs in docs/packaging (tools/render-gathering/print_textures.js).
  const loadMap=async src=>{const im=new Image();im.src=new URL(src,document.baseURI).href;await im.decode();const t=keep(new THREE.Texture(im));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
@@ -238,7 +242,10 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  // Dealer tile: the mark on one face, DEALER on the other. side 'back' lays it DEALER up.
  const dealer=(side)=>{
   const g=group(),d=add(g,new THREE.ExtrudeGeometry(rounded(fit.tileW,fit.tileH,2),{depth:4.4,bevelEnabled:true,bevelThickness:.3,bevelSize:.3,bevelSegments:3}),steel,0,0,.3);
-  const engraved=side==='back'?Object.assign(keep(steel.clone()),{bumpMap:textRelief(fit.tileW/fit.tileH,'DEALER'),bumpScale:.5}):blind(steel,fit.tileW/fit.tileH,.62,.5);engraved.roughness=.36;add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),engraved,0,0,d.position.z+4.72,false);return g;
+  const engraved=side==='back'?Object.assign(keep(steel.clone()),{bumpMap:textRelief(fit.tileW/fit.tileH,'DEALER'),bumpScale:.5}):blind(steel,fit.tileW/fit.tileH,.62,.5);engraved.roughness=.36;add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),engraved,0,0,d.position.z+4.72,false);
+  // 'both': the film turns the tile in the air, so DEALER is engraved on the underside too, reading true when the tile is turned over on its long side.
+  if(side==='both'){const under=Object.assign(keep(steel.clone()),{bumpMap:textRelief(fit.tileW/fit.tileH,'DEALER'),bumpScale:.5,roughness:.36});add(g,new THREE.PlaneGeometry(fit.tileW-1.2,fit.tileH-1.2),under,0,0,-.02,false).rotation.y=Math.PI}
+  return g;
  };
  // Tile pouch in navy tweed with an antique copper zip and a tan leather pull. Folded flat it is 360 x 195 mm.
  const zipPouch=()=>{
@@ -311,14 +318,14 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const painted=pose.packs==='box'?[packManifest.leftTop,packManifest.rightTop]:pose.packs==='laid'?Object.values(packManifest):[];
  await Promise.all([...new Set([...painted.flat(),...(pose.loose||[]).map(t=>t[0])])].map(paint));
  if(pose.packs==='box'||pose.packs==='hidden')for(let well=0;well<2;well++)for(let layer=0;layer<2;layer++){
-  const p=set(pack(lists[well][layer],pose.packs==='box'&&layer===1),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer]);p.visible=pose.packs==='box';
+  const p=set(pack(lists[well][layer],pose.packs==='box'&&layer===1),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer],`pack${well*2+layer}`);p.visible=pose.packs==='box';
  }
  if(pose.packs==='laid')[packManifest.leftTop,packManifest.leftUnder,packManifest.rightTop,packManifest.rightUnder].forEach((list,i)=>set(pack(list,true),rig,pose.laid[i]));
 
  // The lift-out tray: foam with fitted wells, and, when full, every accessory in its well.
  if(pose.tray){
   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,floor=fit.trayFloor,body=td-floor;
-  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at);holder.rotation.x=pose.tray.tilt||0;
+  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at,'tray');holder.rotation.x=pose.tray.tilt||0;
   const tray=group();tray.position.set(-tw/2,-th/2,0);holder.add(tray);
   board(tray,tw,th,floor,tw/2,th/2,floor/2,paper);
   const wells=[trayWells.sleeve,trayWells.dice,trayWells.dealer,...trayWells.rods];
@@ -334,15 +341,15 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   if(pose.tray.full){
    const [sx,sy]=mid(trayWells.sleeve),sz=seat(trayWells.sleeve);
    // Four navy shufflers, East on top, with the guide sleeve resting on them.
-   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]));
-   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10]);
+   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]).name=`shuffler${i}`);
+   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10],'sleeve');
    const [dx,dy]=mid(trayWells.dice),dz=seat(trayWells.dice);
    // Small drawstring pouch with the two dice set beside it.
-   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz]);
-   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn])=>set(die(6),tray,[dx+ox,dy+oy,dz,turn]));
+   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz],'dicepouch');
+   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn],i)=>set(die(6),tray,[dx+ox,dy+oy,dz,turn],`die${i}`));
    // Four bone silicone rods, each in its own channel.
-   if(!out.rods)for(const v of trayWells.rods){const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)])}
-   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)]);
+   if(!out.rods)trayWells.rods.forEach((v,i)=>{const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)],`rod${i}`)});
+   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)],'dealer');
   }
  }
  // Pieces the pose sets out on the surface, each at [x, y, z, turn] in millimetres.
@@ -353,9 +360,12 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch);
  (out.dice||[]).forEach(([top,...at])=>set(die(top),rig,at));
  (out.rods||[]).forEach(at=>set(rod(),rig,at));
- if(out.dealer)set(dealer(),rig,out.dealer);
+ if(out.dealer)set(dealer(out.dealer[4]),rig,out.dealer,'dealer');
  (out.dealers||[]).forEach(([side,...at])=>set(dealer(side),rig,at));
- if(out.zip)set(zipPouch(),rig,out.zip);
+ if(out.zip)set(zipPouch(),rig,out.zip,'tilepouch');
+ // The film's tile pouch: the standing pouch laid on its back, zip toward the front, its gusset pressed to the folded thickness.
+ // Blender stands it up and lets the gusset fill (film.json), so the zip ends on the top seam.
+ if(out.folded){const w=set(group(),rig,out.folded),p=standingPouch();p.name='tilepouch';p.rotation.x=Math.PI/2;p.scale.y=fit.pouchFlat/58;p.position.set(0,82.5,fit.pouchFlat/2);w.add(p)}
  if(out.bagFlat){const p=set(standingPouch(true),rig,out.bagFlat);p.rotation.x=-Math.PI/2}
  if(out.bag)set(standingPouch(),rig,out.bag);
  // Loose tiles: [name, x, y, z, turn, faceDown, tiltX].
