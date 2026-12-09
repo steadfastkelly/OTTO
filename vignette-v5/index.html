@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong</title><meta name="robots" content="noindex"><meta name="description" content="Vignette is an American Mahjong set by Otto: 160 tiles in ivory, midnight navy and amber acrylic, made for the table.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c101a;color:#f5eddf;font-family:Jost,Arial,sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #b18d7559;background:#141923;padding:9px 13px;border-radius:0;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d5a896;outline-offset:3px}#story{height:380svh}#stage{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 60% 35%,#373033 0,#181b28 41%,#090d16 85%)}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,#c6a27c07 0px,#c6a27c07 1px,transparent 1px,transparent 4px);pointer-events:none}#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{width:100%;height:100%;display:block;touch-action:pan-y}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 5%;z-index:3;pointer-events:none}#logo{width:146px;height:50px;object-fit:contain;object-position:left center}header span{font-size:11px;letter-spacing:.16em;color:#d5a896}.copy{position:absolute;left:5%;top:26%;width:30%;pointer-events:none;z-index:2}.kicker{font-size:11px;letter-spacing:.16em;color:#d5a896;margin:0 0 16px}h1{font:400 clamp(46px,7vw,104px)/.95 Jost,sans-serif;letter-spacing:-.045em;margin:0 0 14px}#sub{font:italic 400 clamp(24px,3.1vw,42px)/1.12 'Cormorant Garamond',Georgia,serif;color:#e9d8c4;margin:0}#desc{font:400 16px/1.5 'Cormorant Garamond',Georgia,serif;max-width:240px;color:#c8b9ab;margin:24px 0 0}.rule{width:42px;height:1px;background:#af6b4f;margin-top:24px}#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}#labels path{fill:none;stroke:#c5ac95;stroke-width:.8}#labels circle{fill:#d5a896}#labels text{font-family:Jost,Arial,sans-serif;font-size:12px;fill:#f5eddf}#labels .detail{font-size:10px;fill:#cfb7a3}#status{position:absolute;top:90px;right:5%;font-size:12px;color:#d5a896;z-index:4;max-width:220px;text-align:right}#fallback{position:absolute;inset:20% 20% 25%;display:grid;place-items:center;pointer-events:none;opacity:0}#fallback img{max-height:100%;max-width:65%;background:#f5eddf;border-radius:8%;padding:20px;box-shadow:6px 6px 0 #1a2137,12px 12px 0 #af6b4f,0 0 70px #c28c5d40}#end{padding:70px 6%;background:#f5eddf;color:#1a2137}#end h2{font-size:42px;font-weight:400;margin:0 0 15px}#end p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0;max-width:650px}@media(max-width:700px){header{padding:18px 5%}#logo{width:104px;height:38px}.copy{top:12%;width:90%}h1{font-size:48px}#sub{font-size:25px}#desc,.rule{display:none}button,select{padding:8px}#status{top:65px;font-size:10px}#labels text{font-size:10px}#labels .detail{font-size:9px}}@media(prefers-reduced-motion:reduce){#story{height:240svh}}
+
+#stage{background:radial-gradient(ellipse at 45% 18%,#362c2d,#151824 48%,#090b14 90%)}
+.copy{top:19%;width:26%}h1{font:400 clamp(48px,6vw,94px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}#sub{font-size:clamp(22px,2.5vw,36px)}#desc{display:none}#labels text{font:500 11px Futura,'Futura PT',Jost,Arial,sans-serif;letter-spacing:.16em}#labels .detail{font:10px Jost,Arial,sans-serif;letter-spacing:.02em}#labels path{stroke:#e5cdb3;stroke-width:.85}#status{font-size:11px}
+@media(max-width:700px){header{padding:18px 6%}.copy{top:12%;left:6%;width:88%}h1{font-size:48px}#sub{font-size:24px}#labels text{font-size:12px}#labels .detail{font-size:9px}#status{top:60px}}
+
+/* Mobile product stage: reserve text and controls. */
+#tools{display:none}
+@media(max-width:700px){
+  .copy{top:clamp(78px,12%,116px);left:6%;width:88%;z-index:4}
+  .kicker{margin-bottom:10px}h1{font-size:clamp(38px,12vw,54px)}#sub{font-size:clamp(21px,6vw,26px)}
+  #labels text{font-size:13px}#labels .detail{font-size:10px}
+  #labels path{stroke:#d5bca2;stroke-opacity:.8}
+  #status{max-width:85%;top:58px}
+}
+@media(max-width:365px){#tools{font-size:10px;padding:5px}}
+@media(max-width:700px){.copy h1{white-space:nowrap;font-size:clamp(34px,11.4vw,54px)}}
+
+/* Single shared 3D stage: mobile-first product film, then a cascading collection. */
+#story{height:610svh}
+#set-copy{position:absolute;left:6%;right:6%;top:65%;z-index:4;opacity:0;pointer-events:none}
+#set-copy .kicker{margin-bottom:12px}
+#set-copy h2{font:400 clamp(48px,9vw,96px)/.92 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;margin:0 0 12px}
+#set-copy p:last-child{font:italic 400 clamp(22px,3.4vw,36px)/1.1 'Cormorant Garamond',Georgia,serif;margin:0;color:#d8c5af}
+
+#stage[data-mode="set"] #view{cursor:default}
+@media(max-width:700px){#set-copy{top:65%;left:6%;right:6%}#set-copy h2{font-size:clamp(44px,12vw,58px)}#set-copy p:last-child{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#story{height:390svh}}
+@media(max-width:700px){#set-copy{top:69%}#stage[data-mode="set"] header{background:linear-gradient(#0e111bd9,transparent)}}
+/* Let the section's native sticky boundary release only after the orbit has cleared. */
+#story{height:610svh} @media(prefers-reduced-motion:reduce){#story{height:390svh}}
+#end{min-height:100svh}
+/* Product story: normal-flow editorial photographs from the same real-time tile meshes. */
+#end{padding:clamp(48px,8vw,112px) 6%;min-height:0;background:#f5eddf;color:#1a2137}
+.product-story{max-width:1440px;margin:auto}
+#end .product-story h2,#system .product-story h2{font:400 clamp(40px,6vw,84px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;margin:0}
+#end .intro,#system .intro{font:400 clamp(22px,2.5vw,32px)/1.35 'Cormorant Garamond',Georgia,serif;max-width:670px;margin:20px 0 42px}
+.detail-number{font:500 13px/1.3 Jost,Arial,sans-serif;color:#694131;letter-spacing:.12em;text-transform:uppercase;margin:0 0 18px}
+.detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
+.detail-gallery figure,.system-shot{margin:0;min-width:0}
+.detail-gallery figure:first-child{grid-column:1/-1}
+.product-shot{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#d9c8af;object-fit:cover}
+.detail-gallery figure:first-child .product-shot{aspect-ratio:16/10}.detail-gallery figure.wide{grid-column:1/-1}.detail-gallery figure.wide .product-shot{aspect-ratio:16/10}
+/* Details: the three stills sit side by side, one row of equal 4:3 frames. */
+#end .detail-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}#end .detail-gallery figure:first-child{grid-column:auto}#end .detail-gallery figure:first-child .product-shot{aspect-ratio:4/3}
+.product-story figcaption{padding-top:16px;display:grid;gap:4px}
+.product-story figcaption strong{font-weight:500;font-size:20px}
+.product-story figcaption span{font:400 20px/1.35 'Cormorant Garamond',Georgia,serif;max-width:480px}
+#system{padding:clamp(52px,9vw,128px) 6%;background:#322b26;color:#f5eddf}
+#system .detail-number{color:#d5a896}
+#system .product-shot{background:#78523a;aspect-ratio:5/3}
+.product-specs{margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #d5a89655}
+.product-specs div{padding:18px 8px 0 0}
+.product-specs dt{font-size:13px;color:#d5a896}
+.product-specs dd{font:400 clamp(22px,3vw,36px)/1.2 'Cormorant Garamond',Georgia,serif;margin:6px 0 0}
+@media(max-width:700px){
+ #set-copy{top:71%}
+ .detail-gallery{display:block}
+ .detail-gallery figure{margin-bottom:36px}
+ .detail-gallery figure:last-child{margin-bottom:0}
+ .detail-gallery figure:first-child .product-shot{aspect-ratio:4/3}
+ #end .intro,#system .intro{margin-bottom:28px}
+ .product-specs{grid-template-columns:1fr 1fr}
+}
+
+#presentation,#gathering,#purchase,#questions,.site-footer{padding:clamp(48px,8vw,112px) 6%}
+#presentation{background:#151925;color:#f5eddf}
+#presentation .detail-number,#presentation .concept-note{color:#d5a896}
+#presentation .product-shot{background:#1a2137}
+#presentation .detail-gallery figure:first-child{grid-column:1/-1}
+#gathering{background:#163224;color:#f5eddf}
+#gathering .detail-number,#purchase .detail-number{color:#d5a896}
+#gathering .intro{margin-bottom:0;max-width:540px}
+#purchase{background:#1a2137;color:#f5eddf}
+#purchase .intro{max-width:640px}
+#purchase .product-specs{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px}
+#questions{background:#f5eddf;color:#1a2137}
+#questions details{padding:20px 0;border-bottom:1px solid #1a213733;max-width:800px}
+#questions summary{font-size:20px;cursor:pointer}
+#questions details p{font:400 20px/1.4 'Cormorant Garamond',Georgia,serif;margin:12px 0 0}
+#questions summary:focus-visible,.site-footer a:focus-visible{outline:2px solid #af6b4f;outline-offset:4px}
+.site-footer{position:static;display:block;background:#111829;color:#f5eddf;opacity:1;pointer-events:auto}
+.site-footer .footer-layout{max-width:1440px;margin:auto;display:flex;justify-content:space-between;align-items:start;gap:24px;flex-wrap:wrap}
+.site-footer img{width:160px;height:auto;display:block;margin-bottom:20px}
+.site-footer p{font:italic 400 25px/1.2 'Cormorant Garamond',Georgia,serif;margin:0}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:18px}
+.site-footer a{color:#f5eddf;text-decoration:none;border-bottom:1px solid #af6b4f;padding:8px 0}
+header nav{display:flex;align-items:center;gap:22px;pointer-events:auto}
+header nav a{font-size:12px;letter-spacing:.06em;color:#f5eddf;text-decoration:none;padding:15px 0;border-bottom:1px solid #af6b4f}
+header nav a span{color:inherit}
+header nav a:focus-visible,.waitlist a:focus-visible{outline:2px solid #d5a896;outline-offset:3px}
+.presale{grid-column:1/-1;margin-top:8px;padding-top:32px;border-top:1px solid #1a213733;scroll-margin-top:96px}
+.presale-lead{font:400 clamp(22px,2.4vw,30px)/1.3 'Cormorant Garamond',Georgia,serif;margin:0 0 28px;max-width:720px}
+.presale-steps{list-style:none;padding:0;margin:0 0 36px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#1a213799}
+.presale-steps li::before{content:'';display:inline-block;width:8px;height:8px;border:1px solid currentColor;border-radius:50%;margin-right:8px;vertical-align:1px}
+.presale-steps .done{color:#694131}.presale-steps .done::before{background:#694131}
+.presale-steps .now{color:#1a2137;font-weight:500}.presale-steps .now::before{background:#1a2137;box-shadow:0 0 0 3px #1a213726}
+.presale-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tier{border:1px solid #1a213740;background:#fffaf0;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
+.tier h3{font:400 30px/1.1 'Poiret One',sans-serif;margin:0;letter-spacing:.04em}
+.tier .count{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#694131;margin:0}
+.tier dl{margin:8px 0 20px;display:grid;gap:12px;font-size:15px}
+.tier dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #1a21371f;padding-top:10px}
+.tier dt{color:#694131}.tier dd{margin:0;text-align:right}
+.tier a{margin-top:auto;min-height:52px;display:flex;align-items:center;justify-content:center;background:#1a2137;color:#f5eddf;text-decoration:none;font-size:16px}
+.tier a:hover{background:#2a3358}.tier a[aria-disabled=true]{background:transparent;color:#1a2137;border:1px solid #1a213780}
+.tier a:focus-visible{outline:2px solid #694131;outline-offset:3px}
+#presale-status{min-height:24px;margin:14px 0 0;font-size:16px;line-height:1.5}
+.presale-terms{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.7;max-width:760px}
+@media (max-width:760px){.presale-tiers{grid-template-columns:1fr}}
+#purchase .waitlist{grid-column:1/-1}
+#purchase .waitlist>*{max-width:720px}
+.presale-title{font:400 clamp(28px,3.4vw,44px)/1.05 'Poiret One',sans-serif;letter-spacing:.03em;margin:0 0 14px}
+.waitlist{max-width:640px;margin-top:48px;padding-top:32px;border-top:1px solid #f5eddf33;scroll-margin-top:96px}
+.waitlist-lead{font:400 clamp(20px,2.2vw,26px)/1.35 'Cormorant Garamond',Georgia,serif;margin:0 0 24px}
+.waitlist label{display:block;font-size:13px;letter-spacing:.12em;color:#d5a896;margin-bottom:8px}
+.waitlist-row{display:flex;gap:12px}
+.waitlist input[type=email]{flex:1;min-width:0;min-height:52px;padding:0 16px;font-size:18px;background:#111829;border:1px solid #d5a89699;border-radius:0}
+.waitlist button{min-height:52px;padding:0 24px;font-size:16px;background:#f5eddf;color:#1a2137;border-color:#f5eddf;white-space:nowrap}
+.waitlist button:hover{background:#fff}
+.waitlist button:disabled{opacity:.6;cursor:default}
+.waitlist-trap{position:absolute;left:-9999px}
+#waitlist-status{min-height:24px;margin:14px 0 0;font-size:16px;line-height:1.5}
+#waitlist-status[data-state=error]{color:#f0b9a5}
+@media(max-width:700px){header nav{gap:12px}header nav .wide{display:none}.waitlist-row{flex-direction:column}}
+.concept-note{font-size:14px;line-height:1.5;max-width:680px;margin:20px 0 0;color:#694131}
+@media(max-width:700px){#purchase .product-specs{grid-template-columns:1fr 1fr}.site-footer .footer-layout{display:grid}.site-footer nav{gap:14px}}
+
+/* Site pass: warm grounds lead, one heading system, the Otto windowpane and weave. */
+.product-story h2{font:400 clamp(40px,6vw,84px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;margin:0}
+.product-story .intro{font:400 clamp(21px,2.2vw,30px)/1.35 'Cormorant Garamond',Georgia,serif;max-width:640px;margin:20px 0 42px}
+#system,#questions{background:#e9dac2;color:#1a2137}
+#system .detail-number,#purchase .detail-number{color:#694131}
+#purchase{background:#f5eddf;color:#1a2137}
+#purchase .intro{margin-bottom:32px}
+#purchase .product-specs{border-top-color:#1a213733;max-width:none;margin-top:0;row-gap:8px}
+#purchase .product-specs dt{color:#694131}
+.product-specs small{display:block;font:400 14px/1.4 Jost,Arial,sans-serif;letter-spacing:.04em;color:#694131;margin-top:2px}
+.split{display:grid;gap:48px}
+.split>*{min-width:0}
+#purchase .waitlist{margin-top:0;border-top-color:#1a213733}
+#purchase .waitlist label{color:#694131}
+.waitlist input[type=email]{background:#fffaf0;color:#1a2137;border-color:#1a213780}
+.waitlist button{background:#1a2137;color:#f5eddf;border-color:#1a2137}
+.waitlist button:hover{background:#2a3358}
+#waitlist-status[data-state=error]{color:#8f2f1a}
+#gathering .intro{margin-bottom:0}
+.table-shot{margin:0;min-width:0;width:100%;max-width:620px;justify-self:center}.table-shot .table-render{aspect-ratio:1/1;background:#1b2442}
+#gathering .product-shot{aspect-ratio:1;background:#163224}
+#questions details{max-width:none;border-bottom-color:#1a213733}
+#questions details:first-child{padding-top:0}
+.weave{height:48px;background:#6a3d22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-5 0 0 -5 5 0 10 -5 15 0M-5 5 0 0 5 5 10 0 15 5M-5 10 0 5 5 10 10 5 15 10M-5 15 0 10 5 15 10 10 15 15' fill='none' stroke='%23b0633c' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/10px 10px}
+@media(min-width:900px){
+ .split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6vw;align-items:center}
+ #questions .split{align-items:start}
+ #purchase .split{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+ #purchase .waitlist{padding-top:32px;border-top:1px solid #1a213733;max-width:none}
+}
+/* Headings in Poiret One (owner choice 2026-12-07). One light weight with thin strokes, so it is used at heading sizes only. */
+h1{font:400 clamp(44px,5.6vw,88px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
+#set-copy h2{font:400 clamp(44px,8.4vw,90px)/1 'Poiret One',Jost,sans-serif;letter-spacing:0}
+.product-story h2,#end .product-story h2,#system .product-story h2{font:400 clamp(36px,5.4vw,76px)/1.04 'Poiret One',Jost,sans-serif;letter-spacing:0}
+
+/* Type scale, owner rule 2026-12-08: four sizes only. This block is the last word on size, so earlier per-section sizes give way to it. */
+:root{--t-display:clamp(40px,4.5vw,84px);--t-lead:clamp(20px,2.2vw,28px);--t-body:17px;--t-label:12px;--ease-out:cubic-bezier(.16,1,.3,1)}
+main :is(p,span,strong,em,b,summary,dd,dt,li,a,button,input,select,label,small,figcaption,blockquote,div),.site-footer :is(p,a,span){font-size:var(--t-body)!important}
+:is(h1,h2,#set-copy h2,#end h2){font-size:var(--t-display)!important;line-height:1!important}
+:is(#sub,.intro,.presale-lead,.waitlist-lead,h3,#set-copy p:last-child,.site-footer .footer-layout > div > p,#purchase dd){font-size:var(--t-lead)!important;line-height:1.25!important}
+:is(.kicker,.detail-number,header nav a,header nav a span,.count,label,dt,small,#purchase dd small,#status,.presale-steps li){font-size:var(--t-label)!important}
+#labels text,#labels .detail{font-size:var(--t-label)!important}
+h1 span,#sub span{font-size:inherit!important}
+
+/* Same placement as the earlier hero (top 19%, 26% wide, Cormorant), new words. */
+.copy{top:19%;width:26%}
+#heading{margin:0 0 14px}
+#sub{margin:0}
+@media(max-width:700px){.copy{top:clamp(78px,12%,116px);width:88%}}
+
+/* Preloader: under two seconds, then the hero lines rise into place. */
+#preloader{position:fixed;inset:0;z-index:50;background:#0c101a;display:grid;place-items:center;align-content:center;gap:22px;transition:opacity .5s var(--ease-out),visibility 0s .5s}
+#pre-mark{width:132px;height:46px;object-fit:contain;opacity:0;transition:opacity .4s var(--ease-out)}#pre-mark[src]{opacity:1}
+#preloader .bar{display:block;width:132px;height:1px;background:#d5a8962e;position:relative;overflow:hidden}
+#preloader .bar:after{content:'';position:absolute;inset:0;background:#d5a896;transform:scaleX(0);transform-origin:left;animation:fill 1.1s var(--ease-out) forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+body.loaded #preloader{opacity:0;visibility:hidden}
+.copy .line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.copy .line > span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease-out)}
+body.loaded .copy .line > span{transform:none}
+body.loaded #heading .line:nth-child(2) > span{transition-delay:.09s}
+body.loaded #sub .line > span{transition-delay:.2s}
+@media(prefers-reduced-motion:reduce){#preloader .bar:after{animation:none;transform:none}.copy .line > span{transform:none;transition:none}#preloader{transition:opacity .2s}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="./cinema.css"></head><body><div id="preloader" aria-hidden="true"><img id="pre-mark" alt=""><span class="bar"></span></div><script>{const t0=performance.now(),go=()=>{if(document.body.classList.contains('loaded'))return;document.body.classList.add('loaded')};let art=false;window.ottoReady=()=>{art=true;setTimeout(go,Math.max(0,900-(performance.now()-t0)))};setTimeout(go,1800)}</script><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><nav aria-label="Pre-order"><a href="#presale"><span class="wide">Founding </span>Pre-order</a></nav></header><div class="copy"><h1 id="heading"><span class="line"><span>One Table.</span></span> <span class="line"><span>Three Others.</span></span></h1><p id="sub"><span class="line"><span>Vignette, an American Mahjong set by Otto.</span></span></p><div class="rule"></div></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>160 tiles in eight families.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div></div></section><section id="end" class="cine" aria-labelledby="details-title">
+ <div class="scene" id="c-say"><div class="pin">
+  <h2 id="details-title" class="say"><span class="w">Three</span> <span class="w">layers.</span> <span class="w">One</span> <em class="w">continuous</em> <span class="w">tile.</span></h2>
+ </div></div>
+ <div class="scene" id="c-turn"><div class="pin">
+  <canvas width="1440" height="900" aria-hidden="true"></canvas>
+  <img class="still" src="renders/turn/1440/f000.webp" width="1440" height="900" loading="lazy" decoding="async" alt="An Otto tile turning from its ivory face, past its three-layer edge, to its amber back with the Otto mark">
+  <ol class="faces">
+   <li><h3>Artwork you can feel.</h3><p>Engraved into the ivory, then filled with glossy paint.</p></li>
+   <li><h3>One continuous edge.</h3><p>Ivory, midnight navy and amber, three equal layers in one profile.</p></li>
+   <li><h3>Turn it over.</h3><p>Amber acrylic over a bronze underlay, the Otto mark cut in.</p></li>
+  </ol>
+ </div></div>
+ <div class="nums" id="c-nums">
+  <div><b data-to="160">160</b><span>tiles</span></div><div><b data-to="8">8</b><span>families</span></div><div><b data-to="3">3</b><span>acrylic layers</span></div><div><b data-to="14">14</b><span>mm thick</span></div>
+ </div>
+</section>
+<section id="system" class="cine" aria-labelledby="system-title">
+ <div class="scene" id="c-set"><div class="pin">
+  <div class="board"><img src="renders/family-1600.webp" srcset="renders/family-1600.webp 1600w, renders/family.webp 2400w" sizes="(max-width:860px) 150vw, 100vw" width="1600" height="960" loading="lazy" decoding="async" alt="Flat lay of forty Vignette tiles in four rows of ten on a walnut table, the last tile turned over to show its amber back"><div class="dim" aria-hidden="true"></div><div class="row" aria-hidden="true"></div><div class="row" aria-hidden="true"></div><div class="row" aria-hidden="true"></div><div class="row" aria-hidden="true"></div></div>
+  <div class="fam" aria-live="polite"><h2 id="system-title">Distinct by design.</h2><p>Eight families of symbols, brought together in one consistent form.</p></div>
+ </div></div>
+</section>
+<section id="presentation" class="cine" aria-labelledby="presentation-title">
+ <div class="scene" id="c-box"><div class="pin">
+  <div class="track">
+   <div class="intro-card"><h2 id="presentation-title">The first impression.</h2><p>Midnight navy, a quiet impression of the Otto mark, and a considered reveal.</p><p class="concept-note">Packaging development study. Accessory sizes and manufacturing tolerances remain provisional.</p></div>
+   <figure><img src="renders/package-hero-1600.webp" srcset="renders/package-hero-1600.webp 1600w, renders/package-hero.webp 2400w" sizes="(max-width:860px) 84vw, 72vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for the closed navy presentation box seen low from its front corner, with two navy dice in front"><figcaption><strong>Without ornament.</strong><span>A soft-touch matte wrap and blind branding.</span></figcaption></figure>
+   <figure><img src="renders/package-unboxing.webp" srcset="renders/package-unboxing-800.webp 800w, renders/package-unboxing.webp 1600w" sizes="(max-width:860px) 84vw, 72vw" width="1600" height="1200" loading="lazy" decoding="async" alt="Concept for the open presentation box with two packs of tiles in charcoal foam, the lift-out tray beside it"><figcaption><strong>The opening.</strong><span>A lift-out tray over four packs of forty.</span></figcaption></figure>
+   <figure><img src="renders/package-detail.webp" srcset="renders/package-detail-800.webp 800w, renders/package-detail.webp 1600w" sizes="(max-width:860px) 84vw, 72vw" width="1600" height="1200" loading="lazy" decoding="async" alt="Concept for the navy drawstring dice pouch with two navy dice and the bronze-finished dealer tile"><figcaption><strong>The small things.</strong><span>Dice pouch, two dice and the dealer tile.</span></figcaption></figure>
+   <figure><img src="renders/package-knolling-1600.webp" srcset="renders/package-knolling-1600.webp 1600w, renders/package-knolling.webp 2400w" sizes="(max-width:860px) 84vw, 72vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for every piece of the set laid out from above on navy felt"><figcaption><strong>A place for every piece.</strong><span>Everything in the box, laid out.</span></figcaption></figure>
+   <figure><img src="renders/package-pour-1600.webp" srcset="renders/package-pour-1600.webp 1600w, renders/package-pour.webp 2400w" sizes="(max-width:860px) 84vw, 72vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Concept for Otto tiles spilled across a navy mat from the flat zip pouch, a few showing their amber backs"><figcaption><strong>Ready to play.</strong><span>The tweed pouch goes straight to the table.</span></figcaption></figure>
+  </div>
+ </div></div>
+</section>
+<section id="gathering" class="cine" aria-labelledby="gathering-title">
+ <div class="scene" id="c-table"><div class="pin">
+  <div class="disc"><img src="renders/gathering-people-1200.webp" srcset="renders/gathering-people-800.webp 800w, renders/gathering-people-1200.webp 1200w, renders/gathering-people-1600.webp 1600w" sizes="(max-width:860px) 100vw, 92svh" width="1200" height="1200" loading="lazy" decoding="async" alt="Four friends at a round walnut table from above, mid game: racks set, discards face up in the middle, one player reaching for a tile"></div>
+  <div class="tablecopy"><h2 id="gathering-title">At the table.</h2><p>Four seats. A familiar ritual, a different game every time.</p></div>
+ </div></div>
+</section>
+<section id="purchase" aria-labelledby="purchase-title"><div class="product-story split"><div>
+ <p class="detail-number">07 / Vignette</p>
+ <h2 id="purchase-title">Made for the table.</h2>
+ <p class="intro">An American Mahjong set in ivory, midnight navy and amber acrylic.</p>
+ <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm<small>0.875 in</small></dd></div><div><dt>Height</dt><dd>31.75 mm<small>1.25 in</small></dd></div><div><dt>Thickness</dt><dd>14 mm<small>0.551 in</small></dd></div><div><dt>Corner radius</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Exterior bevel</dt><dd>2 mm<small>0.079 in</small></dd></div><div><dt>Layers</dt><dd>3 equal<small>4.667 mm, 0.184 in each</small></dd></div></dl>
+ </div>
+ <!-- PRESALE. Prices, discounts, deposit, threshold, deadline and checkout links live in presale.js (one object). Empty values show "set after the factory quote" and buttons charge nothing. -->
+ <div id="presale" class="presale">
+ <h3 class="presale-title">Founding pre-order</h3>
+ <p class="presale-lead">Vignette is still in development. Reserve a founding set with a refundable deposit. Early reservations get the deepest discount and ship first.</p>
+ <ol class="presale-steps" aria-label="Where Vignette is now">
+ <li class="done">Designed</li><li class="now" aria-current="step">Factory quotes</li><li>Prototype</li><li>Production order</li><li>Ships to reservations</li>
+ </ol>
+ <div class="presale-tiers" id="presale-tiers"></div>
+ <p id="presale-status" role="status"></p>
+ <ul class="presale-terms" id="presale-terms"></ul>
+ </div>
+ <form id="waitlist" class="waitlist" data-endpoint="" novalidate>
+ <p class="waitlist-lead">Not ready to reserve? Leave your email for prototype photos, the final price and the ship date.</p>
+ <label for="waitlist-email">Email address</label>
+ <div class="waitlist-row"><input type="email" id="waitlist-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="waitlist-status"><button type="submit">Send me updates</button></div>
+ <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="waitlist-trap">
+ <p id="waitlist-status" role="status"></p>
+ </form>
+ </div></section>
+ <section id="questions" aria-labelledby="questions-title"><div class="product-story split"><div>
+ <p class="detail-number">08 / Product information</p><h2 id="questions-title">The details, answered.</h2>
+ </div><div>
+ <details><summary>Can I buy Vignette today?</summary><p>Not yet. The set is designed and we are getting factory quotes. Next comes a prototype, then the production order. A deposit reserves your set and your price now.</p></details>
+ <details><summary>What happens to my deposit?</summary><p>It holds your place and your tier price. We place the production order only once enough sets are reserved. If we fall short by the stated date, every deposit is refunded in full. You can also ask for a refund at any time before we charge the balance.</p></details>
+ <details><summary>When will it ship?</summary><p>We will give a date once the prototype is approved, not before. Reservations ship first, ahead of any other sales. We charge the balance only when your set is ready to leave us, and we email you first.</p></details>
+ <details><summary>What are the tiles made of?</summary><p>Three acrylic layers: ivory, midnight navy and transparent amber over a thin bronze underlay.</p></details>
+ <details><summary>How is the artwork applied?</summary><p>The face artwork is engraved and paint-filled. The reverse carries the blind-debossed Otto mark.</p></details>
+ <details><summary>What is in the set?</summary><p>160 tiles in four packs of 40, including eight Jokers, eight Flowers and eight blanks. The box also holds four shufflers, a tile key card, two dice, four tile rods, a dealer tile and a tile pouch.</p></details>
+ </div></div></section></main>
+ <div class="weave" aria-hidden="true"></div>
+ <div class="site-footer" role="contentinfo"><div class="footer-layout"><div><img id="footer-logo" alt="Otto Mahjong"><p>One Table. Three Others.</p></div><nav aria-label="Footer navigation"><a href="#story">Vignette</a><a href="#end">Details</a><a href="#system">The Set</a><a href="#presentation">Presentation</a><a href="#questions">Product Information</a></nav></div></div>
+<script type="module">
+import {packed} from './assets.js';
+const $=id=>document.getElementById(id),status=$('status'),view=$('view'),stage=$('stage'),story=$('story'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let art;
+const uri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));art=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());$('logo').src=uri(art.logo);$('pre-mark').src=uri(art.logo);window.ottoReady?.();$('footer-logo').src=uri(art.logo);$('flat').src=uri(art.Joker1);const ico=document.createElement('link');ico.rel='icon';ico.href=uri(art.mark);document.head.append(ico)}catch(e){status.textContent='Artwork could not load. '+e.message;throw e}
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+let p=0,q=0,yaw=0,pitch=0,dirty=true,drag=null,hero;
+function copy(){const reveal=smooth(.07,.18,q),exit=1-smooth(0,.10,q),setMode=q>.04;document.querySelector('.copy').style.opacity=exit;$('set-copy').style.opacity=reveal;$('set-copy').setAttribute('aria-hidden',String(!setMode));document.querySelector('.copy').setAttribute('aria-hidden',String(setMode));stage.dataset.mode=setMode?'set':'hero'}
+function setP(v){p=Math.max(0,Math.min(1,v));dirty=true;copy()}
+function heroSpan(){return Math.max(1,stage.offsetHeight*(reduced?1.4:2.8))}
+function setSpan(){return Math.max(1,story.offsetHeight-stage.offsetHeight-heroSpan())}
+function sync(){const d=Math.max(0,-story.getBoundingClientRect().top);q=Math.max(0,Math.min(1+stage.offsetHeight/setSpan(),(d-heroSpan())/setSpan()));setP(d/heroSpan())}
+if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.create({trigger:story,start:'top top',end:'bottom bottom',onUpdate:sync})}addEventListener('scroll',sync,{passive:true});
+
+function seek(v){window.scrollTo({top:story.offsetTop+v*heroSpan(),behavior:'instant'});q=0;setP(v)}
+
+
+view.addEventListener('pointerdown',e=>{if(q>.02)return;drag={x:e.clientX,y:e.clientY,yaw,pitch};view.setPointerCapture(e.pointerId)});
+view.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return;yaw=drag.yaw+dx*.009;if(e.pointerType!=='touch')pitch=drag.pitch+dy*.009;dirty=true});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(ev,()=>drag=null);
+
+try{
+const THREE=await import('three');
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+// Phones drop the 3D context under memory pressure. Hold the frame, then rebuild from a clean load when the browser hands it back.
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='Restoring the 3D view…'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload());renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.86;renderer.outputColorSpace=THREE.SRGBColorSpace;view.append(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,350);cam.position.z=75;scene.background=new THREE.Color('#101522');
+// Procedural navy textile folds with warm grazing illumination. Not a scanned textile.
+const textile=document.createElement('canvas');textile.width=1024;textile.height=640;const tc=textile.getContext('2d'),pixels=tc.createImageData(1024,640);
+for(let y=0;y<640;y++)for(let x=0;x<1024;x++){const u=x/1024,v=y/640,i=(y*1024+x)*4;const ambient=Math.exp(-((u-.28)**2/.21+(v-.24)**2/.22));const wave=v-.69+.06*Math.sin(u*8+1.5)+.027*Math.sin(u*17-1);const cloth=Math.max(0,Math.min(1,(v-.43)*2.8));const fold=Math.exp(-Math.pow(wave/.047,2))+.42*Math.exp(-Math.pow((wave-.15)/.035,2))+.30*Math.exp(-Math.pow((wave+.17)/.06,2));const weave=(Math.sin(x*2.2)*Math.sin(y*2.1)+Math.sin(x*.9+y*.8))*.75*cloth;const warm=Math.exp(-((u-.18)**2/.055+(v-.56)**2/.08));pixels.data[i]=Math.min(255,10+ambient*20+cloth*(6+fold*(25+34*warm))+weave);pixels.data[i+1]=Math.min(255,12+ambient*15+cloth*(8+fold*(29+13*warm))+weave);pixels.data[i+2]=Math.min(255,20+ambient*19+cloth*(14+fold*(44-12*warm))+weave);pixels.data[i+3]=255}
+tc.putImageData(pixels,0,0);const backdrop=new THREE.CanvasTexture(textile);backdrop.colorSpace=THREE.SRGBColorSpace;scene.background=backdrop;
+const pmrem=new THREE.PMREMGenerator(renderer);const ew=512,eh=256,edata=new Float32Array(ew*eh*4);
+for(let y=0;y<eh;y++)for(let x=0;x<ew;x++){const u=x/ew,v=y/eh,i=(y*ew+x)*4;const panel=(a,b,sx,sy)=>Math.exp(-Math.pow((u-a)/sx,4)-Math.pow((v-b)/sy,4));const k=panel(.23,.28,.075,.17)*3.6,f=panel(.69,.38,.040,.16)*.85,r=panel(.87,.48,.018,.25)*5.4,back=panel(.48,.36,.10,.19)*.8,strip=panel(.04,.53,.012,.30)*3.8;edata[i]=.028+k+f*.67+r+back+strip;edata[i+1]=.035+k*.85+f*.85+r*.61+back*.78+strip*.82;edata[i+2]=.055+k*.69+f+r*.34+back*.58+strip*.64;edata[i+3]=1}
+const env=new THREE.DataTexture(edata,ew,eh,THREE.RGBAFormat,THREE.FloatType);env.mapping=THREE.EquirectangularReflectionMapping;env.needsUpdate=true;scene.environment=pmrem.fromEquirectangular(env).texture;env.dispose();pmrem.dispose();
+function light(color,intensity,pos){const l=new THREE.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l);return l}
+const keyLight=light('#fff0d7',1.35,[-35,45,45]);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;keyLight.shadow.mapSize.set(1024,1024);Object.assign(keyLight.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:180});keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.bias=-.0002;keyLight.shadow.normalBias=.035;keyLight.shadow.radius=2;// Collection-only warm-white directional softbox. Keep the original shadow key.
+const setWash=light('#fff0d8',0,[48,34,43]);setWash.shadow.mapSize.set(1024,1024);
+Object.assign(setWash.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:200});
+setWash.shadow.camera.updateProjectionMatrix();setWash.shadow.bias=-.00018;setWash.shadow.normalBias=.018;setWash.shadow.radius=2;
+const setWashDirection=new THREE.Vector3(48,34,43).normalize(),setWashMix={value:0};
+const fillLight=light('#b2c6f5',.22,[40,10,30]);const rimLight=light('#ffb779',.85,[24,-20,-40]);light('#f9d3b0',.3,[-28,35,-40]);
+// Feathered local key creates a brighter upper-left shoulder without lifting the background or black paint.
+const cornerKey=new THREE.SpotLight('#fff5e6',0,0,.36,.85,2);cornerKey.position.set(-24,32,35);scene.add(cornerKey,cornerKey.target);
+// Tight grazing shadow camera resolves the actual recessed edges on the hero.
+cornerKey.shadow.mapSize.set(2048,2048);cornerKey.shadow.camera.near=12;cornerKey.shadow.camera.far=105;cornerKey.shadow.bias=-.000025;cornerKey.shadow.normalBias=.003;cornerKey.shadow.radius=1;
+function lightHero(){const collection=smooth(0,.20,q),reverse=smooth(.79,.98,p),front=(1-collection)*(1-reverse);keyLight.position.set(-40+66*front+5*(1-collection)*(1-front),21+24*(1-collection)-5*front,24+21*(1-collection)-12*front);keyLight.intensity=1.35+1.42*front;fillLight.intensity=.22-.10*front;rimLight.intensity=.85+1.80*front;rimLight.position.set(24+13*front,-20+28*front,-40-5*front);rimLight.color.set('#ffb779').lerp(new THREE.Color('#ffad64'),front);cornerKey.intensity=2200*front;cornerKey.castShadow=front>.02;cornerKey.position.copy(hero.root.position).add(new THREE.Vector3(19,23,29));cornerKey.target.position.copy(hero.root.position).add(new THREE.Vector3(4.5,6.5,3));cornerKey.target.updateMatrixWorld();setWashMix.value=collection;setWash.intensity=2.25*collection;setWash.castShadow=collection>.001;cutLightDirection.copy(keyLight.position).sub(keyLight.target.position).normalize().lerp(setWashDirection,.68*collection).normalize();cutSpotPosition.copy(cornerKey.position);cutSpotMix.value=.60*front;stage.dataset.lighting=JSON.stringify({key:keyLight.intensity,rim:rimLight.intensity,fill:fillLight.intensity,corner:cornerKey.intensity,cornerShadow:cornerKey.castShadow,keyX:keyLight.position.x,cornerX:cornerKey.position.x-hero.root.position.x,setWash:setWash.intensity,setWashShadow:setWash.castShadow,setWashMix:setWashMix.value,exposure:renderer.toneMappingExposure});}scene.add(new THREE.AmbientLight('#9aaac4',.055));
+const W=22.225,H=31.75,T=14,R=2,B=2,L=T/3;
+const ivory=new THREE.MeshPhysicalMaterial({color:'#f0e4cf',roughness:.24,clearcoat:.28,clearcoatRoughness:.20,specularIntensity:.55,envMapIntensity:.68,ior:1.49});
+const navy=new THREE.MeshPhysicalMaterial({color:'#171839',roughness:.21,clearcoat:.32,clearcoatRoughness:.17,specularIntensity:.48,envMapIntensity:.72,ior:1.49});
+const glass=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.065,transmission:1,ior:1.49,thickness:L,attenuationColor:new THREE.Color('#eb9a45'),attenuationDistance:20,clearcoat:.12,clearcoatRoughness:.095,envMapIntensity:.87,side:THREE.FrontSide});
+// Side walls of the clear layer: a long light path, so more absorption, and a weaker mirror of the studio panels, which otherwise turn the edge opaque white.
+const glassEdge=glass.clone();glassEdge.attenuationDistance=8;glassEdge.envMapIntensity=.26;/* tinted acrylic pipes light to its cut edge */glassEdge.emissive=new THREE.Color('#a8500f');glassEdge.emissiveIntensity=.3;
+const bronze=new THREE.MeshStandardMaterial({color:'#b87a52',metalness:1,roughness:.22,envMapIntensity:.9,side:THREE.DoubleSide});
+// Brushed grain for the thin underlay plate set into the underside of the amber layer. It sits inside that layer's thickness, never a fourth layer.
+const metalCanvas=document.createElement('canvas');metalCanvas.width=256;metalCanvas.height=256;
+const metalCtx=metalCanvas.getContext('2d');const metalPixels=metalCtx.createImageData(256,256);
+// Streaks 0.4 to 1.4 mm wide along the brush direction, so the brushing still reads through the amber where the fine grain is under a pixel. Each fades in and out along its length.
+const lot=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)},ease=t=>t*t*(3-2*t);
+const streak=(x,y,wide,long,seed)=>{const i=Math.floor(x/wide),j=Math.floor(y/long),a=ease(x/wide-i),b=ease(y/long-j),at=(u,v)=>lot(u*7.3+v*113.7+seed);return at(i,j)+(at(i+1,j)-at(i,j))*a+(at(i,j+1)-at(i,j)+(at(i+1,j+1)-at(i,j+1)-at(i+1,j)+at(i,j))*a)*b-.5};
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;const grain=Math.sin(x*127.1)*43758.5453,v=170+Math.sin(x*1.71+y*.019)*8+Math.sin(x*.37+y*.003)*3+(grain-Math.floor(grain)-.5)*28+8*(streak(x,y,4.6,150,1)+.8*streak(x,y,8.3,210,2)+.7*streak(x,y,16,120,3));metalPixels.data[i]=metalPixels.data[i+1]=metalPixels.data[i+2]=v;metalPixels.data[i+3]=255}
+metalCtx.putImageData(metalPixels,0,0);const metalRough=new THREE.CanvasTexture(metalCanvas);bronze.roughnessMap=metalRough;bronze.roughness=.46;
+function perimeter(z){const t=Math.max(0,Math.abs(z)-(T/2-B));const inset=B-Math.sqrt(Math.max(0,B*B-t*t));const a=W/2-inset,b=H/2-inset,r=Math.max(.015,R-inset);const out=[];for(let c=0;c<4;c++){const sx=[1,-1,-1,1][c],sy=[1,1,-1,-1][c];for(let i=0;i<12;i++){const ang=c*Math.PI/2+i*Math.PI/22;out.push([sx*(a-r)+r*Math.cos(ang),sy*(b-r)+r*Math.sin(ang),z])}}return out}
+function geo(lo,hi){const zs=[lo];for(let j=1;j<28;j++)zs.push(lo+(hi-lo)*j/28);zs.push(hi);const N=48,pos=[],uv=[],idx=[];for(const z of zs)for(const v of perimeter(z)){pos.push(...v);uv.push(v[0]/W+.5,v[1]/H+.5)}
+for(let j=0;j<zs.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=b+N,d=a+N;idx.push(a,b,d,b,c,d)}
+const sideCount=idx.length;const caps=[];for(const [z,reverse] of [[lo,true],[hi,false]]){const start=pos.length/3;pos.push(0,0,z);uv.push(.5,.5);for(const v of perimeter(z)){pos.push(...v);uv.push(v[0]/W+.5,v[1]/H+.5)}const startIdx=idx.length;for(let i=0;i<N;i++){const a=start+1+i,b=start+1+(i+1)%N;idx.push(start,reverse?b:a,reverse?a:b)}caps.push([startIdx,idx.length-startIdx])}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const normals=[];for(const z of zs){const vertical=Math.min(1,Math.max(0,(Math.abs(z)-(T/2-B))/B)),horizontal=Math.sqrt(1-vertical*vertical);for(let c=0;c<4;c++)for(let j=0;j<12;j++){const a=c*Math.PI/2+j*Math.PI/22;normals.push(Math.cos(a)*horizontal,Math.sin(a)*horizontal,Math.sign(z)*vertical)}}for(const sign of [-1,1])for(let j=0;j<=N;j++)normals.push(0,0,sign);g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.addGroup(0,sideCount,0);g.addGroup(...caps[0],1);g.addGroup(...caps[1],2);return g}
+const geos=[geo(L/2,T/2),geo(-L/2,L/2),geo(-T/2,-L/2)];
+// Replace the outer flat caps, leaving the approved exterior and material seams untouched.
+function omitCap(g,index){const shell=g.clone();shell.clearGroups();for(const group of g.groups)if(group.materialIndex!==index)shell.addGroup(group.start,group.count,group.materialIndex);return shell}
+const shells=[omitCap(geos[0],2),geos[1],omitCap(geos[2],1)];
+// Each outer surface is a real height-field mesh with a flat perimeter ring.
+// The front paint is mapped onto the recessed floor; the rear is unpigmented acrylic.
+// weld (reverse cap only): each quad splits along its flatter diagonal so a wall is not cut into teeth, and the flat ring is built on the grid's own boundary vertices.
+function recessedCap(mask,w,h,sign,depth,step,channel,offset=0,range=255,weld=false){
+ const a=W/2-B,b=H/2-B,ax=a-.065,by=b-.065,z=sign*T/2;
+ const nx=Math.ceil(2*ax/step),ny=Math.ceil(2*by/step),pos=[],uv=[],idx=[];
+ const value=(x,y)=>{const u=Math.max(0,Math.min(w-1,(x/W+.5)*w-.5)),v=Math.max(0,Math.min(h-1,(.5-y/H)*h-.5)),ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy;const at=(i,j)=>Math.max(0,Math.min(1,(mask[(Math.min(h-1,j)*w+Math.min(w-1,i))*4+channel]-offset)/range));return (at(ix,iy)*(1-fx)+at(ix+1,iy)*fx)*(1-fy)+(at(ix,iy+1)*(1-fx)+at(ix+1,iy+1)*fx)*fy};
+ let maxDepth=0;
+ function vertex(x,y,zz){pos.push(x,y,zz);uv.push(x/W+.5,y/H+.5)}
+ function tri(a,b,c){if(sign>0)idx.push(a,b,c);else idx.push(a,c,b)}
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const x=-ax+2*ax*i/nx,y=-by+2*by*j/ny;
+  const edge=i===0||j===0||i===nx||j===ny;
+  const d=edge?0:depth*value(x,y);maxDepth=Math.max(maxDepth,d);vertex(x,y,z-sign*d);
+ }
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=b+nx+1,d=a+nx+1;if(weld&&Math.abs(pos[a*3+2]-pos[c*3+2])>Math.abs(pos[b*3+2]-pos[d*3+2])){tri(a,b,d);tri(b,c,d)}else{tri(a,b,c);tri(a,c,d)}}
+ const base=pos.length/3;
+ if(weld){
+  // Same outline and margin as the ring below, built on the grid's own boundary vertices so the join has no T-junctions.
+  const outer=perimeter(z),arc=outer.length/4,at=(i,j)=>j*(nx+1)+i;for(const p of outer)vertex(p[0],p[1],z);
+  const sides=[Array.from({length:nx+1},(_,k)=>at(nx-k,ny)),Array.from({length:ny+1},(_,k)=>at(0,ny-k)),Array.from({length:nx+1},(_,k)=>at(k,0)),Array.from({length:ny+1},(_,k)=>at(nx,k))];
+  sides.forEach((edge,c)=>{const o=base+c*arc,from=o+arc-1,to=base+(c+1)%4*arc,half=edge.length>>1;
+   for(let k=0;k<arc-1;k++)tri(edge[0],o+k,o+k+1);
+   for(let k=0;k<edge.length-1;k++)tri(k<half?from:to,edge[k+1],edge[k]);
+   tri(from,to,edge[half])});
+ }else{
+  const shape=new THREE.Shape(perimeter(z).map(p=>new THREE.Vector2(p[0],p[1])));
+  shape.holes.push(new THREE.Path([new THREE.Vector2(-ax,-by),new THREE.Vector2(-ax,by),new THREE.Vector2(ax,by),new THREE.Vector2(ax,-by)]));
+  const ring=new THREE.ShapeGeometry(shape),rp=ring.attributes.position,ri=ring.index;
+  for(let i=0;i<rp.count;i++)vertex(rp.getX(i),rp.getY(i),z);
+  for(let i=0;i<ri.count;i+=3)tri(base+ri.getX(i),base+ri.getX(i+1),base+ri.getX(i+2));ring.dispose();
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();g.userData.recess=maxDepth;g.userData.vertices=pos.length/3;return g;
+}
+const faceCache=new Map(),liveFaces=new Set(),imageOf=s=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri(s)});
+function texture(c,color=true){const t=new THREE.CanvasTexture(c);if(color)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+// Convert a softened height map to tangent-space normals in physical millimetres.
+function reliefNormal(source,depth,blur=1.4){
+ const w=source.width,h=source.height,tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+ const c=tmp.getContext('2d',{willReadFrequently:true});c.filter='blur('+blur+'px)';c.drawImage(source,0,0);c.filter='none';const src=c.getImageData(0,0,w,h).data;const out=c.createImageData(w,h);
+ const at=(x,y)=>src[(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(at(x+1,y)-at(x-1,y))*depth*w/(2*W),dy=(at(x,y+1)-at(x,y-1))*depth*h/(2*H),n=Math.hypot(dx,dy,1),i=(y*w+x)*4;out.data[i]=128-127*dx/n;out.data[i+1]=128+127*dy/n;out.data[i+2]=128+127/n;out.data[i+3]=255}
+ c.putImageData(out,0,0);return texture(tmp,false);
+}
+// A shared physical groove profile and local horizon-visibility shader for both outer caps.
+// The R channel stores inward depth and G stores proximity to the groove wall.
+const cutLightDirection=new THREE.Vector3(1,1,1).normalize(),cutSpotPosition=new THREE.Vector3(),cutSpotMix={value:0},bevelSeamMix={value:1};
+// subpixel (reverse mark only): each edge pixel is seeded with its centre-to-edge distance taken from the antialiased coverage, and the chamfer adds knight moves.
+function cutProfile(source,w,h,channel,fillet,extract=null,subpixel=false){
+ const count=w*h,field=new Float32Array(count),diag=Math.SQRT2,knight=Math.sqrt(5);
+ for(let i=0;i<count;i++){const a=extract?extract(source,i*4):source[i*4+channel]/255;field[i]=subpixel?(a>=.999?1e6:a-.5):a>=.5?1e6:0}
+ if(subpixel){
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x;field[i]=Math.min(field[i],field[i-1]+1,field[i-w]+1,field[i-w-1]+diag,field[i-w+1]+diag,field[i-w-2]+knight,field[i-w+2]+knight,field[i-2*w-1]+knight,field[i-2*w+1]+knight)}
+  for(let y=h-3;y>1;y--)for(let x=w-3;x>1;x--){const i=y*w+x;field[i]=Math.min(field[i],field[i+1]+1,field[i+w]+1,field[i+w-1]+diag,field[i+w+1]+diag,field[i+w-2]+knight,field[i+w+2]+knight,field[i+2*w-1]+knight,field[i+2*w+1]+knight)}
+ }else{
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;field[i]=Math.min(field[i],field[i-1]+1,field[i-w]+1,field[i-w-1]+diag,field[i-w+1]+diag)}
+ for(let y=h-2;y>0;y--)for(let x=w-2;x>0;x--){const i=y*w+x;field[i]=Math.min(field[i],field[i+1]+1,field[i+w]+1,field[i+w-1]+diag,field[i+w+1]+diag)}
+ }
+ const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d'),out=cx.createImageData(w,h);
+ for(let i=0;i<count;i++){const mm=Math.max(0,(field[i]-(subpixel?0:.5))*W/w),t=Math.min(1,mm/fillet),v=t*t*(3-2*t),j=i*4;out.data[j]=Math.round(v*255);out.data[j+1]=Math.round(255*v*(.22+.78*Math.exp(-mm/.48)));out.data[j+2]=0;out.data[j+3]=255}
+ cx.putImageData(out,0,0);return {data:out.data,texture:texture(c,false)};
+}
+// fillet (reverse cap only): the wall is narrower than two pixels, so everything that shades it is filtered to the pixel footprint. The shading normal is the
+// mean slope of the same height field across the pixel with its tilt held to atan(.9); the shadow march reads the field over that footprint and fades over the
+// depth one pixel of wall spans. Specular lobes widen where the pixel holds a slope. The relief mesh, its depth and its outline are unchanged.
+function cavityMaterial(m,profile,depth,side,fillet=0){
+ const uniforms={uCutTilt:{value:.9},uCutTexel:{value:new THREE.Vector2(1/profile.texture.image.width,1/profile.texture.image.height)},uCutSize:{value:new THREE.Vector2(W,H)},uCutWall:{value:fillet?depth/fillet:0},uCutHeight:{value:profile.texture},uCutDepth:{value:depth},uCutSide:{value:side},uCutLight:{value:cutLightDirection},uCutSpot:{value:cutSpotPosition},uCutSpotMix:cutSpotMix,uSetWashDir:{value:setWashDirection},uSetWashMix:setWashMix};
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,uniforms);
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vCutUV; varying vec3 vCutLight; uniform vec3 uCutLight,uCutSpot; uniform float uCutSide,uCutSpotMix;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vCutUV=uv;
+   vec3 worldCut=(modelMatrix*vec4(position,1.0)).xyz;
+   vec3 ld=normalize(mix(uCutLight,normalize(uCutSpot-worldCut),uCutSpotMix));
+   vCutLight=vec3(dot(ld,normalize(modelMatrix[0].xyz)),dot(ld,normalize(modelMatrix[1].xyz)),dot(ld,normalize(modelMatrix[2].xyz))*uCutSide);
+  `);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+   varying vec2 vCutUV; varying vec3 vCutLight; uniform sampler2D uCutHeight; uniform float uCutDepth; uniform vec3 uSetWashDir; uniform float uSetWashMix;
+   ${fillet?`uniform mat3 normalMatrix; uniform vec2 uCutTexel,uCutSize; uniform float uCutSide,uCutWall,uCutTilt;
+   vec2 cutDx,cutDy; float cutSoft,cutEdge=0.0,cutRough=0.0;
+   // Pixel footprint in face UV. Where the lip hides the wall the UV jumps between neighbouring pixels; hold each axis to four times the smaller one.
+   void cutFootprint(){
+    cutDx=dFdx(vCutUV);cutDy=dFdy(vCutUV);
+    float lx=length(cutDx*uCutSize),ly=length(cutDy*uCutSize),lim=4.0*min(lx,ly);
+    if(lx>lim)cutDx*=lim/lx;
+    if(ly>lim)cutDy*=lim/ly;
+    cutSoft=clamp(uCutWall*min(max(lx,ly),lim),0.06,0.34);
+   }
+   float cutHeight(vec2 at){return textureGrad(uCutHeight,at,cutDx,cutDy).r;}`:''}
+   vec2 cutVisibility(){
+    vec2 field=${fillet?'textureGrad(uCutHeight,vCutUV,cutDx,cutDy)':'texture2D(uCutHeight,vCutUV)'}.rg;
+    float d=field.r*uCutDepth,occ=0.0;
+    if(d>0.012){
+     vec3 l=normalize(vCutLight);
+     if(l.z>0.025){
+      float dt=max(0.028,d/(max(l.z,0.075)*16.0));
+      for(int j=1;j<=18;j++){
+       float t=float(j)*dt,ray=d-l.z*t;
+       if(ray<=0.0)break;
+       vec2 coord=vCutUV+l.xy*t/vec2(22.225,31.75);
+       float surface=${fillet?'cutHeight(coord)':'texture2D(uCutHeight,coord).r'}*uCutDepth;
+       occ=max(occ,smoothstep(0.025,${fillet?'0.025+cutSoft':'0.085'},ray-surface));
+       if(occ>0.995)break;
+      }
+     }else{occ=0.75;}
+    }
+    return vec2(occ,field.g);
+   }
+  `);
+  if(fillet){
+   const begin='#include <normal_fragment_begin>';if(!shader.fragmentShader.includes(begin))throw Error('Normal shader hook unavailable');
+   shader.fragmentShader=shader.fragmentShader.replace(begin,begin+`
+    { cutFootprint();
+     vec2 span=max(abs(cutDx)+abs(cutDy),uCutTexel);
+     vec2 slope=vec2((cutHeight(vCutUV+vec2(span.x,0.0))-cutHeight(vCutUV-vec2(span.x,0.0)))/span.x,(cutHeight(vCutUV+vec2(0.0,span.y))-cutHeight(vCutUV-vec2(0.0,span.y)))/span.y)/uCutSize*0.5*uCutDepth;
+     float steep=length(slope);
+     cutEdge=smoothstep(0.0,0.015,steep);
+     if(steep>1e-5)slope*=uCutTilt*tanh(steep/uCutTilt)/steep;
+     normal=normalize(normalMatrix*vec3(slope,uCutSide));
+     // A wall normal can point away from a camera that still sees the lip; keep it just facing the eye.
+     vec3 eye=normalize(vViewPosition);float facing=dot(normal,eye);if(facing<0.05)normal=normalize(normal+(0.05-facing)*eye);
+     // Three widens roughness by the screen-space change of this normal, which at the groove rim blurs the transmitted bronze into light dots. The normal above is already filtered.
+     nonPerturbedNormal=normalize(normalMatrix*vec3(0.0,0.0,uCutSide)); }
+   `);
+   // The rim shoulder passes through the key light's mirror angle in less than a pixel and glints as dots. Where the pixel holds any slope the two
+   // specular lobes widen to roughness .5; the transmitted bronze keeps the surface roughness.
+   const physical='#include <lights_physical_fragment>',through='#include <transmission_fragment>',refract='n, v, material.roughness,';
+   if(!shader.fragmentShader.includes(physical)||!shader.fragmentShader.includes(through)||!THREE.ShaderChunk.transmission_fragment.includes(refract))throw Error('Cut specular shader hook unavailable');
+   shader.fragmentShader=shader.fragmentShader.replace(physical,physical+`
+    cutRough=material.roughness;
+    material.roughness=mix(material.roughness,max(material.roughness,0.5),cutEdge);
+    #ifdef USE_CLEARCOAT
+     material.clearcoatRoughness=mix(material.clearcoatRoughness,max(material.clearcoatRoughness,0.5),cutEdge);
+    #endif
+   `).replace(through,THREE.ShaderChunk.transmission_fragment.replace(refract,'n, v, cutRough,'));
+  }
+  // Feather only the added light, in face UV space; retain normal BRDF, shadow maps and recess occlusion.
+  const directChunk=THREE.ShaderChunk.lights_fragment_begin;
+  const anchor='getDirectionalLightInfo( directionalLight, directLight );';
+  if(!directChunk.includes(anchor))throw Error('Directional light shader hook unavailable');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',directChunk.replace(anchor,anchor+`\n    { vec3 washDir=normalize((viewMatrix*vec4(uSetWashDir,0.0)).xyz);
+    float washMatch=step(0.9995,dot(directLight.direction,washDir));
+    float diagonal=dot(vCutUV,vec2(0.56,0.44));
+    float feather=mix(0.14,1.0,smoothstep(0.12,0.79,diagonal));
+    directLight.color*=mix(1.0,feather,washMatch*uSetWashMix); }
+  `));
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`vec2 cutVis=cutVisibility();
+   // Local geometric visibility also attenuates transmitted radiance in the clear cap.
+   // This is a bounded real-time approximation of transport within a narrow groove.
+   outgoingLight *= (1.0-0.62*cutVis.x)*(1.0-0.32*cutVis.y);
+   #include <opaque_fragment>`);
+ };
+ m.customProgramCacheKey=()=> 'otto-cavity-visibility-v2-set-wash'+(fillet?'-footprint':'');m.needsUpdate=true;
+ m.userData.cavity={depth,side,samples:18};return m;
+}
+// The flat lay and the table build about forty faces at five textures each; kept, they held roughly 370 MB of graphics memory and phones closed the tab. Each still frees its faces once drawn, except those the Set's fan is showing.
+function releaseFaces(){for(const [key,f] of faceCache)if(!key.endsWith('@1024')&&!liveFaces.has(key)){const m=f.material;for(const t of [m.map,m.roughnessMap,m.clearcoatMap,m.specularIntensityMap,m.userData.cutTexture])t?.dispose();m.dispose();f.cap.dispose();faceCache.delete(key)}}
+async function face(name,detail=1024){const key=name+'@'+detail;if(faceCache.has(key))return faceCache.get(key);const im=await imageOf(art[name]),src=document.createElement('canvas');src.height=detail===1024?1200:800;const vb=new DOMParser().parseFromString(art[name],'image/svg+xml').documentElement.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number);src.width=Math.round(src.height*(vb&&vb[2]>0&&vb[3]>0?vb[2]/vb[3]:im.naturalWidth/im.naturalHeight));const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(im,0,0,src.width,src.height);const img=s.getImageData(0,0,src.width,src.height);let minX=src.width,minY=src.height,maxX=0,maxY=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){let i=(y*src.width+x)*4;if(img.data[i+3]>15&&(img.data[i]<245||img.data[i+1]<245||img.data[i+2]<245)){minX=Math.min(x,minX);minY=Math.min(y,minY);maxX=Math.max(x,maxX);maxY=Math.max(y,maxY)}}
+const c=document.createElement('canvas');c.width=detail;c.height=Math.round(detail*H/W);const ctx=c.getContext('2d');ctx.fillStyle='#f0e4cf';ctx.fillRect(0,0,c.width,c.height);const ah=24.119/H*c.height,aw=ah*(maxX-minX+1)/(maxY-minY+1);ctx.drawImage(src,minX,minY,maxX-minX+1,maxY-minY+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
+// Derive paint coverage from the original vector alpha, not from its colour.
+const coverage=document.createElement('canvas');coverage.width=c.width;coverage.height=c.height;const cc=coverage.getContext('2d',{willReadFrequently:true});
+cc.drawImage(src,minX,minY,maxX-minX+1,maxY-minY+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
+const mask=cc.getImageData(0,0,c.width,c.height),bump=document.createElement('canvas'),surface=document.createElement('canvas'),coat=document.createElement('canvas'),spec=document.createElement('canvas');
+for(const q of [bump,surface,coat,spec]){q.width=c.width;q.height=c.height}
+const bc=bump.getContext('2d'),sc=surface.getContext('2d'),qc=coat.getContext('2d'),pc=spec.getContext('2d');
+const bp=bc.createImageData(c.width,c.height),rp=sc.createImageData(c.width,c.height),cp=qc.createImageData(c.width,c.height),sp=pc.createImageData(c.width,c.height);
+for(let i=0;i<mask.data.length;i+=4){const m=mask.data[i+3]/255;const height=190-92*m;const rough=68-39*m;bp.data[i]=bp.data[i+1]=bp.data[i+2]=height;bp.data[i+3]=255;rp.data[i]=rp.data[i+1]=rp.data[i+2]=rough;rp.data[i+3]=255;cp.data[i]=cp.data[i+1]=cp.data[i+2]=Math.round(255*(.38+.62*m));cp.data[i+3]=255;sp.data[i]=sp.data[i+1]=sp.data[i+2]=255;sp.data[i+3]=Math.round(255*(.58+.42*m))}
+bc.putImageData(bp,0,0);sc.putImageData(rp,0,0);qc.putImageData(cp,0,0);pc.putImageData(sp,0,0);
+const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoat=.78;m.clearcoatRoughness=.095;m.clearcoatMap=texture(coat,false);m.specularIntensity=1;m.specularIntensityMap=texture(spec,false);m.envMapIntensity=.85;const frontFillet=.095,profile=cutProfile(mask.data,c.width,c.height,3,frontFillet);m.userData.cutTexture=profile.texture;const cap=recessedCap(profile.data,c.width,c.height,1,.43,detail===1024?.045:.085,0);cap.userData.fillet=frontFillet;cavityMaterial(m,profile,.43,1);const result={material:m,cap};faceCache.set(key,result);return result}
+// The supplied Otto mark drives an achromatic relief map on the outside of the clear cap.
+const markim=await imageOf(art.mark),mc=document.createElement('canvas');mc.width=1280;mc.height=Math.round(mc.width*H/W);const mx=mc.getContext('2d',{willReadFrequently:true});const mw=mc.width*.64;
+mx.save();mx.translate(mc.width,0);mx.scale(-1,1);mx.drawImage(markim,(mc.width-mw)/2,(mc.height-mw)/2,mw,mw);mx.restore();
+// Distance-to-edge field from the original mark. Rounded cutter shoulder, flat or gently
+// rounded groove floor, no outward displacement or pigment. Distance is measured in mm.
+const mp=mx.getImageData(0,0,mc.width,mc.height),mwpx=mc.width,mhpx=mc.height,count=mwpx*mhpx;
+const grooveFillet=.125,grooveDepth=.55;
+const reverseProfile=cutProfile(mp.data,mwpx,mhpx,3,grooveFillet,(src,k)=>src[k+3]/255*Math.min(1,Math.max(src[k],src[k+1],src[k+2])/100),true);
+const roughCanvas=document.createElement('canvas');roughCanvas.width=mwpx;roughCanvas.height=mhpx;const rc=roughCanvas.getContext('2d'),roughData=rc.createImageData(mwpx,mhpx);
+for(let i=0;i<count;i++){const k=i*4,v=reverseProfile.data[k]/255,rough=Math.round(255*(.22+.08*v));roughData.data[k]=roughData.data[k+1]=roughData.data[k+2]=rough;roughData.data[k+3]=255}
+rc.putImageData(roughData,0,0);
+const reverse=glass.clone();reverse.attenuationDistance=15;/* light crosses the clear layer twice, in and back out off the bronze */reverse.roughness=1;reverse.roughnessMap=texture(roughCanvas,false);reverse.clearcoat=.1;reverse.clearcoatRoughness=1;reverse.clearcoatRoughnessMap=reverse.roughnessMap;reverse.envMapIntensity=.87;/* a frosted face scatters its highlight: at full strength the key's veil turned the whole back cream and hid the bronze */reverse.specularIntensity=.25;
+const reverseCap=recessedCap(reverseProfile.data,mwpx,mhpx,-1,grooveDepth,.045,0,0,255,true);reverseCap.userData.fillet=grooveFillet;cavityMaterial(reverse,reverseProfile,grooveDepth,-1,grooveFillet);
+// The rear shell's rounded bevel meets the cap at perimeter(-T/2). Its side material blends per fragment, keyed on the object normal,
+// from the cap's values at that seam to the unchanged glassEdge values on the vertical wall, so no tone step frames the back face.
+// Environment reflections use a normal eased by the same blend from the flat face normal to the true bevel normal: the face mirrors a studio panel as an even veil,
+// and on the true normal that veil ends in a line at the seam. Refraction keeps the true normal. The easing fades out as the back face turns edge-on
+// (face normal against the view, .6 to .25), where a flat normal on the bevel would mirror the panels at grazing incidence and whiten the edge.
+// Direct light: the frosted face carries the key as a broad veil, and the first degrees of the rounded edge catch the same lobe's peak in under two pixels,
+// a white hairline on the seam. Over the first 41 degrees of the edge the lights' highlight is blended from the face's own (flat normal, the face's specular
+// level) to the true one, so the veil runs across the seam and fades out along the curve. Render-only shading; no vertex moves.
+// The stills switch this off (bevelSeamMix 0): their key is an area light, which spreads that peak into the soft edge highlight the bevel should carry.
+const glassBevel=glassEdge.clone(),bevelCap={uBevelAttenuation:{value:reverse.attenuationDistance},uBevelEnv:{value:reverse.envMapIntensity*reverse.specularIntensity},uBevelSpecular:{value:reverse.specularIntensity},uBevelSeam:bevelSeamMix,uBevelClearcoat:{value:reverse.clearcoat},uBevelRoughness:{value:roughData.data[0]/255}};
+glassBevel.onBeforeCompile=shader=>{
+ const need=(source,from)=>{if(!source.includes(from))throw Error('Rear bevel shader hook unavailable: '+from);return source},swap=(source,from,to)=>need(source,from).replace(from,to);
+ const chunk=THREE.ShaderChunk;Object.assign(shader.uniforms,bevelCap);
+ shader.vertexShader=swap(swap(shader.vertexShader,'#include <common>','#include <common>\nvarying float vBevelFace; varying vec3 vBevelFlat;'),'#include <begin_vertex>','#include <begin_vertex>\n vBevelFace=clamp(-normal.z,0.0,1.0); vBevelFlat=normalMatrix*vec3(0.0,0.0,-1.0);');
+ let f=swap(shader.fragmentShader,'#include <common>','#include <common>\nvarying float vBevelFace; varying vec3 vBevelFlat; uniform float uBevelAttenuation,uBevelEnv,uBevelClearcoat,uBevelRoughness,uBevelSpecular,uBevelSeam; float bevelMix=0.0,bevelEnv=1.0;');
+ f=swap(f,'#include <clipping_planes_fragment>','bevelMix=smoothstep(0.0,1.0,vBevelFace)*smoothstep(0.25,0.6,dot(normalize(vBevelFlat),normalize(vViewPosition)));\n#ifdef USE_ENVMAP\n bevelEnv=mix(envMapIntensity,uBevelEnv,bevelMix);\n#endif\n#include <clipping_planes_fragment>');
+ f=swap(f,'vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive*(1.0-bevelMix);');
+ f=swap(f,'#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,uBevelRoughness,bevelMix);');
+ f=swap(f,'#include <envmap_physical_pars_fragment>',need(chunk.envmap_physical_pars_fragment,'envMapIntensity').replaceAll('envMapIntensity','bevelEnv'));
+ f=swap(f,'#include <lights_physical_fragment>',swap(swap(swap(chunk.lights_physical_fragment,'float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );','float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z )*(1.0-bevelMix);'),'material.clearcoat = clearcoat;','material.clearcoat = mix(clearcoat,uBevelClearcoat,bevelMix);'),'material.clearcoatRoughness = clearcoatRoughness;','material.clearcoatRoughness = mix(clearcoatRoughness,uBevelRoughness,bevelMix);'));
+ f=swap(f,'#include <lights_fragment_maps>','vec3 bevelEnvNormal=normalize(mix(normal,normalize(vBevelFlat),bevelMix));\n'+need(need(chunk.lights_fragment_maps,'geometryClearcoatNormal'),'geometryNormal').replaceAll('geometryClearcoatNormal','bevelEnvNormal').replaceAll('geometryNormal','bevelEnvNormal'));
+ const lit='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+ f=swap(f,'#include <lights_fragment_begin>','float bevelSeam=uBevelSeam*smoothstep(0.75,1.0,vBevelFace)*smoothstep(0.25,0.6,dot(normalize(vBevelFlat),normalize(vViewPosition)));\n'+need(chunk.lights_fragment_begin,lit).replaceAll(lit,`{ vec3 heldSpecular=reflectedLight.directSpecular,heldCoat=clearcoatSpecularDirect;
+  ${lit}
+  vec3 trueSpecular=reflectedLight.directSpecular-heldSpecular,trueCoat=clearcoatSpecularDirect-heldCoat;clearcoatSpecularDirect=heldCoat;
+  ReflectedLight faceLight=ReflectedLight(vec3(0.0),vec3(0.0),vec3(0.0),vec3(0.0));vec3 faceNormal=normalize(vBevelFlat);
+  RE_Direct( directLight, geometryPosition, faceNormal, geometryViewDir, faceNormal, material, faceLight );
+  reflectedLight.directSpecular=heldSpecular+mix(trueSpecular,faceLight.directSpecular*uBevelSpecular,bevelSeam);clearcoatSpecularDirect=heldCoat+mix(trueCoat,clearcoatSpecularDirect-heldCoat,bevelSeam); }`));
+ shader.fragmentShader=swap(f,'#include <transmission_fragment>',swap(chunk.transmission_fragment,'material.attenuationDistance = attenuationDistance;','material.attenuationDistance = mix(attenuationDistance,uBevelAttenuation,bevelMix);'));
+};
+glassBevel.customProgramCacheKey=()=>'otto-rear-bevel-blend-v5';
+// Depth cue for the clear layer: the engraved mark shades the bronze one layer thickness below it, offset along the light, so the mark reads as floating above the metal.
+bronze.onBeforeCompile=shader=>{
+ Object.assign(shader.uniforms,{uMark:{value:reverseProfile.texture},uMarkLight:{value:cutLightDirection}});
+ shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vMarkUV; varying vec3 vMarkLight; uniform vec3 uMarkLight;').replace('#include <begin_vertex>',`#include <begin_vertex>
+  vMarkUV=uv;
+  vMarkLight=vec3(dot(uMarkLight,normalize(modelMatrix[0].xyz)),dot(uMarkLight,normalize(modelMatrix[1].xyz)),-dot(uMarkLight,normalize(modelMatrix[2].xyz)));`);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vMarkUV; varying vec3 vMarkLight; uniform sampler2D uMark;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n if(gl_FrontFacing)metalnessFactor=0.6;').replace('#include <opaque_fragment>',`
+  vec3 markL=normalize(vMarkLight);
+  if(!gl_FrontFacing&&markL.z>0.05){
+   vec2 markAt=vMarkUV+markL.xy/max(markL.z,0.4)*${(L/1.49).toFixed(4)}/vec2(${W},${H});
+   vec2 markBlur=vec2(0.45)/vec2(${W},${H});
+   float markShade=0.4*texture2D(uMark,markAt).r+0.15*(texture2D(uMark,markAt+markBlur).r+texture2D(uMark,markAt-markBlur).r+texture2D(uMark,markAt+markBlur*vec2(1.0,-1.0)).r+texture2D(uMark,markAt+markBlur*vec2(-1.0,1.0)).r);
+   outgoingLight*=1.0-0.38*markShade;
+  }
+  #include <opaque_fragment>`);
+};
+bronze.customProgramCacheKey=()=>'otto-underlay-mark-shadow-v2';
+const plateInset=.8,plateThickness=.3;
+function coating(){
+ // Outline of the plate: the layer outline pulled in by plateInset, so clear amber runs around it. Back face first, then the rim down to the navy layer.
+ const a=W/2-plateInset,b=H/2-plateInset,r=R-plateInset,ring=[];for(let c=0;c<4;c++){const sx=[1,-1,-1,1][c],sy=[1,1,-1,-1][c];for(let i=0;i<12;i++){const ang=c*Math.PI/2+i*Math.PI/22;ring.push([sx*(a-r)+r*Math.cos(ang),sy*(b-r)+r*Math.sin(ang)])}}
+ const n=ring.length,back=-L/2-plateThickness,seat=-L/2-.012,pos=[0,0,back],idx=[];
+ for(const [x,y] of ring)pos.push(x,y,back);for(const [x,y] of ring)pos.push(x,y,back);for(const [x,y] of ring)pos.push(x,y,seat);
+ for(let j=0;j<n;j++){const k=(j+1)%n;idx.push(0,1+j,1+k,1+n+j,1+2*n+j,1+2*n+k,1+n+j,1+2*n+k,1+n+k)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const uv=[];for(let k=0;k<pos.length;k+=3)uv.push(pos[k]/W+.5,pos[k+1]/H+.5);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return new THREE.Mesh(g,bronze)}
+async function tile(name,detail=1024){const root=new THREE.Group();const spin=new THREE.Group();root.add(spin);const f=await face(name,detail);const layers=shells.map((g,i)=>{const group=new THREE.Group();const mats=i===0?[ivory,ivory,ivory]:i===1?[navy,navy,navy]:[glassBevel,glass,glass];group.add(new THREE.Mesh(g,mats));if(i===0)group.add(new THREE.Mesh(f.cap,f.material));if(i===2){group.add(coating());group.add(new THREE.Mesh(reverseCap,reverse))}spin.add(group);return group});const front=layers[0].children[1];root.setFace=async n=>{const f=await face(n,detail);front.geometry=f.cap;front.material=f.material;dirty=true};scene.add(root);return {root,spin,layers,front,setFace:root.setFace}}
+hero=await tile('Joker1');hero.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});stage.dataset.paintRoughness='0.114';stage.dataset.ivoryRoughness='0.267';stage.dataset.frontRecess=String(hero.front.geometry.userData.recess);stage.dataset.reverseRecess=String(reverseCap.userData.recess);stage.dataset.reverseFillet=String(reverseCap.userData.fillet);stage.dataset.reversePaint='none';stage.dataset.frontFillet=String(hero.front.geometry.userData.fillet);stage.dataset.cavitySamples='18';
+const others=[]; // No decorative objects in the hero.
+let fan=[hero],repeatFan=[],fanNames=[],fanLoad=null,fanFailed=false; const leadUUID=hero.root.uuid;
+const families=[['Flower','Flower1','Flower2'],['Wind','NorthWind','EastWind','SouthWind'],['Crak','1Crak','5Crak'],['Bam','1Bam','5Bam'],['Dot','1Dot','5Dot'],['Dragon','RedDragon','GreenDragon'],['Soap','SoapDragon']];
+// Let a frame paint between heavy steps, so scrolling stays live while the Set builds.
+const breathe=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,24)));
+async function prepareSet(){
+ if(fanLoad)return fanLoad;
+ fanLoad=(async()=>{
+  const {setPacked}=await import('./set-assets.js');
+  const bytes=Uint8Array.from(atob(setPacked),c=>c.charCodeAt(0));
+  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(globalThis.crypto?.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='0787f3505c27aee229edbb4083e314a27948de7794e221b7f7400617b901745f')throw Error('Set asset integrity check failed')}
+  Object.assign(art,JSON.parse(new TextDecoder().decode(raw)));
+  fanNames=[{family:'Joker',name:'Joker1'},...families.map(([family,...pool])=>({family,name:pool[Math.floor(Math.random()*pool.length)]}))];
+  hero.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});
+  for(const item of fanNames.slice(1)){const o=await tile(item.name,512);o.root.visible=false;o.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});fan.push(o);await breathe()}
+  await updateCollectionChoice();for(const original of fan){const root=original.root.clone(true),spin=root.children[0],layers=spin.children,front=layers[0].children[1];root.visible=false;scene.add(root);repeatFan.push({root,spin,layers,front});}
+  // Compile the Set's shaders and upload its textures now, off screen, so the first frame that shows the fan does not stall on them.
+  const waiting=[...fan.slice(1),...repeatFan].map(o=>o.root);waiting.forEach(r=>r.visible=true);const compiled=renderer.compileAsync?renderer.compileAsync(scene,cam):null;waiting.forEach(r=>r.visible=false);
+  try{await compiled}catch(e){console.warn(e)}
+  for(const o of fan.slice(1)){const m=o.front.material;for(const k of ['map','roughnessMap','clearcoatMap','specularIntensityMap'])if(m[k])renderer.initTexture(m[k]);await breathe()}
+  stage.dataset.setReady='true';dirty=true;
+ })().catch(e=>{fanFailed=true;stage.dataset.setReady='error';console.error(e);dirty=true});
+ return fanLoad;
+}
+// One circular rail in an oblique plane, not eight independent animations.
+const railD=new THREE.Vector3(.81,-.42,-.41).normalize();
+const railE=new THREE.Vector3(.42,.81,0).normalize();
+const railNormal=new THREE.Vector3().crossVectors(railD,railE).normalize();
+// Keep eight distinct families if the visitor changes the hero artwork.
+let choiceVersion=0;
+async function updateCollectionChoice(){
+ if(fan.length!==8)return;
+ const version=++choiceVersion,name='Joker1';
+ const family=name==='Joker1'?'Joker':name==='SoapDragon'?'Soap':name.endsWith('Wind')?'Wind':'Dragon';
+ const records=fanNames.map((r,i)=>i===0?{family,name}:r);
+ if(family!=='Joker'){const index=fanNames.findIndex((r,i)=>i>0&&r.family===family);if(index>0)records[index]={family:'Joker',name:'Joker1'}}
+ for(const r of records.slice(1))liveFaces.add(r.name+'@512');const faces=await Promise.all(records.slice(1).map(r=>face(r.name,512)));
+ if(version!==choiceVersion)return;
+ faces.forEach((f,i)=>{fan[i+1].front.geometry=f.cap;fan[i+1].front.material=f.material});
+ repeatFan.forEach((o,i)=>{o.front.geometry=fan[i].front.geometry;o.front.material=fan[i].front.material});stage.dataset.setFamilies=JSON.stringify(records);dirty=true;
+}
+// Desktop: the arc is raised or lowered so the tiles leave the left edge midway between the logo and the "02 / The Set" kicker. The centre line is aimed 3% of the view above that midpoint because the turned tiles hang lower than their centres. Measured once per stage size.
+const arcFit={key:'',lift:0};
+function arcLift(base,D,E,radius,hh){
+ const sw=stage.clientWidth,sh=stage.clientHeight,key=sw+'x'+sh;if(arcFit.key===key)return arcFit.lift;
+ const sr=stage.getBoundingClientRect(),logo=$('logo').getBoundingClientRect().bottom-sr.top,kicker=document.querySelector('#set-copy .kicker').getBoundingClientRect().top-sr.top,goal=(logo+kicker)/2-.03*sh;
+ cam.updateMatrixWorld();let lift=0;
+ for(let pass=0;pass<4;pass++){
+  let crossing=null,prev=null;
+  for(let t=-1.6;t<=1.6;t+=.01){
+   const v=base.clone().setY(base.y+lift).addScaledVector(D,radius*Math.sin(t)).addScaledVector(E,radius*Math.cos(t)).project(cam);
+   const x=(v.x+1)*sw/2,y=(1-v.y)*sh/2;
+   if(prev&&prev.x*x<=0){crossing=prev.y+(y-prev.y)*(0-prev.x)/(x-prev.x);break}
+   prev={x,y};
+  }
+  if(crossing===null)break;
+  lift+=(crossing-goal)/sh*hh;
+ }
+ arcFit.key=key;arcFit.lift=lift;return lift;
+}
+function placeSet(q,ww,hh,mobile){
+ // The followers reach their slots before the lead finishes joining; the rail is already moving.
+ // Accelerate into constant rail speed. Soap reaches the visible arc at the native sticky release (q=1).
+ const join=smooth(0,.14,q),arrival=smooth(0,.115,q),u=Math.max(0,q-.035),ramp=.105,travel=u<ramp?u*u/(2*ramp):u-ramp/2,phase=.25+(6.35-.25)/(.965-ramp/2)*travel;
+ const radius=ww*(mobile?2.20:1.40),interval=mobile?.145:.143;
+ const baseScale=mobile?Math.min(.62,ww*.335/28,hh*.30/39):Math.min(.83,ww*.195/28,hh*.36/39);
+ // Keep the entire visible mobile arc beneath the logo. Compact screens need a shallower diagonal.
+ const slope=stage.clientHeight/stage.clientWidth<1.95?.18:.26;
+ const D=mobile?new THREE.Vector3(.87,-slope,-.41).normalize():railD;
+ const E=mobile?new THREE.Vector3(slope,.87,0).normalize():railE;
+ const planeNormal=new THREE.Vector3().crossVectors(D,E).normalize();
+ const center=new THREE.Vector3(0,hh*(mobile?.10:-.08),4).addScaledVector(E,-radius);
+ if(!mobile)center.y+=arcLift(center,D,E,radius,hh);
+ const bounds=[],active=[];
+ cam.updateMatrixWorld();
+ const stream=fan.concat(repeatFan);const slotCount=stream.length;
+ for(let i=0;i<stream.length;i++){
+  const o=stream[i];const slot=i+Math.max(0,Math.ceil((phase-9-i)/slotCount))*slotCount;const theta=(slot-phase+(i===0?0:3.0*(1-arrival)))*interval;
+  const target=center.clone().addScaledVector(D,radius*Math.sin(theta)).addScaledVector(E,radius*Math.cos(theta));
+  const targetQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.34+.13*theta,-.48+.28*theta,.15+.18*theta));
+  if(i===0){if(q<=0)continue; o.root.position.lerp(target,join);o.root.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),join);o.spin.quaternion.slerp(targetQ,join)}else{o.root.position.copy(target);o.root.scale.setScalar(baseScale);o.spin.quaternion.copy(targetQ)}
+  o.layers.forEach(l=>l.position.set(0,0,0));
+  o.root.updateMatrixWorld(true);
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const xx of [-W/2,W/2])for(const yy of [-H/2,H/2])for(const zz of [-T/2,T/2]){
+   const v=o.spin.localToWorld(new THREE.Vector3(xx,yy,zz)).project(cam);
+   const px=(v.x+1)*stage.clientWidth/2,py=(1-v.y)*stage.clientHeight/2;
+   left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+  }
+  // Culling is outside the visible arc. No visible object switches orientation.
+  o.root.visible=(i===0?q>0:q>.001)&&Math.abs(theta)<1.35&&right>0&&left<stage.clientWidth&&bottom>0&&top<stage.clientHeight;
+  if(o.root.visible){bounds.push({i,familyIndex:i%8,slot,left,right,top,bottom,theta,z:o.root.position.z});active.push(o)}
+ }
+ const ordered=bounds.map((b,i)=>({b,o:active[i]})).sort((a,b)=>a.b.slot-b.b.slot);bounds.splice(0,bounds.length,...ordered.map(x=>x.b));active.splice(0,active.length,...ordered.map(x=>x.o));
+ let gap=999,overlap=0,clearance=999;
+ for(let i=1;i<bounds.length;i++){
+  const a=bounds[i-1],b=bounds[i],x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  gap=Math.min(gap,b.left-a.right);if(y>0)overlap=Math.max(overlap,x/Math.min(a.right-a.left,b.right-b.left));
+  // A separating plane along the first tile's face normal: positive = physically separated.
+  const A=active[i-1],B=active[i],n=new THREE.Vector3(0,0,1).applyQuaternion(A.spin.quaternion),inv=B.spin.quaternion.clone().invert(),local=n.clone().applyQuaternion(inv);
+  const extB=baseScale*(Math.abs(local.x)*W/2+Math.abs(local.y)*H/2+Math.abs(local.z)*T/2);
+  clearance=Math.min(clearance,Math.abs(B.root.position.clone().sub(A.root.position).dot(n))-baseScale*T/2-extB);
+ }
+ stage.dataset.setGap=String(gap);stage.dataset.setOverlap=String(overlap);stage.dataset.setClearance=String(clearance);
+ stage.dataset.setBounds=JSON.stringify(bounds);stage.dataset.logoBottom=String(document.querySelector('#logo').getBoundingClientRect().bottom-stage.getBoundingClientRect().top);
+ stage.dataset.setFacing=String(fan.every((o,i)=>(i===0&&join<1)||Math.abs(o.spin.rotation.y)<1.1&&Math.abs(o.spin.rotation.x)<.8));
+ stage.dataset.setOrbit=String(fan.every((o,i)=>(i===0&&join<1)||Math.abs(o.root.position.distanceTo(center)-radius)<.0001&&Math.abs(o.root.position.clone().sub(center).dot(planeNormal))<.0001));
+ stage.dataset.leadIdentity=String(fan[0]===hero&&hero.root.uuid===leadUUID);stage.dataset.join=String(join);stage.dataset.arrival=String(arrival);stage.dataset.orbitPhase=String(phase);stage.dataset.leadScale=String(hero.root.scale.x);stage.dataset.leadVisible=String(hero.root.visible);stage.dataset.orbitCleared=String(bounds.length===0);stage.dataset.soapVisible=String(bounds.some(b=>b.familyIndex===7));stage.dataset.loopVisible=String(bounds.some(b=>b.slot>=8));stage.dataset.poolCount=String(stream.length);stage.dataset.release=String(q>=1);stage.dataset.orbitVisible=String(bounds.length);
+ stage.dataset.setCount=String(fan.length);stage.dataset.setRecesses=JSON.stringify(fan.map(o=>o.front.geometry.userData.recess));stage.dataset.setIntact=String(fan.every(o=>o.layers.every(l=>l.position.lengthSq()<1e-12)));
+ stage.dataset.setProgress=String(Math.round(q*1000));
+ // One warm softbox direction follows the arc, producing genuine inter-object shadows.
+ const lightBlend=smooth(0,.20,q);keyLight.castShadow=q>.001;keyLight.position.set(-35-5*lightBlend,45-24*lightBlend,45-21*lightBlend);
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<700?48:37;cam.updateProjectionMatrix();$('labels').setAttribute('viewBox','0 0 '+w+' '+h);dirty=true}
+addEventListener('resize',resize);resize();
+// Desktop names and details, then the short phone names and details. The bronze line carries no measurement: its thickness is a render choice, not a factory figure.
+const names=[['Ivory acrylic','Engraved + paint-filled · 4.667 mm','Ivory','4.667 mm'],['Midnight navy','Solid acrylic · 4.667 mm','Navy','4.667 mm'],['Amber acrylic','Transparent acrylic · 4.667 mm','Amber','4.667 mm'],['Bronze underlay','Brushed bronze beneath the amber','Bronze','Underlay']];
+// Desktop: labels start 28 px right of the exploded tile's screen outline, never on it.
+function tileRight(projected){const box=new THREE.Box3().setFromObject(hero.spin);let right=-Infinity;for(let k=0;k<8;k++)right=Math.max(right,projected({localToWorld:v=>v},new THREE.Vector3(k&1?box.max.x:box.min.x,k&2?box.max.y:box.min.y,k&4?box.max.z:box.min.z)).x);return right}
+function labels(exp){const svg=$('labels');if(exp<.35){svg.innerHTML='';return}const w=stage.clientWidth,h=stage.clientHeight,mobile=w<700;hero.root.updateMatrixWorld(true);const projected=(o,vec)=>{const v=o.localToWorld(vec).project(cam);return {x:(v.x+1)*w/2,y:(1-v.y)*h/2}};
+const plate=hero.layers[2].children[1];if(!plate.geometry.boundingBox)plate.geometry.computeBoundingBox();const box=plate.geometry.boundingBox,mid=box.getCenter(new THREE.Vector3());
+const a=[...hero.layers.map((l,i)=>({...projected(l,new THREE.Vector3(W*.44,0,[L/2,0,-L/2][i])),i})),{...projected(plate,new THREE.Vector3(box.max.x*.8,mid.y-box.max.y*.6,mid.z)),i:3}];
+const fade=Math.min(1,(exp-.35)*2.5);let html='';
+if(mobile){const ty=h-62;a.forEach((v,j)=>{const tx=w*(.14+.24*j);html+='<g opacity="'+fade+'"><path d="M'+v.x+' '+v.y+' L'+tx+' '+(ty-8)+'"/><circle cx="'+v.x+'" cy="'+v.y+'" r="2"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+7)+'">'+names[v.i][2].toUpperCase()+'</text><text class="detail" text-anchor="middle" x="'+tx+'" y="'+(ty+20)+'">'+names[v.i][3]+'</text></g>'})}
+// Desktop: each label sits level with its point where it can, so the leader is one straight horizontal line; labels keep at least 46 px apart.
+else{a.sort((m,n)=>m.y-n.y);const tx=Math.min(w-230,Math.max(w*.73,tileRight(projected)+28));let prev=-Infinity;a.forEach(v=>{const ty=Math.max(v.y,prev+46);prev=ty;html+='<g opacity="'+fade+'"><path d="M'+v.x+' '+v.y+' L'+(tx-8)+' '+ty+'"/><circle cx="'+v.x+'" cy="'+v.y+'" r="2"/><text x="'+tx+'" y="'+(ty-4)+'">'+names[v.i][0].toUpperCase()+'</text><text class="detail" x="'+tx+'" y="'+(ty+12)+'">'+names[v.i][1]+'</text></g>'})}
+svg.innerHTML=html}
+let last=0;
+function frame(now){requestAnimationFrame(frame);if(document.hidden||stage.getBoundingClientRect().bottom<=0)return;if((reduced||stage.clientWidth<=700)&&!dirty)return;if(now-last<1000/45)return;last=now;dirty=false;const mobile=stage.clientWidth<=700,hh=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*75,ww=hh*cam.aspect;const t=reduced?0:now*.0003,exp=smooth(.24,.47,p)*(1-smooth(.59,.82,p)),isolate=smooth(.04,.28,p);const sh=stage.clientHeight,sr=stage.getBoundingClientRect(),top=document.querySelector('.copy').getBoundingClientRect().bottom-sr.top+15,bottom=sh-24-(18+58*smooth(.05,.65,exp)),room=Math.max(65,bottom-top);const cy=(top+bottom)/2;hero.root.position.set(mobile?0:.055*ww,mobile?(0.5-cy/sh)*hh:.055*hh+Math.sin(t)*.35,0);const size=mobile?Math.min(.77,room*hh/sh/(43+exp*19),ww/(40+exp*17)):.74;hero.root.scale.setScalar(size*(1-.10*exp));const opening=1-smooth(.02,.24,p);hero.spin.rotation.set(-.28+pitch-.36*exp-.54*opening,-.36+yaw+Math.PI*smooth(.76,1,p)-.18*exp-.27*opening,-.26-.12*exp-.08*opening);hero.layers.forEach((l,i)=>l.position.z=(1-i)*exp*11.8);hero.layers[2].children[1].position.z=exp*1.8;if(p>.35||q>0)prepareSet();hero.root.visible=true;stage.dataset.frontRecess=String(hero.front.geometry.userData.recess);placeSet(q,ww,hh,mobile);if(q>0&&!fanFailed&&fan.length!==8)status.textContent='Preparing the collection…';else if(q>0&&fanFailed)status.textContent='Collection artwork failed to load.';else status.textContent='';
+
+labels(q>0?0:exp);lightHero();renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
+renderer.render(scene,cam);
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-17-accessory-tray';sync();requestAnimationFrame(frame);
+// Build the Set while the visitor is still on the first screen, not in the middle of the scroll.
+(window.requestIdleCallback||(run=>setTimeout(run,900)))(()=>prepareSet(),{timeout:2500});
+// The stills are Blender renders shipped as images (tools/render-gathering); the 3D builder loads only where a page still holds a live canvas.
+if(document.querySelector('canvas.product-shot'))import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,releaseFaces,prepareSet,getFan:()=>fan,geos,art,markImage:markim,cutLightDirection,cutSpotPosition,bevelSeamMix,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
+}catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
+</script><script src="./cinema.js" defer></script><script type="module" src="./waitlist.js"></script><script type="module" src="./presale.js"></script>
+</body></html>
