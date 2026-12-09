@@ -90,7 +90,7 @@ if (!reduced) {
   const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');
   drive($('#c-table'), p => {
     disc.style.transform = `scale(${0.86 + 0.2 * ease(seg(p, 0, 0.8))})`; // slow overhead push-in; owner found rotation dizzying
-    const c = seg(p, 0.55, 0.75); copy.style.opacity = c; copy.style.transform = `translateY(${16 - 16 * c}px)`;
+    const c = seg(p, 0.55, 0.75); copy.style.opacity = c; disc.style.setProperty('--scrim', c); copy.style.transform = `translateY(${16 - 16 * c}px)`;
   });
 
   // Lazy images inside pinned scenes change layout once loaded.
