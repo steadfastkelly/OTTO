@@ -208,7 +208,7 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - First pass (plate inset .8 to .02 mm, still inside the amber) left an amber halo from above in Blender: light through the amber's 2 mm round-over exits the side before reaching the bronze. Owner then chose: bronze has the tile outline and 2 mm corners and is flush with the sides, "as if it's a thin fourth layer".
 - Built in `vignette-v4/index.html`: amber shell is `geo(-T/2,-L/2-plateThickness)`, `coating()` uses the full outline (`plateInset` 0) and its rim reaches the navy. Render values: bronze .3 mm, amber 4.367 mm; ivory and navy 4.667; tile 14 mm. Hero labels updated. Spec amended at the top.
 - Factory questions: bronze and amber thickness; whether a bronze layer can be exposed and polished at the edge without chipping, tarnishing or a visible bond line; how it is made (sheet, foil, PVD on the amber).
-- Blender stills with tiles to re-render: profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering.
+- Blender stills re-rendered 2026-12-09 with the four-layer tile, owner's option A (amber edge glow only on the upright sides, `sidesglow` in render_still.py): profile, reverse, family, package-pour, package-unboxing, package-knolling, gathering. Halo gone. Known: the face-down tile in the flat lay reads chocolate brown rather than amber from straight above, and the reverse close-up's centre reads salmon. Fixing either means closed amber solids for real absorption (option C).
 
 ## 2026-12-08 Type refresh (owner)
 - All eyebrows removed (section labels, "Before you go", the hero's "02 / THE SET"; its empty `.kicker` stays because the hero ring measures from it).
