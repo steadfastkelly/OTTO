@@ -309,6 +309,13 @@ h1,h2,h3,h1 *,h2 *,h3 *{font-family:Jost,Arial,sans-serif!important;font-weight:
 .lit .w{font:inherit!important}
 .site-footer .seat-again{font-size:var(--t-body)!important}
 .stat,.stat *{font-family:Jost,Arial,sans-serif!important;font-weight:300!important}
+/* The opening film (2026-12-09): a scroll-played Blender sequence, the frame held still while the lid opens. Static last frame without JS or motion. */
+.film{margin:clamp(24px,4vw,56px) 0}
+.film-stick{display:grid;place-items:center;overflow:hidden}
+.film-stick img{display:block;width:min(100%,calc(100svh*1.6));height:auto;aspect-ratio:1600/1000}
+.film.on{height:260vh;margin:0}
+.film.on .film-stick{position:sticky;top:0;height:100svh}
+@media (max-width:700px){.film.on{height:180vh}.film-stick img{width:100%;height:55svh;aspect-ratio:auto;object-fit:cover;object-position:47% 50%}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -330,6 +337,7 @@ h1,h2,h3,h1 *,h2 *,h3 *{font-family:Jost,Arial,sans-serif!important;font-weight:
  </ul></section>
  <section id="presentation" class="ivory" aria-labelledby="presentation-title">
  <div class="band-head"><h2 id="presentation-title" class="rise">The first impression.</h2><p class="intro lit">Midnight navy, a quiet impression of the Otto mark, and a place for every piece.</p></div>
+ <div class="film" id="film"><div class="film-stick"><img class="product-shot" data-shot="package-opening" src="renders/opening/f47-1600.webp" width="1600" height="1000" decoding="async" alt="Concept film: the navy box opens on its rear hinge to show the tweed tile pouch folded flat on the tray"></div></div>
  <div class="bento">
   <figure class="b-half unveil"><div class="b-media"><img class="product-shot" data-shot="package-unboxing" src="renders/package-unboxing-800.webp" srcset="renders/package-unboxing-800.webp 800w, renders/package-unboxing.webp 1600w" sizes="(max-width:700px) 100vw, 44vw" width="800" height="600" loading="lazy" decoding="async" alt="Concept for the open presentation box with two packs of tiles in charcoal foam, the lift-out tray beside it and the dice pouch and dice in front"></div><figcaption><strong>The opening.</strong> A lift-out tray over four packs of 40 in fitted charcoal foam.</figcaption></figure>
   <figure class="b-half b-paper unveil"><div class="b-media"><img class="product-shot" data-shot="guide-card" src="renders/guide-card.webp" width="1400" height="1000" loading="lazy" decoding="async" sizes="(max-width:700px) 100vw, 44vw" alt="The ivory tile key card: every tile family in rows, Dots, Bams, Craks, Flowers and Winds, with the Dragons, Jokers and the Otto mark"></div><figcaption><strong>The tile key.</strong> Four ivory cards in the guide sleeve, one for each seat.</figcaption></figure>
