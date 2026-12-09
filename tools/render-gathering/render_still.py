@@ -1,10 +1,17 @@
 # Photographic Cycles render of one of the page's 3D stills from export.js (geometry, placement, camera and approved artwork unchanged).
 # Usage: blender -b -P render_still.py -- scene.glb scene.json out.png scale samples exposure [frames open first]
-# With frames, out holds {f} (frame number) and the object named 'lid' swings on its rear hinge from 0 to open radians, eased, over frames numbered from first.
+#    or: ... exposure film.json scene camera [first last]   (the unboxing film: out holds {f}; see film.json)
+# A film scene stands on the page's ivory with no backdrop: the floor only catches shadow, the film is transparent, and one large soft light hangs
+# overhead (owner, 2026-12-09). Each named piece moves by its keys in film.json, eased between keys; the camera follows its own keys.
+# Beside the frames it writes where each labelled piece sits on screen, frame by frame, for the page's labels.
 # The page's lights come over as they are (direction, colour, strength); Cycles adds what the browser fakes: soft shadows, bounce light, light through the amber.
 import bpy,sys,json,math
 from mathutils import Vector
 a=sys.argv[sys.argv.index('--')+1:];glb,meta,out,scale,samples,exposure=a[0],json.load(open(a[1])),a[2],float(a[3]),int(a[4]),float(a[5])
+film=None
+if len(a)>6:
+    film=json.load(open(a[6]))['scenes'][a[7]];film['cam']=film['camera'][a[8]];film['who']=a[8]
+    film['range']=(int(a[9]),int(a[10])) if len(a)>10 else (0,film['frames']-1)
 import struct,tempfile,os
 # Blender's importer drops EXT_materials_bump (the lid's blind mark, the soft-touch and foam texture), so name the materials,
 # import, then wire each bump map in by hand.
@@ -98,8 +105,8 @@ for m in bpy.data.materials:
     elif kind=='velvet':relief(nt,p,'ShaderNodeTexNoise',3000,.06,.0001);p.inputs['Roughness'].default_value=.9;p.inputs['Sheen Weight'].default_value=1;p.inputs['Sheen Roughness'].default_value=.35
     elif kind=='steel':relief(nt,p,'ShaderNodeTexNoise',60,.08,.00005,(1,40,1));p.inputs['Anisotropic'].default_value=.6   # brushing in one direction
 amb=0
-win=meta.get('window')
-for l in ([] if win else meta['lights']):
+win=None if film else meta.get('window')
+for l in ([] if win or film else meta['lights']):
     if l['type']=='AmbientLight':amb+=l['intensity'];continue
     d=(Vector(l['position'])-Vector(l['target'])).normalized()
     s=bpy.data.lights.new('key','SUN');s.energy=l['intensity']*1.0;s.color=lin(hexcol(l['color']));s.angle=math.radians(4)
@@ -121,13 +128,68 @@ sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=10;sc.cycles.transparent
 r.resolution_x=round(meta['width']*scale);r.resolution_y=round(meta['height']*scale);r.resolution_percentage=100
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=exposure
 r.image_settings.file_format='PNG'
-if len(a)>6:
-    frames,opened,first=int(a[6]),float(a[7]),int(a[8]) if len(a)>8 else 0
-    from mathutils import Matrix
-    lid=bpy.data.objects['lid'];bpy.context.view_layer.update();rest=lid.matrix_world.copy();pivot=rest.to_translation();axis=(rest.to_3x3()@Vector((1,0,0))).normalized()
-    r.use_persistent_data=True
-    for f in range(first,frames):
-        t=f/(frames-1);e=.5-.5*math.cos(math.pi*t)   # eased like a hand on a magnetic lid: slow off the catch, slow to rest
-        lid.matrix_world=Matrix.Translation(pivot)@Matrix.Rotation(opened*e,4,axis)@Matrix.Translation(-pivot)@rest
-        r.filepath=out.format(f=f);bpy.ops.render.render(write_still=True)
-else:r.filepath=out;bpy.ops.render.render(write_still=True)
+if not film:r.filepath=out;bpy.ops.render.render(write_still=True);sys.exit(0)
+from mathutils import Matrix
+def mm(v):return Vector(v)*.001
+bpy.context.view_layer.update()
+def inside(ch,o,skip):   # is ch under another moving piece (between it and o)?
+    while ch is not o:
+        if ch in skip:return True
+        ch=ch.parent
+    return False
+def centre(o,skip=()):
+    c=[o.matrix_world@Vector(v) for v in o.bound_box] if o.type=='MESH' else []
+    for ch in o.children_recursive:
+        if ch.type=='MESH' and not inside(ch,o,skip):c+=[ch.matrix_world@Vector(v) for v in ch.bound_box]
+    return sum(c,Vector())/len(c) if c else o.matrix_world.to_translation()
+# The stage: a shadow-catching floor, a transparent film over the page's ivory, ivory bounce light, one soft light overhead.
+def wd(o):
+    c=[o.matrix_world@Vector(v) for v in o.bound_box];return (max(p.x for p in c)-min(p.x for p in c))*(max(p.y for p in c)-min(p.y for p in c))
+floor=max((o for o in sc.objects if o.type=='MESH'),key=wd);floor.is_shadow_catcher=True;floor.visible_glossy=floor.visible_diffuse=False;   # metal reflects the page's ivory, not the floor's own colour
+r.film_transparent=True;r.image_settings.color_mode='RGBA'
+amb_bg.inputs['Color'].default_value=(*lin(hexcol(0xf5eddf)),1);amb_bg.inputs['Strength'].default_value=film.get('bounce',.9)
+lt=film['light'];pos,tg=mm(lt['at']),mm(lt['to'])
+L=bpy.data.lights.new('overhead','AREA');L.shape='SQUARE';L.size=lt.get('size',1200)*.001;L.energy=lt.get('power',60)*(pos-tg).length**2;L.color=(1,.97,.92)
+o=bpy.data.objects.new('overhead',L);sc.collection.objects.link(o);o.location=pos;o.rotation_euler=(pos-tg).to_track_quat('Z','Y').to_euler()
+# Brushed metal needs a brushing direction: without one, a face standing upright streaks dark. Brush along each mesh's own UV.
+for m in bpy.data.materials:
+    p=m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
+    if p and p.inputs['Anisotropic'].default_value>0 and not p.inputs['Tangent'].links:
+        tg=m.node_tree.nodes.new('ShaderNodeTangent');tg.direction_type='UV_MAP';m.node_tree.links.new(tg.outputs[0],p.inputs['Tangent'])
+cam.parent=None;cam.scale=(1,1,1)   # the camera follows film.json in world space, not the imported root's
+for fl in film.get('flags',[]):   # a photographer's black card, seen only in reflections, so polished metal carries a dark sweep
+    fp,ft=mm(fl['at']),mm(fl['to']);bpy.ops.mesh.primitive_plane_add(size=fl['size']*.001,location=fp);pl=bpy.context.object
+    pl.rotation_mode='QUATERNION';pl.rotation_quaternion=(ft-fp).to_track_quat('Z','Y');pl.visible_camera=pl.visible_shadow=pl.visible_diffuse=False
+    fm=bpy.data.materials.new('flag');fm.use_nodes=True;fb=fm.node_tree.nodes['Principled BSDF'];fb.inputs['Base Color'].default_value=(.01,.01,.012,1);fb.inputs['Roughness'].default_value=1;pl.data.materials.append(fm)
+cd=film['cam'];r.resolution_x=round(cd['size'][0]*scale);r.resolution_y=round(cd['size'][1]*scale)
+cam.data.sensor_fit='VERTICAL';cam.data.angle=math.radians(cd['fov'])
+cam.data.dof.use_dof=bool(cd.get('fstop'));cam.data.dof.aperture_fstop=cd.get('fstop') or 8
+# Pieces: each named piece is freed from its parent where it stands, so every one moves on its own keys.
+specs={**film.get('actors',{}),**film.get(film['who']+'_actors',{})};named={bpy.data.objects[n] for n in specs}
+acts={n:(bpy.data.objects[n],bpy.data.objects[n].matrix_world.copy(),bpy.data.objects[n].matrix_world.to_translation() if v.get('pivot')=='origin' else centre(bpy.data.objects[n],named),v['keys']) for n,v in specs.items()}
+for ob,rest,pc,keys in acts.values():ob.parent=None;ob.matrix_world=rest
+if os.environ.get('CENTRES'):print('CENTRES',json.dumps({n:[round(v*1000,1) for v in pc] for n,(ob,rest,pc,k) in acts.items()}))
+def ease(keys,f):
+    keys=[k+[0]*(7-len(k)) if not isinstance(k[1],list) else k for k in keys]   # short keys mean no turn
+    if f<=keys[0][0]:return keys[0][1:]
+    for k0,k1 in zip(keys,keys[1:]):
+        if f<=k1[0]:
+            t=(f-k0[0])/(k1[0]-k0[0]);e=.5-.5*math.cos(math.pi*t);return [u+(v-u)*e if not isinstance(u,list) else [p+(q-p)*e for p,q in zip(u,v)] for u,v in zip(k0[1:],k1[1:])]
+    return keys[-1][1:]
+os.makedirs(os.path.dirname(out) or '.',exist_ok=True)
+labels=film.get('labels',[]);track={}
+try:track=json.load(open(out.split('{f')[0]+'anchors.json'))
+except Exception:pass
+r.use_persistent_data=True
+for f in range(film['range'][0],film['range'][1]+1):
+    for name,(ob,rest,pc,keys) in acts.items():
+        dx,dy,dz,rx,ry,rz=(ease(keys,f)+[0,0,0])[:6];R=(Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X'))
+        ob.matrix_world=Matrix.Translation(pc+mm((dx,dy,dz)))@R@Matrix.Translation(-pc)@rest
+    p,t=ease(cd['keys'],f)[:2];cam.location=mm(p);cam.rotation_mode='QUATERNION';cam.rotation_quaternion=(mm(t)-mm(p)).to_track_quat('-Z','Y')
+    bpy.context.view_layer.update()
+    if cd.get('focus'):cam.data.dof.focus_distance=(centre(bpy.data.objects[cd['focus']])-cam.location).length
+    from bpy_extras.object_utils import world_to_camera_view
+    track[str(f)]={n:[round(v,4) for v in (lambda q:(q.x,1-q.y))(world_to_camera_view(sc,cam,centre(bpy.data.objects[n],named)))] for n in labels}
+    if os.environ.get('ANCHORS_ONLY'):continue
+    r.filepath=out.format(f=f);bpy.ops.render.render(write_still=True)
+json.dump(track,open(out.split('{f')[0]+'anchors.json','w'))
