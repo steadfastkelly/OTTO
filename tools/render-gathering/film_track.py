@@ -42,9 +42,12 @@ A = {'frames': 192, 'bounce': .6, 'light': {'at': [-350, -450, 1500], 'to': [0, 
      'actors': {}, 'desktop_actors': desk, 'phone_actors': phone,
      'labels': ['box', 'lid', 'tilepouch', 'tray', 'sleeve', 'shuffler1', 'dicepouch', 'rod1', 'dealer', 'pack1', 'pack3']}
 B = {'frames': 72, 'bounce': .8, 'light': {'at': [-140, -200, 280], 'to': [0, 0, 24], 'size': 320, 'power': 40},
-     'flags': [{'at': [130, -90, 40], 'to': [0, 0, 22], 'size': 220}, {'at': [-60, 120, 160], 'to': [0, 0, 22], 'size': 200}],
-     'camera': {'desktop': {'size': [1600, 1000], 'fov': 22, 'fstop': 2.8, 'focus': 'dealer', 'keys': cam((0, (-30, -112, 38), (0, 0, 26)), (71, (30, -112, 38), (0, 0, 26)))},
-                'phone': {'size': [1000, 1250], 'fov': 24, 'fstop': 2.8, 'focus': 'dealer', 'keys': cam((0, (-20, -100, 36), (0, 0, 26)), (71, (20, -100, 36), (0, 0, 26)))}},
+     # The tile's faces reflect what is around the camera: a dark card behind it, a softbox strip up and to the right, so the bronze reads as metal.
+     'flags': [{'at': [0, -420, 30], 'to': [0, 0, 24], 'size': 500}, {'at': [220, -260, 200], 'to': [0, 0, 24], 'size': 160, 'glow': 25},
+               {'at': [-260, -200, 60], 'to': [0, 0, 24], 'size': 120, 'glow': 10}],
+     'polish': .16,
+     'camera': {'desktop': {'size': [1600, 1000], 'fov': 22, 'fstop': 8, 'focus': 'dealer', 'keys': cam((0, (-30, -112, 38), (0, 0, 26)), (71, (30, -112, 38), (0, 0, 26)))},
+                'phone': {'size': [1000, 1250], 'fov': 24, 'fstop': 8, 'focus': 'dealer', 'keys': cam((0, (-20, -100, 36), (0, 0, 26)), (71, (20, -100, 36), (0, 0, 26)))}},
      'actors': {'dealer': {'keys': [[0, 0, 0, 22, math.pi / 2, 0, 0], [71, 0, 0, 22, math.pi / 2, 0, 2 * math.pi]]}}, 'labels': ['dealer']}
 C = {'frames': 48, 'light': {'at': [-400, -350, 2300], 'to': [20, 38, 0], 'size': 2200, 'power': 55},
      'camera': {'desktop': {'size': [1600, 1000], 'fov': 25, 'keys': cam((0, (20, -900, 1800), (20, 20, 0)), (47, (20, 8, 2350), (20, 20, 0)))},

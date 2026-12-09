@@ -161,6 +161,11 @@ for fl in film.get('flags',[]):   # a photographer's black card, seen only in re
     fp,ft=mm(fl['at']),mm(fl['to']);bpy.ops.mesh.primitive_plane_add(size=fl['size']*.001,location=fp);pl=bpy.context.object
     pl.rotation_mode='QUATERNION';pl.rotation_quaternion=(ft-fp).to_track_quat('Z','Y');pl.visible_camera=pl.visible_shadow=pl.visible_diffuse=False
     fm=bpy.data.materials.new('flag');fm.use_nodes=True;fb=fm.node_tree.nodes['Principled BSDF'];fb.inputs['Base Color'].default_value=(.01,.01,.012,1);fb.inputs['Roughness'].default_value=1;pl.data.materials.append(fm)
+    if fl.get('glow'):   # a softbox strip instead: seen only as a highlight, so metal shows a bright sweep as it turns
+        pl.visible_glossy=True;fb.inputs['Emission Color'].default_value=(1,.97,.92,1);fb.inputs['Emission Strength'].default_value=fl['glow']
+for m in bpy.data.materials:   # a film scene may polish the metal for its close-up (the exporter renames materials, so go by metalness)
+    pb=m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
+    if film.get('polish') and pb and pb.inputs['Metallic'].default_value>.5:pb.inputs['Roughness'].default_value=film['polish'];pb.inputs['Anisotropic'].default_value=.3
 cd=film['cam'];r.resolution_x=round(cd['size'][0]*scale);r.resolution_y=round(cd['size'][1]*scale)
 cam.data.sensor_fit='VERTICAL';cam.data.angle=math.radians(cd['fov'])
 cam.data.dof.use_dof=bool(cd.get('fstop'));cam.data.dof.aperture_fstop=cd.get('fstop') or 8
