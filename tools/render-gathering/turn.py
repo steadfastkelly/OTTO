@@ -67,7 +67,7 @@ base_rot = pivot.matrix_world.copy()
 
 # Remove the page's lights; one moving key, a faint fill, a dark seamless ground.
 for o in [o for o in sc.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
-key = bpy.data.lights.new('key', 'AREA'); key.shape = 'DISK'; key.size = 0.07; key.energy = 6; key.color = (1, .95, .88)
+key = bpy.data.lights.new('key', 'AREA'); key.shape = 'DISK'; key.size = float(os.environ.get('TURN_KEY_SIZE', 0.07)); key.energy = float(os.environ.get('TURN_KEY_W', 6)); key.color = (1, .95, .88)
 K = bpy.data.objects.new('key', key); sc.collection.objects.link(K)
 fill = bpy.data.lights.new('fill', 'AREA'); fill.size = 0.4; fill.energy = .5; fill.color = (.78, .84, 1)
 F = bpy.data.objects.new('fill', fill); sc.collection.objects.link(F); F.location = (0, -0.35, 0.05); F.rotation_euler = (Vector((0, 0, ext_up)) - F.location).to_track_quat('-Z', 'Y').to_euler()

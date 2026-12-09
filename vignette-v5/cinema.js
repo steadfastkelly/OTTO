@@ -20,40 +20,52 @@ function drive(scene, apply) {
 }
 
 if (!reduced) {
-  // 1. Statement
-  const words = $$('#c-say .w');
-  drive($('#c-say'), p => words.forEach((w, i) => w.classList.toggle('on', p > (i / words.length) * 0.85)));
-
-  // 2. The turn. 72 frames: 0 front, 36 edge, 71 back. Scroll holds on each face, then turns.
+  // 1+2. One stage. The statement lights up word by word, steps aside, then the tile slides in from the right
+  // and turns: front, edge, back, each with a hold. 72 frames: 0 front, 36 edge, 71 back.
   const turn = $('#c-turn'), cv = $('#c-turn canvas'), cx = cv.getContext('2d'), faces = $$('#c-turn .faces li');
-  const N = 72, size = innerWidth <= 860 ? 960 : 1440, frames = new Array(N); let want = 0, shown = -1, fi2 = -1;
+  const say = $('#c-turn .say'), words = $$('#c-turn .w');
+  const N = 72, size = innerWidth <= 860 ? 960 : 1440, frames = new Array(N); let want = 0, dx = 1, dy = 0, fade = 0, fi2 = -1, key = '';
   const src = i => `renders/turn/${size}/f${String(i).padStart(3, '0')}.webp`;
   const draw = () => {
     let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;  // nearest loaded frame at or below
-    const im = frames[i]; if (!im || !im.complete || i === shown && cv.dataset.w == cv.clientWidth) return;
-    shown = i; const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio); cv.dataset.w = cv.clientWidth;
-    const iw = im.naturalWidth, ih = im.naturalHeight;
-    if (h > w) {  // portrait: cover would blow the tile up, so show the frame wider than the screen, set high, over a ground continued from its own edges
-      const k = w / iw * 1.6, dh = ih * k, y = h * 0.42 - dh / 2, g = { addColorStop() {} };
-      cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h); cx.drawImage(im, (w - iw * k) / 2, y, iw * k, dh);
-      // blend the frame's bottom edge into the floor colour of its corners (#2c3242), which then runs to the bottom of the screen
-      const y0 = y + dh * 0.7, y1 = y + dh; g.addColorStop(0, '#2c324200'); g.addColorStop(1, '#2c3242');
-      const fade = cx.createLinearGradient(0, y0, 0, y1); fade.addColorStop(0, '#2c324200'); fade.addColorStop(1, '#2c3242');
-      cx.fillStyle = fade; cx.fillRect(0, y0, w, y1 - y0 + 1); cx.fillStyle = '#2c3242'; cx.fillRect(0, y1, w, h - y1);
-    } else { const k = Math.max(w / iw, h / ih); cx.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); }
+    const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
+    const k2 = [i, dx.toFixed(4), dy.toFixed(4), fade.toFixed(3), cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
+    const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
+    const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
+    const k = portrait ? w / iw * 1.6 : Math.max(w / iw, h / ih), dw = iw * k, dh = ih * k;
+    const x = (w - dw) / 2 + dx * w, y = (portrait ? h * 0.42 - dh / 2 : (h - dh) / 2) + dy * h;
+    // The stage: the frame's own edge columns stretched across the screen, so the frame has no visible border as it slides.
+    cx.drawImage(im, 0, 0, 1, ih, 0, y, w, dh); if (x + dw < w) cx.drawImage(im, iw - 1, 0, 1, ih, x + dw - 1, y, w - x - dw + 1, dh);
+    cx.drawImage(im, x, y, dw, dh);
+    const top = cx.getImageData(Math.round(w / 2), Math.max(0, Math.round(y) + 1), 1, 1).data;  // continue the ground above and below the frame
+    if (y > 0) { cx.fillStyle = `rgb(${top[0]},${top[1]},${top[2]})`; cx.fillRect(0, 0, w, y + 1); }
+    if (y + dh < h) { const g = cx.createLinearGradient(0, y + dh * 0.72, 0, y + dh); g.addColorStop(0, '#2c324200'); g.addColorStop(1, '#2c3242');
+      cx.fillStyle = g; cx.fillRect(0, y + dh * 0.72, w, dh * 0.28 + 1); cx.fillStyle = '#2c3242'; cx.fillRect(0, y + dh, w, h - y - dh); }
+    cv.style.opacity = 1 - fade;
   };
-  const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) draw(); }; im.src = src(i); frames[i] = im; };
+  const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
   new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
     [0, 36, 71].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(turn);
   const sm = t => t * t * (3 - 2 * t);
-  // progress -> frame: hold front, turn to edge, hold edge, turn to back, hold back
-  const map = p => p < .18 ? 0 : p < .4 ? 36 * sm(seg(p, .18, .4)) : p < .58 ? 36 : p < .8 ? 36 + 35 * sm(seg(p, .58, .8)) : 71;
+  // progress -> frame: front until .42, turn to edge, hold, turn to back, hold
+  const map = p => p < .42 ? 0 : p < .58 ? 36 * sm(seg(p, .42, .58)) : p < .66 ? 36 : p < .82 ? 36 + 35 * sm(seg(p, .66, .82)) : 71;
+  let box = null; const measure = () => { const t = say.style.transform; say.style.transform = 'none'; box = { w: say.offsetWidth, h: say.offsetHeight }; say.style.transform = t; };
   drive(turn, p => {
+    words.forEach((w, i) => w.classList.toggle('on', p > (i / words.length) * 0.12));
+    if (!box) measure();
+    const W = innerWidth, H = innerHeight, phone = W <= 860 || H > W, m = ease(seg(p, .14, .3));
+    const s = 1 - (phone ? .45 : .38) * m;
+    const x0 = (W - box.w) / 2, y0 = (H - box.h) / 2;
+    const x1 = phone ? (W - box.w * s) / 2 : W * .06, y1 = phone ? H * .07 : H * .5 - box.h * s - 24;
+    say.style.transform = `translate(${x0 + (x1 - x0) * m}px,${y0 + (y1 - y0) * m}px) scale(${s})`;
+    dx = 1.05 * (1 - ease(seg(p, .16, .36)));                // slides in from the right
+    dy = 0.08 * sm(seg(p, .93, 1)); fade = sm(seg(p, .93, 1));  // then settles down into the next section
     want = Math.round(map(p)); load(want); draw();
-    const f = p < .3 ? 0 : p < .7 ? 1 : 2;
+    say.style.opacity = 1 - fade;
+    const f = p < .3 ? -1 : p < .5 ? 0 : p < .74 ? 1 : p < .95 ? 2 : -1;
     if (f !== fi2) { fi2 = f; faces.forEach((li, i) => li.classList.toggle('on', i === f)); }
   });
-  addEventListener('resize', () => { shown = -1; draw(); });
+  addEventListener('resize', () => { box = null; key = ''; draw(); });
 
   // 3. (layers list merged into the turn above)
   // 4. Numbers count up once

@@ -9,17 +9,16 @@
 
 /* 1. Statement: the words light up as you scroll */
 #end{background:#0c101a!important;color:#f5eddf!important}
-#c-say{height:200svh}
-#c-say .say{max-width:14ch;text-align:center;padding:0 6%;margin:0}
-#c-say .w{opacity:.14;transition:opacity .6s var(--ease-out)}
-#c-say .w.on{opacity:1}
-#c-say em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;color:#d5a896}
-
-/* 2. The turn: one tile, front to edge to back, the key light sweeping right to left (Blender frame sequence, renders/turn/). */
-#c-turn{height:420svh;background:#03040a}
+/* 1+2. One stage: the statement lights up, steps aside, and the tile slides in from the right and turns. */
+#c-turn{height:600svh}
+#c-turn .pin{background:#1a2137}
+#c-turn .say{position:absolute;left:0;top:0;z-index:2;max-width:14ch;margin:0;transform-origin:0 0;will-change:transform}
+#c-turn .w{opacity:.14;transition:opacity .6s var(--ease-out)}
+#c-turn .w.on{opacity:1}
+#c-turn .say em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;color:#d5a896}
 #c-turn canvas,#c-turn .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #c-turn .still{opacity:0}
-#c-turn .faces{list-style:none;margin:0;padding:0;position:absolute;left:6%;top:50%;transform:translateY(-50%);display:grid;width:min(30ch,30vw)}
+#c-turn .faces{list-style:none;margin:0;padding:0;position:absolute;left:6%;top:50%;display:grid;width:min(30ch,30vw)}
 #c-turn .faces li{grid-area:1/1;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
 #c-turn .faces li.on{opacity:1;transform:none}
 #c-turn h3{margin:0;font-weight:400;font-family:'Poiret One',Jost,sans-serif;color:#f5eddf}
@@ -86,7 +85,9 @@
 @media(prefers-reduced-motion:reduce){
  .cine .scene{height:auto!important}
  .cine .pin{position:relative;height:auto;padding:12svh 0;overflow:visible}
- #c-say .w{opacity:1}
+ #c-turn .w{opacity:1}
+ #c-turn .say{position:relative;transform:none;margin:0 auto;padding:56px 6% 24px;text-align:center}
+ #c-turn{height:auto}
  #c-turn canvas{display:none}
  #c-turn .still{position:relative;opacity:1;height:auto}
  #c-turn .faces{position:relative;top:auto;bottom:auto;transform:none;width:auto;gap:18px;padding:0 6%}
