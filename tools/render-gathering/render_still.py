@@ -123,7 +123,14 @@ nt.links.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);nt.links.new(amb_bg.outp
 cam=next(o for o in sc.objects if o.type=='CAMERA');cam.data.sensor_fit='VERTICAL';cam.data.angle=math.radians(meta['fov']);cam.data.clip_start=.002;cam.data.clip_end=30;sc.camera=cam
 if meta.get('focus') and meta.get('fstop'):   # a photographer's depth of field: focus in the page's millimetres, a real f-stop at real scale
     cam.data.dof.use_dof=True;cam.data.dof.focus_distance=meta['focus']*.001;cam.data.dof.aperture_fstop=meta['fstop']
-r=sc.render;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;sc.cycles.use_denoising=True;sc.cycles.denoiser='OPENIMAGEDENOISE'
+r=sc.render;r.engine='CYCLES';sc.cycles.device='CPU'
+if os.environ.get('GPU'):   # GPU=METAL on a Mac (CUDA, OPTIX or HIP elsewhere): same images, rendered on the graphics chip
+    try:
+        cp=bpy.context.preferences.addons['cycles'].preferences;cp.compute_device_type=os.environ['GPU'];cp.get_devices()
+        for dv in cp.devices:dv.use=True
+        sc.cycles.device='GPU'
+    except TypeError:print('GPU',os.environ['GPU'],'not available here: rendering on the CPU')
+sc.cycles.samples=samples;sc.cycles.use_denoising=True;sc.cycles.denoiser='OPENIMAGEDENOISE'
 sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=10;sc.cycles.transparent_max_bounces=10;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False
 r.resolution_x=round(meta['width']*scale);r.resolution_y=round(meta['height']*scale);r.resolution_percentage=100
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=exposure
