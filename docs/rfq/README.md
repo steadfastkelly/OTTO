@@ -1,6 +1,6 @@
 # Request for quotation: OTTO Mahjong "Vignette" American Mahjong set
 
-Version 2, 7 December 2026. Status: draft for the owner to send. Nothing here has been sent to any factory.
+Version 2.1, 9 December 2026. Status: approved by the owner to send. Nothing here has been sent to any factory yet.
 
 ## 1. What we need from you
 
@@ -12,7 +12,7 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 | Price basis | EXW and FOB, in USD, per set |
 | Options to price | A, B and C in section 5, each priced separately |
 | Sample | One full pre-production sample of Option A, plus cost and time |
-| Reply by | [date, owner to fill] |
+| Reply by | Tuesday 22 December 2026 |
 
 ## 2. The tile
 
@@ -40,7 +40,7 @@ Drawing: `tile-section.svg` in this folder. Source: `handoff/OTTO_Tile_Rendering
 | Seam between 2 and 3 | Thin reflective bronze coating. Not a fourth layer. | #ac7352 |
 | 3, back | Amber acrylic, transparent, polished. The bronze is seen through it. | transparent amber, about #eb9a45 |
 
-Hex colours are screen references. Pantone references to follow.
+Hex colours are screen references. Please send physical chips of your closest stock acrylic in ivory, navy and transparent amber with your quote. We will choose against the chips. Tell us the price difference if a custom-matched colour is needed.
 
 **Front artwork.**
 
@@ -51,7 +51,7 @@ Hex colours are screen references. Pantone references to follow.
 | Top and bottom margin | 3.8155 mm (0.150 in) each |
 | Artwork width | Follows each file's own proportions. Never stretch. |
 | Safe area | 17.225 × 26.75 mm (0.678 × 1.053 in). No engraving closer than 2.5 mm (0.098 in) to the edge. |
-| Paint colours | Navy #171839, bronze #a56e54, green #31633d. A few files also contain white; we will confirm if white is painted. |
+| Paint colours | Navy #171839, bronze #a56e54, green #31633d. White is not painted. Treat any white in the files as unfilled. |
 | Dragon frames | Red, Green and Soap have a frame with 1.5 mm (0.059 in) outer corners. This is in the files. Do not change it. |
 | Artwork changes | None. No redrawing, font change, resizing of symbols or recolouring. |
 
@@ -89,14 +89,16 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 | Box | Rigid, magnetic closure, rear hinge. 409 × 213 × 75 mm (16.10 × 8.39 × 2.95 in). Navy soft-touch wrap. Front flap 45 mm (1.77 in). Logo debossed with no foil or ink. One line of text printed inside the lid. |
 | Base insert | Charcoal foam. Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in), two packs per well. Finger notches 25 mm (0.98 in) wide on the rear edge only. |
 | Lift-out tray | 25 mm (0.98 in) deep, charcoal foam, cut-outs for the items below |
-| Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds 5 × 7 in cards |
+| Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds four ivory 5 × 7 in tile-key cards, printed both sides (proofs in `docs/packaging/guide-card/`) |
 | Shufflers | Four, one per seat, navy acrylic, 177.8 × 127 mm (7 × 5 in), about 2.5 mm thick, card slot, printed both sides. Full detail: `docs/manufacturing/` kit specification |
-| Dice | Two, 16 mm (0.63 in), in a small pouch |
+| Dice | Two, 16 mm (0.63 in), in a drawstring dice pouch, 70 × 90 mm (2.76 × 3.54 in), navy cotton |
 | Rods | Four, bone-colour silicone, 152.4 mm long × 6 mm diameter (6 × 0.24 in) |
 | Dealer tile | One, same face size as a tile, 5 mm (0.20 in) thick, stainless steel with bronze finish |
-| Tile pouch | Flat zip pouch, 360 × 195 mm (14.17 × 7.68 in), holds all 160 tiles |
+| Tile pouch | Navy canvas, nylon zip on the top seam, plain lining. Holds all 160 tiles. Filled, it stands on a 56 mm (2.2 in) gusset with a stiffened base board, about 360 × 165 mm (14.17 × 6.5 in). Empty, the gusset folds in and it lies flat at 360 × 195 mm (14.17 × 7.68 in) on top of the tray. |
 
 Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is standard for you.
+
+**Fit check.** The box allows 8 mm (0.31 in) for the folded pouch, base board included. Our estimate is 10 to 12 mm (0.39 to 0.47 in). Tell us the real folded thickness and whether the 75 mm (2.95 in) box still closes flat.
 
 **Premium version.** Please also price the upgraded materials and finishes in `docs/packaging/premium-spec.md`, one price per line. Sizes are the same as above.
 
@@ -105,7 +107,7 @@ Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is 
 | Option | Contents |
 |---|---|
 | A | 160 tiles in four shrink-wrapped packs. Plain export carton. |
-| B | Option A plus the zip tile pouch and two dice in a pouch |
+| B | Option A plus the tile pouch and two dice in the dice pouch |
 | C | Everything in section 4 |
 
 If you do not make a part yourself, tell us which parts you buy in, and price them separately.
@@ -130,7 +132,7 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 7. Can you engrave our mark into the clear back with no paint, with smooth shoulders, and keep it readable against the bronze? If not, we may consider bronze paint in the mark as a fallback.
 8. What tolerances can you hold on width, height, thickness and artwork position?
 9. How do you make the 2 mm rounded face edges while keeping the two seams flush: CNC, tumbling or hand polish?
-10. Can you match Pantone colours for the ivory and navy sheets? Is there a minimum per sheet colour?
+10. Which stock acrylic colours are closest to our ivory, navy and amber? Please send chips. If a custom-matched colour is needed, what is the minimum and the extra cost per sheet colour?
 
 **Commercial**
 11. Minimum order per design and per colour.
@@ -141,7 +143,7 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 16. Payment terms.
 17. Spare tiles: can you supply 2% extra loose tiles per design for replacements, and at what price?
 18. Defect policy: what happens if tiles arrive with chipped paint, bond failure or wrong size?
-19. Will you sign an NDA, and confirm our artwork is not shown, sold or reused?
+19. Will you sign our mutual NNN agreement (non-disclosure, non-use, non-circumvention, English and Chinese)? Artwork files are sent only after it is signed.
 20. Material safety: can you provide test reports for the acrylic, paint and silicone (for example CPSIA, Prop 65, REACH)?
 21. Is the sample fee credited in full against the first production order?
 22. Will you hold your quoted prices for 90 days after we approve the sample?
@@ -153,8 +155,10 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 |---|---|
 | This document as PDF | Ready |
 | Tile drawing (`tile-section.svg`) | Ready, simple. A dimensioned CAD drawing does not exist yet. |
-| 50 artwork SVG files | Ready (`handoff/assets/tiles/`, byte-identical to OTTO_Tiles_R1.5.zip) |
+| 50 artwork SVG files | Ready. Sent after the NNN is signed. Send exactly the 50 production files from `handoff/assets/tiles/`: 27 suits, 4 Winds, 3 Dragons, `Flower1-8`, `Joker1-8`. Do not send `FlowerStroke1-8`, `Joker9` or `Joker10`. |
 | Logo vector for the back and the box | Ready |
 | Box fit study as PDF | Ready to export |
-| Pantone references for ivory, navy, bronze, green | **Missing. Owner to choose.** |
-| Signed NDA | **Missing. Send before the artwork.** |
+| Manufacturer kit specification (`docs/manufacturing/vignette-kit-spec.pdf`) | Ready |
+| Watermarked preview of six tile faces | To make. Sent with this request instead of the artwork. |
+| Colour references | Hex in this document. Final colours chosen against your stock chips. |
+| Mutual NNN agreement | Owner to supply, lawyer-drafted. Sent with this request. |
