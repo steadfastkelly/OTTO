@@ -1,6 +1,6 @@
 # Request for quotation: OTTO Mahjong "Vignette" American Mahjong set
 
-Version 2.1, 9 December 2026. Status: approved by the owner to send. Nothing here has been sent to any factory yet.
+Version 2.1, 9 December 2026.
 
 ## 1. What we need from you
 
