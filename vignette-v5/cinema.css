@@ -10,8 +10,8 @@
 /* 1. Statement: the words light up as you scroll */
 #end{background:#0c101a!important;color:#f5eddf!important}
 /* 1+2. One stage: the statement lights up, steps aside, and the tile slides in from the right and turns. */
-#c-turn{height:600svh}
-#c-turn .pin{background:#1a2137}
+#c-turn{height:380svh}
+#c-turn .pin{background:#0c101a}
 #c-turn .say{position:absolute;left:0;top:0;z-index:2;max-width:14ch;margin:0;transform-origin:0 0;will-change:transform}
 #c-turn .w{opacity:.14;transition:opacity .6s var(--ease-out)}
 #c-turn .w.on{opacity:1}
@@ -32,7 +32,7 @@
 
 /* 5. The set: a spotlight walks the families */
 #system{background:#0c101a!important}
-#c-set{height:340svh}
+#c-set{height:260svh}
 /* Cut-out rows on the page itself. The named row lifts toward the viewer and its shadow falls on the row below. */
 #c-set .board{position:relative;width:min(84vw,120svh);display:flex;flex-direction:column;gap:.4%;margin-bottom:9svh;will-change:transform}
 #c-set .row{display:block;width:100%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 .25vw .35vw #000a);transition:transform .9s var(--ease-out),filter .9s var(--ease-out),opacity .7s var(--ease-out)}
@@ -45,7 +45,7 @@
 
 /* 6. Presentation: vertical scroll moves the gallery sideways */
 #presentation{background:#151925!important;color:#f5eddf}
-#c-box{height:440svh}
+#c-box{height:300svh}
 #c-box .pin{place-items:center start}
 #c-box .track{display:flex;gap:4vw;padding:0 8vw;align-items:center;will-change:transform}
 #c-box .intro-card{flex:none;width:min(80vw,520px)}
@@ -59,7 +59,7 @@
 
 /* 7. The table turns as you scroll */
 #gathering{background:#163224!important;color:#f5eddf}
-#c-table{height:280svh}
+#c-table{height:200svh}
 #c-table .disc{width:min(92svh,100vw);aspect-ratio:1;border-radius:6px;overflow:hidden;transform:scale(.86);will-change:transform;box-shadow:0 40px 80px #0006}
 #c-table .disc{position:relative}
 #c-table .disc::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0c1a12e6 0%,#0c1a1299 22%,#0c1a1200 45%);opacity:var(--scrim,0);pointer-events:none}
