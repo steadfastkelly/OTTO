@@ -80,7 +80,7 @@ if (!reduced) {
   const rows = $$('#c-set .row'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
   drive($('#c-set'), p => {
     const pan = Math.max(0, board.offsetWidth - innerWidth); // phones: the board is wider than the screen, so pan across it
-    board.style.transform = `translateX(${-pan * p}px) scale(${1 + 0.08 * Math.sin(p * Math.PI)})`;
+    board.style.transform = `translateX(${-pan * p}px) scale(${1 + (innerWidth > 860 ? 0.08 : 0) * Math.sin(p * Math.PI)})`; // phones: no push, so no column is cut
     const f = Math.min(fams.length - 1, Math.floor(p * fams.length));
     if (f === fi) return; fi = f;
     const t = fams[f][4], s = fams[f][5];
@@ -89,7 +89,7 @@ if (!reduced) {
   });
 
   // 6. The first impression: the unboxing film (180 transparent frames, 4:3 wide, 3:4 on phones). The box opens, every piece is laid out,
-  //    and the camera rises to the whole flat lay. Then the detail and pour stills crossfade full-bleed.
+  //    and the camera rises to the whole flat lay.
   {
     const box = $('#c-box'), cv = $('#c-box canvas'), cx = cv.getContext('2d'), copy = $('#c-box .boxcopy'), beats = $$('#c-box .beats li');
     const tall = innerWidth <= 860 || innerHeight > innerWidth, N = 180, frames = new Array(N); let want = 0, key = '', bi = -2;
