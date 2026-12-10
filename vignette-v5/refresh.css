@@ -36,6 +36,7 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
 #questions summary:focus-visible{outline:2px solid #1a2137;outline-offset:4px;border-radius:8px}
 
 /* 3. Phones */
+#purchase .buy-open{display:none}
 @media(max-width:860px){
  /* The first impression: one render at a time, whole, over a dim full-bleed copy of itself */
  #c-box{height:520svh}
@@ -55,6 +56,10 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
  .presale-tiers::-webkit-scrollbar{display:none}
  .tier{flex:0 0 84%;scroll-snap-align:center}
  .waitlist-row button{width:100%}
+ /* Purchase opens on the whole set: the right-hand columns (Dragons, Soap, Jokers, the amber reverse) fill the screen, then fade into the page */
+ #purchase .buy-open{display:block;position:relative;width:100vw;height:88svh;margin:calc(-1 * clamp(48px,8vw,112px)) 0 40px calc(50% - 50vw);overflow:hidden}
+ #purchase .buy-open img{width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:block}
+ #purchase .buy-open:after{content:'';position:absolute;inset:auto 0 0;height:8%;background:linear-gradient(#f5eddf00,#f5eddf);pointer-events:none}
 }
 @media(max-width:860px) and (prefers-reduced-motion:reduce){
  #c-box{height:auto}
