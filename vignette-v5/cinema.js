@@ -95,8 +95,19 @@ if (!reduced) {
   });
 
   // 6. Sideways gallery
-  const track = $('#c-box .track');
-  drive($('#c-box'), p => { const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`; });
+  // Phones (refresh.css): one slide at a time, whole, with a slow push-in. Wider screens: the gallery moves sideways.
+  const track = $('#c-box .track'), slides = [...track.children], phone = matchMedia('(max-width: 860px)');
+  for (const f of $$('#c-box figure')) { const im = f.querySelector('img'), bg = document.createElement('img'); bg.className = 'bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = (im.getAttribute('srcset') || im.src).split(' ')[0]; f.prepend(bg); }
+  drive($('#c-box'), p => {
+    if (phone.matches) {
+      const x = p * slides.length, i = Math.min(slides.length - 1, Math.floor(x));
+      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', String(k !== i)); });
+      const img = slides[i].querySelector('img:not(.bg)'); if (img) img.style.setProperty('--z', (1.08 - 0.08 * Math.min(1, x - i)).toFixed(4));
+      return;
+    }
+    slides.forEach(s => { s.classList.remove('on'); s.removeAttribute('aria-hidden'); });
+    const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`;
+  });
 
   // 7. The table: a slow push-in from overhead
   const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');

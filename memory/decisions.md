@@ -215,3 +215,11 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Headings h1 to h3 and the stats: Jost 300 (Poiret One dropped and no longer loaded). Lead and paragraph serif: Besley 400 at 1.25 to 1.4 line height. The intro paragraphs' word spans had fallen to body size under a lead-size line height, which made the wide gaps; they now inherit the lead size. Hero sub follows (Besley, upright). Footer brand line stays Cormorant italic.
 - Uppercase labels (roadmap, tier counts) unchanged: owner asked for Palm Canyon Drive in Title Case, a paid font not on Google Fonts; needs the owner's licence and webfont files.
 - Copy corrected for the four-layer tile: stat "acrylic layers, with a bronze line", spec row "3 acrylic, 1 bronze", FAQ.
+
+## 2026-12-10 v5 refresh (owner)
+- Type: owner confirmed Jost 300 headings and Besley text for v5 ("Yes, please update v5"). `vignette-v5/refresh.css`, loaded last, sets them; Poiret One and Cormorant are no longer loaded. Accents that were Cormorant italic (the statement's bronze words, footer line) are Besley italic. Numbered eyebrows hidden.
+- Owner, same message: the landing page must be mobile first and immersive, above all in the sections after the tile rows (Presentation, Gathering, Purchase, Questions).
+- Phones: Presentation is no longer a sideways strip of cropped renders. It is a full-screen stage: one render at a time, whole at its own ratio, over a blurred dim copy of itself, with a slow push-in, crossfading as you scroll (`cinema.js`, `#c-box`). Desktop keeps the sideways gallery.
+- Phones: the gathering photo sits high so its heading never overlaps it. Presale tiers are a swipe row with the next card peeking.
+- Buttons follow the design system: solid tiles, 8px corners, Jost 700 caps, no strokes; founding tier is the bronze dealer tile, other tiers navy, unavailable ones warm ground with walnut text. Tier cards 16px corners with a soft shadow, fields 8px. Questions have 56px rows and a plus that turns to a cross.
+- Not done yet: Purchase and Questions are still light document sections on phones; a full-bleed opening image for Purchase would make it immersive but needs an owner pick of render.
