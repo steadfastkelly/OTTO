@@ -10,7 +10,7 @@
 /* 1. Statement: the words light up as you scroll */
 #end{background:#0c101a!important;color:#f5eddf!important}
 /* 1+2. One stage: the statement lights up, steps aside, and the tile slides in from the right and turns. */
-#c-turn{height:380svh}
+#c-turn{height:560svh}  /* tile turn, then the dealer tile slides in beside it and turns (owner, 2026-12-10) */
 #c-turn .pin{background:#0c101a}
 #c-turn .say{position:absolute;left:0;top:0;z-index:2;max-width:14ch;margin:0;transform-origin:0 0;will-change:transform}
 #c-turn .w{opacity:.14;transition:opacity .6s var(--ease-out)}
@@ -23,6 +23,9 @@
 #c-turn .faces li.on{opacity:1;transform:none}
 #c-turn h3{margin:0;font-weight:400;font-family:'Poiret One',Jost,sans-serif;color:#f5eddf}
 #c-turn .faces p{margin:6px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#cfc6b8}
+#c-turn .dcopy{position:absolute;left:6%;right:6%;bottom:calc(9svh + 100lvh - 100svh);text-align:center;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+#c-turn .dcopy.on{opacity:1;transform:none}
+#c-turn .dcopy p{margin:6px auto 0;max-width:36ch;font-family:'Cormorant Garamond',Georgia,serif;color:#cfc6b8}
 
 /* 4. Numbers */
 #c-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:clamp(56px,8vw,112px) 6%;background:#1a2137}
@@ -87,6 +90,7 @@
  #c-turn .say{position:relative;transform:none;margin:0 auto;padding:56px 6% 24px;text-align:center}
  #c-turn{height:auto}
  #c-turn canvas{display:none}
+ #c-turn .dcopy{position:relative;bottom:auto;opacity:1;transform:none;padding:24px 6% 0}
  #c-turn .still{position:relative;opacity:1;height:auto}
  #c-turn .faces{position:relative;top:auto;bottom:auto;transform:none;width:auto;gap:18px;padding:0 6%}
  #c-turn .faces li{grid-area:auto;opacity:1;transform:none}

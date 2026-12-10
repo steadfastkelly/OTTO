@@ -365,7 +365,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  (out.dice||[]).forEach(([top,...at],i)=>set(die(top),rig,at).name='die-'+i);
  (out.rods||[]).forEach((at,i)=>set(rod(),rig,at).name='rod-'+i);
  if(out.dealer)set(dealer(),rig,out.dealer).name='dealer';
- (out.dealers||[]).forEach(([side,...at])=>set(dealer(side),rig,at));
+ (out.dealers||[]).forEach(([side,...at])=>{set(dealer(side),rig,at).name='dealer-'+side});
  if(out.zip)set(zipPouch(),rig,out.zip).name='zip';
  if(pose.zipIn)set(zipPouch(),box,[0,0,f+fit.trayDepth]).name='zip';  // folded flat on the tray, under the lid
  if(out.bagFlat){const p=set(standingPouch(true),rig,out.bagFlat);p.rotation.x=-Math.PI/2}
