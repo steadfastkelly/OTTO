@@ -100,7 +100,13 @@ if (!reduced) {
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
       const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
       const k = portrait ? w / iw * 1.4 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
-      cx.drawImage(im, (w - dw) / 2, portrait ? h * 0.4 - dh / 2 : (h - dh) / 2, dw, dh);  // floats on the page background
+      const x = (w - dw) / 2, y = portrait ? h * 0.08 : (h - dh) / 2;  // phones: the lid top is cut by the frame, so the frame sits at the top of the screen
+      cx.drawImage(im, x, y, dw, dh);  // floats on the page background
+      // feather the frame's edges so its faint ground light never shows a rectangle
+      cx.globalCompositeOperation = 'destination-out'; const f = Math.min(dw, dh) * 0.14;
+      for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[x, y, x, y + f, x, y, dw, f], [x, y + dh, x, y + dh - f, x, y + dh - f, dw, f], [x, y, x + f, y, x, y, f, dh], [x + dw, y, x + dw - f, y, x + dw - f, y, f, dh]]) {
+        const g = cx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); cx.fillStyle = g; cx.fillRect(rx, ry, rw, rh); }
+      cx.globalCompositeOperation = 'source-over';
     };
     const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
     new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
@@ -120,12 +126,7 @@ if (!reduced) {
     }));
   }
 
-  // 7. The table: the scene fills the screen, drifting from the far player down to the discards with a slow push-in
-  const disc = $('#c-table .disc'), dimg = $('#c-table .disc img'), copy = $('#c-table .tablecopy');
-  drive($('#c-table'), p => {
-    const e = ease(seg(p, 0, 0.85)); dimg.style.setProperty('--py', `${18 + 40 * e}%`); dimg.style.setProperty('--z', (1 + 0.14 * e).toFixed(4));
-    const c = seg(p, 0.6, 0.8); copy.style.opacity = c; disc.style.setProperty('--scrim', c); copy.style.transform = `translateY(${16 - 16 * c}px)`;
-  });
+  // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
 
   // Lazy images inside pinned scenes change layout once loaded.
   addEventListener('load', () => window.ScrollTrigger && ScrollTrigger.refresh());
