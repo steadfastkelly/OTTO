@@ -75,7 +75,7 @@
  #c-turn .faces{left:6%;right:6%;top:auto;bottom:calc(9svh + 100lvh - 100svh);transform:none;width:auto}
  #c-turn .faces li{text-align:center}
  #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
- #c-set .board{width:150vw;margin-bottom:22svh}
+ #c-set .board{width:94vw;margin-bottom:14svh}  /* phones: all ten columns fit the screen width (owner, 2026-12-10) */
  #c-box .boxcopy,#c-box .beats{left:6%;right:6%;width:auto;text-align:center}
 }
 
