@@ -30,6 +30,20 @@ for o in meshes:
                 for l in list(out.links): m.node_tree.links.remove(l)
         print('underlay inputs', [(i.name, i.is_linked) for i in m.node_tree.nodes['Principled BSDF'].inputs if i.is_linked])
     if 'c' in FIX and o.name == 'Mesh_5': o.hide_render = True
+    if 'x' in FIX and o.name == 'Mesh_4': o.hide_render = True
+    if 'b' in FIX and o.name == 'Mesh_4':  # satin bronze: catches the key light, so the window under the amber matches the glowing bevel
+        bs = m.node_tree.nodes['Principled BSDF']
+        for nm in ('Metallic', 'Roughness'):
+            for l in list(bs.inputs[nm].links): m.node_tree.links.remove(l)
+        bs.inputs['Metallic'].default_value = float(os.environ.get('TURN_BM', .55)); bs.inputs['Roughness'].default_value = float(os.environ.get('TURN_BR', .5))
+        bs.inputs['Base Color'].default_value = (0.55, 0.30, 0.16, 1)
+    if 'k' in FIX and o.name == 'Mesh_5':  # mark cap overlaps the amber shell: drop its own volume so the overlap is not absorbed twice (read as a dark box)
+        out = [n for n in m.node_tree.nodes if n.type == 'OUTPUT_MATERIAL'][0]
+        for l in list(out.inputs['Volume'].links): m.node_tree.links.remove(l)
+    if 'w' in FIX and o.name == 'Mesh_4':  # underlay reaches the tile edge, so its border does not read as a box through the amber
+        sh = max((x for x in meshes if x.name == 'Mesh_3'), key=lambda x: 1)
+        k = float(os.environ.get('TURN_UNDER', 0.985))
+        o.scale = (o.scale[0] * sh.dimensions[0] * k / o.dimensions[0], o.scale[1], o.scale[2] * sh.dimensions[2] * k / o.dimensions[2])
 pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
