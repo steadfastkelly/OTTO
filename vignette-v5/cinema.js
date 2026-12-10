@@ -53,7 +53,7 @@ if (!reduced) {
   drive(turn, p => {
     words.forEach((w, i) => w.classList.toggle('on', p > (i / words.length) * 0.12));
     if (!box) measure();
-    const W = innerWidth, H = innerHeight, phone = W <= 860 || H > W, m = ease(seg(p, .14, .3));
+    const W = innerWidth, H = say.parentElement.clientHeight, phone = W <= 860 || H > W, m = ease(seg(p, .14, .3));
     const s = 1 - (phone ? .45 : .38) * m;
     const x0 = (W - box.w) / 2, y0 = (H - box.h) / 2;
     const x1 = phone ? (W - box.w * s) / 2 : W * .06, y1 = phone ? H * .07 : H * .5 - box.h * s - 24;
