@@ -88,26 +88,43 @@ if (!reduced) {
     ft.textContent = t; fp.textContent = s;
   });
 
-  // 6. Sideways gallery
-  // Phones (refresh.css): one slide at a time, whole, with a slow push-in. Wider screens: the gallery moves sideways.
-  const track = $('#c-box .track'), slides = [...track.children], phone = matchMedia('(max-width: 860px)');
-  for (const f of $$('#c-box figure')) { const im = f.querySelector('img'), bg = document.createElement('img'); bg.className = 'bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = (im.getAttribute('srcset') || im.src).split(' ')[0]; f.prepend(bg); }
-  drive($('#c-box'), p => {
-    if (phone.matches) {
-      const x = p * slides.length, i = Math.min(slides.length - 1, Math.floor(x));
-      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', String(k !== i)); });
-      const img = slides[i].querySelector('img:not(.bg)'); if (img) img.style.setProperty('--z', (1.08 - 0.08 * Math.min(1, x - i)).toFixed(4));
-      return;
-    }
-    slides.forEach(s => { s.classList.remove('on'); s.removeAttribute('aria-hidden'); });
-    const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`;
-  });
+  // 6. The first impression: the box opens as you scroll (96 transparent frames), then three stills crossfade full-bleed.
+  {
+    const box = $('#c-box'), cv = $('#c-box canvas'), cx = cv.getContext('2d'), copy = $('#c-box .boxcopy'), beats = $$('#c-box .beats li');
+    const N = 96, size = innerWidth <= 860 ? 800 : 1200, frames = new Array(N); let want = 0, key = '', bi = -2;
+    const src = i => `renders/box/${size}/f${String(i).padStart(3, '0')}.webp`;
+    const draw = () => {
+      let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+      const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
+      const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
+      const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
+      const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
+      const k = portrait ? w / iw * 1.25 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
+      cx.drawImage(im, (w - dw) / 2, portrait ? h * 0.4 - dh / 2 : (h - dh) / 2, dw, dh);  // floats on the page background
+    };
+    const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
+    new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
+      [0, 47, 95].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(box);
+    drive(box, p => {
+      want = Math.round(95 * seg(p, .08, .94)); load(want); draw();
+      const c = 1 - seg(p, .04, .12); copy.style.opacity = c; copy.style.transform = `translateY(${-16 * (1 - c)}px)`;
+      const b = p < .12 ? -1 : p < .42 ? 0 : p < .66 ? 1 : 2;
+      if (b !== bi) { bi = b; beats.forEach((li, i) => li.classList.toggle('on', i === b)); }
+    });
+    addEventListener('resize', () => { key = ''; draw(); });
+    const figs = $$('#c-more figure');
+    drive($('#c-more'), p => figs.forEach((f, i) => {
+      const n = figs.length, a = i / n, z = n * (p - a);   // each still owns a third of the scroll, crossfading over the edges
+      f.style.opacity = i === 0 ? 1 - seg(z, .85, 1) : seg(z, -.15, 0) * (i === n - 1 ? 1 : 1 - seg(z, .85, 1));
+      f.querySelector('img').style.setProperty('--z', (1.06 - 0.06 * clamp(z)).toFixed(4));
+    }));
+  }
 
-  // 7. The table: a slow push-in from overhead
-  const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');
+  // 7. The table: the scene fills the screen, drifting from the far player down to the discards with a slow push-in
+  const disc = $('#c-table .disc'), dimg = $('#c-table .disc img'), copy = $('#c-table .tablecopy');
   drive($('#c-table'), p => {
-    disc.style.transform = `scale(${0.86 + 0.2 * ease(seg(p, 0, 0.8))})`; // slow overhead push-in; owner found rotation dizzying
-    const c = seg(p, 0.55, 0.75); copy.style.opacity = c; disc.style.setProperty('--scrim', c); copy.style.transform = `translateY(${16 - 16 * c}px)`;
+    const e = ease(seg(p, 0, 0.85)); dimg.style.setProperty('--py', `${18 + 40 * e}%`); dimg.style.setProperty('--z', (1 + 0.14 * e).toFixed(4));
+    const c = seg(p, 0.6, 0.8); copy.style.opacity = c; disc.style.setProperty('--scrim', c); copy.style.transform = `translateY(${16 - 16 * c}px)`;
   });
 
   // Lazy images inside pinned scenes change layout once loaded.

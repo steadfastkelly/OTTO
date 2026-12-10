@@ -45,26 +45,31 @@
 
 /* 6. Presentation: vertical scroll moves the gallery sideways */
 #presentation{background:#151925!important;color:#f5eddf}
+/* 6. The first impression: the box opens as you scroll (a transparent frame sequence on the page), then three stills crossfade full-bleed. */
 #c-box{height:300svh}
-#c-box .pin{place-items:center start}
-#c-box .track{display:flex;gap:4vw;padding:0 8vw;align-items:center;will-change:transform}
-#c-box .intro-card{flex:none;width:min(80vw,520px)}
-#c-box .intro-card h2{margin:0}
-#c-box .intro-card p{font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
-#c-box .intro-card .concept-note{color:#d5a896;font-family:Jost,sans-serif}
-#c-box figure{margin:0;flex:none;width:min(72vw,1100px)}
-#c-box figure img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;background:#1a2137}
-#c-box figcaption{margin-top:14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
-#c-box figcaption span{font-family:'Cormorant Garamond',Georgia,serif;color:#b0a99f}
+#c-box canvas,#c-box .still{position:absolute;inset:0;width:100%;height:100%}
+#c-box .still{opacity:0;object-fit:contain}
+#c-box .boxcopy,#c-box .beats{position:absolute;left:6%;bottom:calc(8svh + 100lvh - 100svh);width:min(34ch,34vw);margin:0;z-index:2}
+#c-box .boxcopy h2{margin:0}
+#c-box .boxcopy p{font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
+#c-box .boxcopy .concept-note{color:#d5a896;font-family:Jost,sans-serif}
+#c-box .beats{list-style:none;padding:0;display:grid}
+#c-box .beats li{grid-area:1/1;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+#c-box .beats li.on{opacity:1;transform:none}
+#c-box .beats strong,#c-more figcaption strong{display:block;font-family:Jost,Arial,sans-serif;font-weight:300;letter-spacing:-.01em;color:#f5eddf}
+#c-box .beats span,#c-more figcaption span{display:block;margin-top:6px;font-family:'Cormorant Garamond',Georgia,serif;color:#cfc6b8}
+#c-more{height:260svh}
+#c-more figure{position:absolute;inset:0;margin:0;opacity:0;will-change:opacity}
+#c-more figure img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(var(--z,1.06));will-change:transform}
+#c-more figure::after{content:'';position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(#0c101a00,#0c101ae6);pointer-events:none}
+#c-more figcaption{position:absolute;left:6%;right:6%;bottom:calc(8svh + 100lvh - 100svh);z-index:2}
 
 /* 7. The table turns as you scroll */
 #gathering{background:#163224!important;color:#f5eddf}
 #c-table{height:200svh}
-#c-table .disc{width:min(92svh,100vw);aspect-ratio:1;border-radius:6px;overflow:hidden;transform:scale(.86);will-change:transform;box-shadow:0 40px 80px #0006}
-#c-table .disc{position:relative}
-#c-table .disc::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0c1a12e6 0%,#0c1a1299 22%,#0c1a1200 45%);opacity:var(--scrim,0);pointer-events:none}
-@media(max-width:860px){#c-table .disc::after{display:none}}
-#c-table .disc img{width:100%;height:100%;object-fit:cover;display:block}
+#c-table .disc{position:absolute;inset:0;overflow:hidden}
+#c-table .disc::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0c101ae6 0%,#0c101a99 22%,#0c101a00 45%);opacity:var(--scrim,0);pointer-events:none}
+#c-table .disc img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,25%);display:block;transform:scale(var(--z,1));will-change:transform}
 #c-table .tablecopy{position:absolute;left:0;right:0;bottom:calc(6svh + 100lvh - 100svh);text-align:center;padding:0 6%;opacity:0;transform:translateY(16px)}
 #c-table .tablecopy h2{margin:0;text-shadow:0 2px 24px #0c1a12}
 #c-table .tablecopy p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
@@ -74,7 +79,7 @@
  #c-turn .faces li{text-align:center}
  #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
  #c-set .board{width:150vw;margin-bottom:22svh}
- #c-box figure{width:84vw}
+ #c-box .boxcopy,#c-box .beats{left:6%;right:6%;width:auto;text-align:center}
 }
 
 /* Reduced motion: no pins, no scrubbing, everything visible in normal flow. */
@@ -90,8 +95,15 @@
  #c-turn .faces li{grid-area:auto;opacity:1;transform:none}
  #c-set .board{width:100vw}
  #c-set .fam{position:relative;bottom:auto;margin-top:24px}
- #c-box .track{flex-direction:column;align-items:stretch;padding:0 6%;transform:none!important}
- #c-box figure{width:100%}
- #c-table .disc{transform:none}
+ #c-box canvas{display:none}
+ #c-box .still{position:relative;opacity:1;height:auto}
+ #c-box .boxcopy{position:relative;left:auto;bottom:auto;width:auto;padding:0 6%}
+ #c-box .beats{display:none}
+ #c-more figure{position:relative;opacity:1;margin-bottom:24px}
+ #c-more figure img{height:auto;transform:none}
+ #c-more figcaption{position:relative;left:auto;bottom:auto;padding:12px 6% 0}
+ #c-more figure::after{display:none}
+ #c-table .disc{position:relative;inset:auto}
+ #c-table .disc img{height:auto;transform:none}
  #c-table .tablecopy{position:relative;bottom:auto;opacity:1;transform:none;margin-top:24px}
 }
