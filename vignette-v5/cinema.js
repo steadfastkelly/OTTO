@@ -83,14 +83,14 @@ if (!reduced) {
     [3.6, 28.8, 92.8, 21.1, 'Bams and the Green Dragon.', 'Forest green lines, counted at a glance.'],
     [3.6, 50.1, 92.8, 21.1, 'Dots and the Soap.', 'Navy circles, open and filled.'],
     [3.6, 71.3, 92.8, 21.1, 'Winds, Flowers and Jokers.', 'And one tile turned over to show its amber back.']];
-  const dim = $('#c-set .dim'), rows = $$('#c-set .row'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
+  const rows = $$('#c-set .row'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
   drive($('#c-set'), p => {
     const pan = Math.max(0, board.offsetWidth - innerWidth); // phones: the board is wider than the screen, so pan across it
     board.style.transform = `translateX(${-pan * p}px) scale(${1 + 0.08 * Math.sin(p * Math.PI)})`;
     const f = Math.min(fams.length - 1, Math.floor(p * fams.length));
     if (f === fi) return; fi = f;
     const t = fams[f][4], s = fams[f][5];
-    dim.style.opacity = f ? 0.62 : 0; rows.forEach((r, i) => r.classList.toggle('up', i === f - 1));
+    board.classList.toggle('focus', f > 0); rows.forEach((r, i) => { r.classList.toggle('up', i === f - 1); r.classList.toggle('past', i < f - 1); });
     ft.textContent = t; fp.textContent = s;
   });
 

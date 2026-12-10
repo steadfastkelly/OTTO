@@ -31,18 +31,14 @@
 #c-nums span{color:#b0a99f}
 
 /* 5. The set: a spotlight walks the families */
-#system{background:#2a1d15!important}
+#system{background:#0c101a!important}
 #c-set{height:340svh}
-#c-set .board{position:relative;width:min(94vw,140svh);aspect-ratio:5/3;will-change:transform}
-#c-set .board img{width:100%;height:100%;display:block}
-#c-set .dim{position:absolute;inset:0;background:#111829;opacity:0;transition:opacity .7s var(--ease-out);pointer-events:none}
-/* Each row is a slice of the same flat lay, cut by background position, that lifts toward the viewer when its family is named. */
-#c-set .row{position:absolute;left:3.6%;width:92.8%;height:21.1%;background-image:url(renders/family-1600.webp);background-size:107.76% 473.93%;border-radius:.6vw;opacity:0;transition:transform .9s var(--ease-out),box-shadow .9s var(--ease-out),opacity .5s var(--ease-out);pointer-events:none}
-#c-set .row:nth-child(3){top:7.4%;background-position:50% 9.38%}
-#c-set .row:nth-child(4){top:28.8%;background-position:50% 36.50%}
-#c-set .row:nth-child(5){top:50.1%;background-position:50% 63.50%}
-#c-set .row:nth-child(6){top:71.3%;background-position:50% 90.37%}
-#c-set .row.up{opacity:1;transform:translateY(-2.2%) scale(1.07);box-shadow:0 2.4vw 3.6vw #0009,0 .5vw 1vw #0006;z-index:2}
+/* Cut-out rows on the page itself. The named row lifts toward the viewer and its shadow falls on the row below. */
+#c-set .board{position:relative;width:min(84vw,120svh);display:flex;flex-direction:column;gap:.4%;margin-bottom:9svh;will-change:transform}
+#c-set .row{display:block;width:100%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 .25vw .35vw #000a);transition:transform .9s var(--ease-out),filter .9s var(--ease-out),opacity .7s var(--ease-out)}
+#c-set .board.focus .row{opacity:.42}
+#c-set .board.focus .row.up{opacity:1;z-index:2;transform:translateY(-6%) scale(1.06);filter:drop-shadow(0 2.2vw 1.6vw #000c) drop-shadow(0 .6vw .6vw #0008)}
+#c-set .board.focus .row.past{opacity:.6}
 #c-set .fam{position:absolute;left:0;right:0;bottom:calc(6svh + 100lvh - 100svh);text-align:center;padding:0 6%;color:#f5eddf}
 #c-set .fam h2{margin:0;text-shadow:0 2px 24px #0c101a}
 #c-set .fam p{margin:8px auto 0;max-width:40ch;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb;text-shadow:0 1px 12px #0c101a}
@@ -77,7 +73,7 @@
  #c-turn .faces{left:6%;right:6%;top:auto;bottom:calc(9svh + 100lvh - 100svh);transform:none;width:auto}
  #c-turn .faces li{text-align:center}
  #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
- #c-set .board{width:150vw}
+ #c-set .board{width:150vw;margin-bottom:22svh}
  #c-box figure{width:84vw}
 }
 
