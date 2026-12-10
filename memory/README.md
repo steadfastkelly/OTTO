@@ -8,6 +8,7 @@ Working memory for this project. Read this before the chat history. Update it in
 | [decisions.md](decisions.md) | What the owner has decided, with dates. Do not reopen these. |
 | [working-rules.md](working-rules.md) | How the owner wants work done and reported |
 | [taste.md](taste.md) | What the owner finds beautiful: mood targets and verdicts. Every loop reviewer reads it. |
+| [motion.md](motion.md) | Scroll scene and render rules for the immersive landing page |
 | [qa.md](qa.md) | How to run and capture the site, known test-rig traps |
 | [audit-2026-12.md](audit-2026-12.md) | Ranked landing page findings, still open |
 | [market.md](market.md) | Competitor and supplier research |
