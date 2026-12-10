@@ -119,12 +119,6 @@ if (!reduced) {
       if (b !== bi) { bi = b; beats.forEach((li, i) => li.classList.toggle('on', i === b)); }
     });
     addEventListener('resize', () => { key = ''; draw(); });
-    const figs = $$('#c-more figure');
-    drive($('#c-more'), p => figs.forEach((f, i) => {
-      const n = figs.length, a = i / n, z = n * (p - a);   // each still owns a third of the scroll, crossfading over the edges
-      f.style.opacity = i === 0 ? 1 - seg(z, .85, 1) : seg(z, -.15, 0) * (i === n - 1 ? 1 : 1 - seg(z, .85, 1));
-      f.querySelector('img').style.setProperty('--z', (1.06 - 0.06 * clamp(z)).toFixed(4));
-    }));
   }
 
   // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
