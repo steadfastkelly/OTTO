@@ -70,6 +70,17 @@ export function poses(shot){
   // C: lid up, the tray lifted out beside the box, the dice pouch and dice set out in front.
   'package-unboxing':{box:[-130,60,0,.04],lid:open,packs:'box',tray:{at:[235,-165,0,-.18],full:true},
    out:{pouch:[0,-235,0,.4],dice:[[5,52,-268,0,.3],[2,82,-246,0,-.4]]}},
+  // Unboxing film (owner, 2026-12-10): everything packed in the closed box, then every piece laid out. Same box spot as the flat lay so the box never slides.
+  'package-film-start':{box:[-395,62,0],lid:0,packs:'box',painted:'all',tray:{in:'box',at:[0,0,fit.foamTop],full:true,guide:true},zipIn:true},
+  'package-film-end':{box:[-395,62,0],lid:back,packs:'laid',laid:[[-505,-238],[-297,-238],[-89,-238],[119,-238]],
+   tray:{at:[42,190],full:false},
+   out:{zip:[461,108,0,0],shufflers:[[341,-72,0,0,0],[335,-208,0,0,3],[338,-211,2.5,0,2],[341,-214,5,0,1,'back']],sleeve:[538,-74],guides:[[538,-30,5,0]],rods:[[538,-210],[538,-230],[538,-250],[538,-270]],
+    pouch:[-110,23],dice:[[5,-52,23],[2,-24,23]],dealer:[12,23]}},
+  // Phones: the same pieces in a 3:4 portrait lay. Rows: box and tile pouch, the four packs, then the tray and the small pieces.
+  'package-film-end-tall':{box:[-205,250,0],lid:back,packs:'laid',laid:[[-288,-50],[-96,-50],[96,-50],[288,-50]],
+   tray:{at:[-185,-330],full:false},
+   out:{zip:[215,470,0,0],shufflers:[[150,-300,0,0,0],[150,-470,0,0,3],[153,-473,2.5,0,2],[156,-476,5,0,1,'back']],sleeve:[355,-330],guides:[[355,-286,5,0]],rods:[[-310,-520],[-310,-540],[-310,-560],[-310,-580]],
+    pouch:[-140,-540],dice:[[5,-70,-525,0,.3],[2,-42,-552,0,-.4]],dealer:[0,-540]}},
   // D: close on the dice pouch, the two dice and the bronze dealer tile.
   'package-detail':{lid:0,out:{pouch:[18,48,0,0,'stand'],dice:[[5,-28,6,0,.35],[2,-2,-8,0,-.3]],dealers:[['front',-15,-62,0,.22],['back',14,-56,0,-.28]]}},
   // E: the tile pouch standing on its gusset base, tiles spilled out in front of it across the mat, a few face down.
@@ -112,7 +123,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const art=pose.packs==='box'||pose.packs==='laid'||pose.loose?await loadArtwork():null;
  const rig=new THREE.Group();studio.add(rig);
  // The box and its lid, placed by the pose; the detail shots leave it out.
- const box=new THREE.Group();if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
+ const box=new THREE.Group();box.name='box';if(pose.box){box.position.set(...pose.box.slice(0,3));box.rotation.z=pose.box[3]||0;rig.add(box)}
  const owned=[],materials=[];
  const keep=(...items)=>{for(const item of items)(item.isMaterial?materials:owned).push(item);return items[0]};
  const noiseCanvas=document.createElement('canvas');noiseCanvas.width=noiseCanvas.height=128;
@@ -151,7 +162,7 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  add(box,new THREE.ExtrudeGeometry(slab,{depth:fit.wellDepth,bevelEnabled:false,curveSegments:20}),foam,0,0,t+fit.foamFloor);
 
  // Book-style lid hinged on the rear long edge, with a magnetic front flap.
- const lid=new THREE.Group();lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
+ const lid=new THREE.Group();lid.name='lid';lid.position.set(0,h/2,z);box.add(lid);lid.rotation.x=pose.lid;
  await document.fonts.load('italic 40px "Cormorant Garamond"').catch(()=>{});
  const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=Math.round(1024*h/w);
  const pc=printCanvas.getContext('2d');pc.fillStyle='#1a2137';pc.fillRect(0,0,printCanvas.width,printCanvas.height);
@@ -306,17 +317,17 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  };
  const lists=[[packManifest.leftUnder,packManifest.leftTop],[packManifest.rightUnder,packManifest.rightTop]];
  // In the box only the two top packs show their faces; laid out, all four do.
- const painted=pose.packs==='box'?[packManifest.leftTop,packManifest.rightTop]:pose.packs==='laid'?Object.values(packManifest):[];
+ const painted=pose.painted==='all'||pose.packs==='laid'?Object.values(packManifest):pose.packs==='box'?[packManifest.leftTop,packManifest.rightTop]:[];
  await Promise.all([...new Set([...painted.flat(),...(pose.loose||[]).map(t=>t[0])])].map(paint));
  if(pose.packs==='box'||pose.packs==='hidden')for(let well=0;well<2;well++)for(let layer=0;layer<2;layer++){
-  const p=set(pack(lists[well][layer],pose.packs==='box'&&layer===1),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer]);p.visible=pose.packs==='box';
+  const p=set(pack(lists[well][layer],pose.packs==='box'&&(layer===1||pose.painted==='all')),box,[centers[well],wellY,t+fit.foamFloor+fit.packHeight*layer]);p.visible=pose.packs==='box';p.name='pack-'+(well?'right':'left')+(layer?'Top':'Under');
  }
- if(pose.packs==='laid')[packManifest.leftTop,packManifest.leftUnder,packManifest.rightTop,packManifest.rightUnder].forEach((list,i)=>set(pack(list,true),rig,pose.laid[i]));
+ if(pose.packs==='laid')[packManifest.leftTop,packManifest.leftUnder,packManifest.rightTop,packManifest.rightUnder].forEach((list,i)=>set(pack(list,true),rig,pose.laid[i]).name='pack-'+['leftTop','leftUnder','rightTop','rightUnder'][i]);
 
  // The lift-out tray: foam with fitted wells, and, when full, every accessory in its well.
  if(pose.tray){
   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,floor=fit.trayFloor,body=td-floor;
-  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at);holder.rotation.x=pose.tray.tilt||0;
+  const holder=set(group(),pose.tray.in==='box'?box:rig,pose.tray.at);holder.name='tray';holder.rotation.x=pose.tray.tilt||0;
   const tray=group();tray.position.set(-tw/2,-th/2,0);holder.add(tray);
   board(tray,tw,th,floor,tw/2,th/2,floor/2,paper);
   const wells=[trayWells.sleeve,trayWells.dice,trayWells.dealer,...trayWells.rods];
@@ -325,35 +336,38 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
   add(tray,new THREE.ExtrudeGeometry(outline,{depth:body,bevelEnabled:false,curveSegments:16}),foam,0,0,floor);
   // Each well's foam floor sits at its own depth below the tray top.
   for(const v of wells)if(body-v.depth>0)add(tray,new THREE.ExtrudeGeometry(cavity(THREE.Shape,v.x,v.y,v.x+v.w,v.y+v.h,v.notch),{depth:body-v.depth,bevelEnabled:false,curveSegments:16}),foam,0,0,floor);
-  // Fabric lift tabs on both short ends.
-  for(const x of [5,tw-5])board(tray,10,26,.8,x,th/2,td+.4,cloth);
+  // Grosgrain lift tabs on both short ends, in the set's bronze (owner, 2026-12-10).
+  const ribbon=keep(new THREE.MeshStandardMaterial({name:'ribbon',color:'#b47d50',roughness:.7,bumpMap:grain,bumpScale:.1}));
+  for(const x of [5,tw-5])board(tray,10,26,.8,x,th/2,td+.4,ribbon);
   const seat=v=>td-v.depth,mid=v=>[v.x+v.w/2,v.y+v.h/2];
   const out=pose.out||{};
   if(pose.tray.full){
    const [sx,sy]=mid(trayWells.sleeve),sz=seat(trayWells.sleeve);
    // Four navy shufflers, East on top, with the guide sleeve resting on them.
-   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]));
-   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10]);
+   if(!out.shufflers)[3,2,1,0].forEach((seat,i)=>placeShuffler(tray,[sx,sy,sz+i*2.5,0,seat]).name='shuffler-'+seat);
+   if(!out.sleeve)set(sleeve(),tray,[sx,sy,sz+10]).name='sleeve';
+   if(pose.tray.guide)set(guide(),tray,[sx,sy,sz+10.5]).name='guide-0';  // the tile key cards, inside the sleeve
    const [dx,dy]=mid(trayWells.dice),dz=seat(trayWells.dice);
    // Small drawstring pouch with the two dice set beside it.
-   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz]);
-   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn])=>set(die(6),tray,[dx+ox,dy+oy,dz,turn]));
+   if(!out.pouch)set(pouch(),tray,[dx,dy+17,dz]).name='pouch';
+   if(!out.dice)[[-12,-28,.3],[11,-25,-.5]].forEach(([ox,oy,turn],i)=>set(die(6),tray,[dx+ox,dy+oy,dz,turn]).name='die-'+i);
    // Four bone silicone rods, each in its own channel.
-   if(!out.rods)for(const v of trayWells.rods){const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)])}
-   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)]);
+   if(!out.rods)trayWells.rods.forEach((v,i)=>{const [rx,ry]=mid(v);set(rod(),tray,[rx,ry,seat(v)]).name='rod-'+i});
+   const [kx,ky]=mid(trayWells.dealer);if(!out.dealer)set(dealer(),tray,[kx,ky,seat(trayWells.dealer)]).name='dealer';
   }
  }
  // Pieces the pose sets out on the surface, each at [x, y, z, turn] in millimetres.
  const out=pose.out||{};
- (out.shufflers||[]).forEach(at=>placeShuffler(rig,at));
- if(out.sleeve)set(sleeve(),rig,out.sleeve);
- (out.guides||[]).forEach(at=>set(guide(),rig,at));
- if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch);
- (out.dice||[]).forEach(([top,...at])=>set(die(top),rig,at));
- (out.rods||[]).forEach(at=>set(rod(),rig,at));
- if(out.dealer)set(dealer(),rig,out.dealer);
+ (out.shufflers||[]).forEach(at=>placeShuffler(rig,at).name='shuffler-'+(at[4]||0));
+ if(out.sleeve)set(sleeve(),rig,out.sleeve).name='sleeve';
+ (out.guides||[]).forEach((at,i)=>set(guide(),rig,at).name='guide-'+i);
+ if(out.pouch)set(pouch(out.pouch[4]==='stand'),rig,out.pouch).name='pouch';
+ (out.dice||[]).forEach(([top,...at],i)=>set(die(top),rig,at).name='die-'+i);
+ (out.rods||[]).forEach((at,i)=>set(rod(),rig,at).name='rod-'+i);
+ if(out.dealer)set(dealer(),rig,out.dealer).name='dealer';
  (out.dealers||[]).forEach(([side,...at])=>set(dealer(side),rig,at));
- if(out.zip)set(zipPouch(),rig,out.zip);
+ if(out.zip)set(zipPouch(),rig,out.zip).name='zip';
+ if(pose.zipIn)set(zipPouch(),box,[0,0,f+fit.trayDepth]).name='zip';  // folded flat on the tray, under the lid
  if(out.bagFlat){const p=set(standingPouch(true),rig,out.bagFlat);p.rotation.x=-Math.PI/2}
  if(out.bag)set(standingPouch(),rig,out.bag);
  // Loose tiles: [name, x, y, z, turn, faceDown, tiltX].

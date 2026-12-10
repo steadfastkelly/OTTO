@@ -1,10 +1,11 @@
 // Export the page's 3D stills (each canvas data-shot scene as built in product-details.js) to GLB plus a JSON of its lights, background and frame, for render.py.
-// Usage: node export.js <outdir> [shot,shot,...]. Serves the repo, turns each <img data-shot> back into its canvas, and grabs each scene just before it would be drawn.
+// Usage: node export.js <outdir> [shot,shot,...]. SHOT_AS=<shot> stands that pose in for package-knolling, for poses with no still on the page (the unboxing film). Serves the repo, turns each <img data-shot> back into its canvas, and grabs each scene just before it would be drawn.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'../..'),outdir=process.argv[2],want=(process.argv[3]||'').split(',').filter(Boolean);
 const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webp':'image/webp'};
 const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}
  if(f.endsWith('product-details.js'))d=d.toString().replace('const savedDirection=','if(window.__grab)await window.__grab(name,studio,camera,canvas);const savedDirection=');
+ if(f.endsWith('vignette-v4/index.html')&&process.env.SHOT_AS)d=d.toString().replace('data-shot="package-knolling"','data-shot="'+process.env.SHOT_AS+'"');
  if(f.endsWith('vignette-v4/index.html'))d=d.toString().replace(/<img class="product-shot([^"]*)" data-shot="([a-z-]+)"[^>]*?width="(\d+)" height="(\d+)"[^>]*>/g,'<canvas class="product-shot$1" data-shot="$2" width="$3" height="$4"></canvas>').replace(/<picture>(?:<source[^>]*>)*(<canvas[^>]*><\/canvas>)<\/picture>/g,'$1');
  r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  fs.mkdirSync(outdir,{recursive:true});
