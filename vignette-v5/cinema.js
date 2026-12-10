@@ -99,7 +99,7 @@ if (!reduced) {
       const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
       const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
-      const k = portrait ? w / iw * 1.25 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
+      const k = portrait ? w / iw * 1.4 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
       cx.drawImage(im, (w - dw) / 2, portrait ? h * 0.4 - dh / 2 : (h - dh) / 2, dw, dh);  // floats on the page background
     };
     const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
