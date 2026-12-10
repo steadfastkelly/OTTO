@@ -3,7 +3,7 @@
    Pins are CSS sticky; GSAP ScrollTrigger only reads progress. Four type sizes kept (owner rule). */
 .cine{padding:0!important;min-height:0!important;position:relative}
 .cine .scene{position:relative}
-.cine .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.cine .pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;display:grid;place-items:center}
 .cine h2 span,.cine h2 em{font-size:inherit!important}
 .cine figcaption strong{font-weight:500}
 
@@ -43,7 +43,7 @@
 #c-set .row:nth-child(5){top:50.1%;background-position:50% 63.50%}
 #c-set .row:nth-child(6){top:71.3%;background-position:50% 90.37%}
 #c-set .row.up{opacity:1;transform:translateY(-2.2%) scale(1.07);box-shadow:0 2.4vw 3.6vw #0009,0 .5vw 1vw #0006;z-index:2}
-#c-set .fam{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;color:#f5eddf}
+#c-set .fam{position:absolute;left:0;right:0;bottom:calc(6svh + 100lvh - 100svh);text-align:center;padding:0 6%;color:#f5eddf}
 #c-set .fam h2{margin:0;text-shadow:0 2px 24px #0c101a}
 #c-set .fam p{margin:8px auto 0;max-width:40ch;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb;text-shadow:0 1px 12px #0c101a}
 
@@ -69,12 +69,12 @@
 #c-table .disc::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0c1a12e6 0%,#0c1a1299 22%,#0c1a1200 45%);opacity:var(--scrim,0);pointer-events:none}
 @media(max-width:860px){#c-table .disc::after{display:none}}
 #c-table .disc img{width:100%;height:100%;object-fit:cover;display:block}
-#c-table .tablecopy{position:absolute;left:0;right:0;bottom:6svh;text-align:center;padding:0 6%;opacity:0;transform:translateY(16px)}
+#c-table .tablecopy{position:absolute;left:0;right:0;bottom:calc(6svh + 100lvh - 100svh);text-align:center;padding:0 6%;opacity:0;transform:translateY(16px)}
 #c-table .tablecopy h2{margin:0;text-shadow:0 2px 24px #0c1a12}
 #c-table .tablecopy p{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;color:#e7dccb}
 
 @media(max-width:860px){
- #c-turn .faces{left:6%;right:6%;top:auto;bottom:9svh;transform:none;width:auto}
+ #c-turn .faces{left:6%;right:6%;top:auto;bottom:calc(9svh + 100lvh - 100svh);transform:none;width:auto}
  #c-turn .faces li{text-align:center}
  #c-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
  #c-set .board{width:150vw}
