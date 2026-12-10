@@ -109,12 +109,7 @@ if (!reduced) {
     const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`;
   });
 
-  // 7. The table: a slow push-in from overhead
-  const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');
-  drive($('#c-table'), p => {
-    disc.style.transform = `scale(${0.86 + 0.2 * ease(seg(p, 0, 0.8))})`; // slow overhead push-in; owner found rotation dizzying
-    const c = seg(p, 0.55, 0.75); copy.style.opacity = c; disc.style.setProperty('--scrim', c); copy.style.transform = `translateY(${16 - 16 * c}px)`;
-  });
+  // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
 
   // Lazy images inside pinned scenes change layout once loaded.
   addEventListener('load', () => window.ScrollTrigger && ScrollTrigger.refresh());
