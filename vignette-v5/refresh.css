@@ -6,7 +6,7 @@
 /* 1. Type */
 h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!important;font-weight:300!important;letter-spacing:-.01em!important}
 :is(.intro,.presale-lead,.waitlist-lead,#sub,#set-copy p:last-child),main p:not([class]),main dd,#questions details p,
-#c-turn .faces p,#c-box .boxcopy p:not(.concept-note),#c-box .beats span,#c-more figcaption span,#c-set .fam p,#c-table .tablecopy p,.product-story figcaption span{font-family:Besley,Georgia,serif!important;font-style:normal!important;font-weight:400!important;line-height:1.4!important}
+#c-turn .faces p,#c-box .boxcopy p:not(.concept-note),#c-box .beats span,#c-set .fam p,#c-table .tablecopy p,.product-story figcaption span{font-family:Besley,Georgia,serif!important;font-style:normal!important;font-weight:400!important;line-height:1.4!important}
 #c-turn .say em,.site-footer p{font-family:Besley,Georgia,serif!important;font-style:italic!important;font-weight:400!important}
 .detail-number{display:none!important}
 
@@ -34,7 +34,6 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
 #questions summary:focus-visible{outline:2px solid #1a2137;outline-offset:4px;border-radius:8px}
 
 /* 3. Phones */
-#purchase .buy-open{display:none}
 /* The table fills its whole section at the picture's own shape: edge to edge, uncropped, no ground around it (owner, 2026-12-10).
    Wide screens set the words on the navy rug square at top left; phones set them on a band of the same navy above the picture. */
 #gathering{padding:0;background:#1b2336!important}
@@ -56,9 +55,5 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
  .presale-tiers::-webkit-scrollbar{display:none}
  .tier{flex:0 0 84%;scroll-snap-align:center}
  .waitlist-row button{width:100%}
- /* Purchase opens on the whole set: the right-hand columns (Dragons, Soap, Jokers, the amber reverse) fill the screen, then fade into the page */
- #purchase .buy-open{display:block;position:relative;width:100vw;height:88svh;margin:calc(-1 * clamp(48px,8vw,112px)) 0 40px calc(50% - 50vw);overflow:hidden}
- #purchase .buy-open img{width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:block}
- #purchase .buy-open:after{content:'';position:absolute;inset:auto 0 0;height:8%;background:linear-gradient(#f5eddf00,#f5eddf);pointer-events:none}
 }
 
