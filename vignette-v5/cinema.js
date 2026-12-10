@@ -21,10 +21,10 @@ function drive(scene, apply) {
 
 if (!reduced) {
   // 1+2. One stage. The statement lights up word by word, steps aside, then the tile slides in from the right
-  // and turns: front, edge, back, each with a hold. 72 frames: 0 front, 36 edge, 71 back.
+  // and turns: front, edge, back, each with a hold. 144 transparent frames: 0 front, 72 edge, 143 back.
   const turn = $('#c-turn'), cv = $('#c-turn canvas'), cx = cv.getContext('2d'), faces = $$('#c-turn .faces li');
   const say = $('#c-turn .say'), words = $$('#c-turn .w');
-  const N = 72, size = innerWidth <= 860 ? 960 : 1440, frames = new Array(N); let want = 0, dx = 1, dy = 0, fade = 0, fi2 = -1, key = '';
+  const N = 144, size = innerWidth <= 860 ? 960 : 1440, frames = new Array(N); let want = 0, dx = 1, dy = 0, fade = 0, fi2 = -1, key = '';
   const src = i => `renders/turn/${size}/f${String(i).padStart(3, '0')}.webp`;
   const draw = () => {
     let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;  // nearest loaded frame at or below
@@ -34,21 +34,15 @@ if (!reduced) {
     const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
     const k = portrait ? w / iw * 1.6 : Math.max(w / iw, h / ih), dw = iw * k, dh = ih * k;
     const x = (w - dw) / 2 + dx * w, y = (portrait ? h * 0.42 - dh / 2 : (h - dh) / 2) + dy * h;
-    // The stage: the frame's own edge columns stretched across the screen, so the frame has no visible border as it slides.
-    cx.drawImage(im, 0, 0, 1, ih, 0, y, w, dh); if (x + dw < w) cx.drawImage(im, iw - 1, 0, 1, ih, x + dw - 1, y, w - x - dw + 1, dh);
-    cx.drawImage(im, x, y, dw, dh);
-    const top = cx.getImageData(Math.round(w / 2), Math.max(0, Math.round(y) + 1), 1, 1).data;  // continue the ground above and below the frame
-    if (y > 0) { cx.fillStyle = `rgb(${top[0]},${top[1]},${top[2]})`; cx.fillRect(0, 0, w, y + 1); }
-    if (y + dh < h) { const g = cx.createLinearGradient(0, y + dh * 0.72, 0, y + dh); g.addColorStop(0, '#2c324200'); g.addColorStop(1, '#2c3242');
-      cx.fillStyle = g; cx.fillRect(0, y + dh * 0.72, w, dh * 0.28 + 1); cx.fillStyle = '#2c3242'; cx.fillRect(0, y + dh, w, h - y - dh); }
+    cx.drawImage(im, x, y, dw, dh);  // transparent frames: the tile floats on the page background
     cv.style.opacity = 1 - fade;
   };
   const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
   new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
-    [0, 36, 71].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(turn);
+    [0, 72, 143].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(turn);
   const sm = t => t * t * (3 - 2 * t);
   // progress -> frame: front until .42, turn to edge, hold, turn to back, hold
-  const map = p => p < .42 ? 0 : p < .58 ? 36 * sm(seg(p, .42, .58)) : p < .66 ? 36 : p < .82 ? 36 + 35 * sm(seg(p, .66, .82)) : 71;
+  const map = p => p < .42 ? 0 : p < .58 ? 72 * sm(seg(p, .42, .58)) : p < .66 ? 72 : p < .82 ? 72 + 71 * sm(seg(p, .66, .82)) : 143;
   let box = null; const measure = () => { const t = say.style.transform; say.style.transform = 'none'; box = { w: say.offsetWidth, h: say.offsetHeight }; say.style.transform = t; };
   drive(turn, p => {
     words.forEach((w, i) => w.classList.toggle('on', p > (i / words.length) * 0.12));
@@ -95,8 +89,19 @@ if (!reduced) {
   });
 
   // 6. Sideways gallery
-  const track = $('#c-box .track');
-  drive($('#c-box'), p => { const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`; });
+  // Phones (refresh.css): one slide at a time, whole, with a slow push-in. Wider screens: the gallery moves sideways.
+  const track = $('#c-box .track'), slides = [...track.children], phone = matchMedia('(max-width: 860px)');
+  for (const f of $$('#c-box figure')) { const im = f.querySelector('img'), bg = document.createElement('img'); bg.className = 'bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = (im.getAttribute('srcset') || im.src).split(' ')[0]; f.prepend(bg); }
+  drive($('#c-box'), p => {
+    if (phone.matches) {
+      const x = p * slides.length, i = Math.min(slides.length - 1, Math.floor(x));
+      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', String(k !== i)); });
+      const img = slides[i].querySelector('img:not(.bg)'); if (img) img.style.setProperty('--z', (1.08 - 0.08 * Math.min(1, x - i)).toFixed(4));
+      return;
+    }
+    slides.forEach(s => { s.classList.remove('on'); s.removeAttribute('aria-hidden'); });
+    const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`;
+  });
 
   // 7. The table: a slow push-in from overhead
   const disc = $('#c-table .disc'), copy = $('#c-table .tablecopy');

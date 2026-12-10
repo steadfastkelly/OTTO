@@ -1,5 +1,6 @@
 # Turntable sequence of the hero tile: front, side, back, with the key light sweeping from 45 deg above right to 45 deg above left.
 # Runs under the bpy Python module (pip install bpy): python turn.py ... ; export the scene first with: node export.js <dir> reverse
+# Env: TURN_ALPHA=1 renders with no floor on a transparent background; TURN_FIX, TURN_KEY_W, TURN_KEY_SIZE tune materials and the key.
 # Usage: python turn.py scene.glb scene.json outdir frames samples width height [frame,frame,...] [exposure]
 import sys, math, runpy, os
 args = sys.argv[1:]
@@ -100,6 +101,9 @@ bpy.ops.mesh.primitive_plane_add(size=3, location=(0, 0, 0)); floor = bpy.contex
 fm = bpy.data.materials.new('floor'); fm.use_nodes = True; fp = fm.node_tree.nodes['Principled BSDF']
 fp.inputs['Base Color'].default_value = (0.012, 0.014, 0.024, 1); fp.inputs['Roughness'].default_value = 0.32; fp.inputs['Specular IOR Level'].default_value = 0.35
 floor.data.materials.append(fm)
+if os.environ.get('TURN_ALPHA'):  # float on the page: no floor, transparent film, RGBA frames
+    bpy.data.objects.remove(floor); sc.render.film_transparent = True
+    sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 wn = sc.world.node_tree
 for n in wn.nodes:
     if n.type == 'BACKGROUND': n.inputs['Color'].default_value = (0.010, 0.012, 0.022, 1); n.inputs['Strength'].default_value = 0.15
