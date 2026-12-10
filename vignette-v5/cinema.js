@@ -88,20 +88,43 @@ if (!reduced) {
     ft.textContent = t; fp.textContent = s;
   });
 
-  // 6. Sideways gallery
-  // Phones (refresh.css): one slide at a time, whole, with a slow push-in. Wider screens: the gallery moves sideways.
-  const track = $('#c-box .track'), slides = [...track.children], phone = matchMedia('(max-width: 860px)');
-  for (const f of $$('#c-box figure')) { const im = f.querySelector('img'), bg = document.createElement('img'); bg.className = 'bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = (im.getAttribute('srcset') || im.src).split(' ')[0]; f.prepend(bg); }
-  drive($('#c-box'), p => {
-    if (phone.matches) {
-      const x = p * slides.length, i = Math.min(slides.length - 1, Math.floor(x));
-      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', String(k !== i)); });
-      const img = slides[i].querySelector('img:not(.bg)'); if (img) img.style.setProperty('--z', (1.08 - 0.08 * Math.min(1, x - i)).toFixed(4));
-      return;
-    }
-    slides.forEach(s => { s.classList.remove('on'); s.removeAttribute('aria-hidden'); });
-    const max = Math.max(0, track.scrollWidth - innerWidth); track.style.transform = `translateX(${-max * ease(p)}px)`;
-  });
+  // 6. The first impression: the box opens as you scroll (96 transparent frames), then three stills crossfade full-bleed.
+  {
+    const box = $('#c-box'), cv = $('#c-box canvas'), cx = cv.getContext('2d'), copy = $('#c-box .boxcopy'), beats = $$('#c-box .beats li');
+    const N = 96, size = innerWidth <= 860 ? 800 : 1200, frames = new Array(N); let want = 0, key = '', bi = -2;
+    const src = i => `renders/box/${size}/f${String(i).padStart(3, '0')}.webp`;
+    const draw = () => {
+      let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+      const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
+      const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
+      const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
+      const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
+      const k = portrait ? w / iw * 1.4 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
+      const x = (w - dw) / 2, y = portrait ? h * 0.08 : (h - dh) / 2;  // phones: the lid top is cut by the frame, so the frame sits at the top of the screen
+      cx.drawImage(im, x, y, dw, dh);  // floats on the page background
+      // feather the frame's edges so its faint ground light never shows a rectangle
+      cx.globalCompositeOperation = 'destination-out'; const f = Math.min(dw, dh) * 0.14;
+      for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[x, y, x, y + f, x, y, dw, f], [x, y + dh, x, y + dh - f, x, y + dh - f, dw, f], [x, y, x + f, y, x, y, f, dh], [x + dw, y, x + dw - f, y, x + dw - f, y, f, dh]]) {
+        const g = cx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); cx.fillStyle = g; cx.fillRect(rx, ry, rw, rh); }
+      cx.globalCompositeOperation = 'source-over';
+    };
+    const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
+    new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
+      [0, 47, 95].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(box);
+    drive(box, p => {
+      want = Math.round(95 * seg(p, .08, .94)); load(want); draw();
+      const c = 1 - seg(p, .04, .12); copy.style.opacity = c; copy.style.transform = `translateY(${-16 * (1 - c)}px)`;
+      const b = p < .12 ? -1 : p < .42 ? 0 : p < .66 ? 1 : 2;
+      if (b !== bi) { bi = b; beats.forEach((li, i) => li.classList.toggle('on', i === b)); }
+    });
+    addEventListener('resize', () => { key = ''; draw(); });
+    const figs = $$('#c-more figure');
+    drive($('#c-more'), p => figs.forEach((f, i) => {
+      const n = figs.length, a = i / n, z = n * (p - a);   // each still owns a third of the scroll, crossfading over the edges
+      f.style.opacity = i === 0 ? 1 - seg(z, .85, 1) : seg(z, -.15, 0) * (i === n - 1 ? 1 : 1 - seg(z, .85, 1));
+      f.querySelector('img').style.setProperty('--z', (1.06 - 0.06 * clamp(z)).toFixed(4));
+    }));
+  }
 
   // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
 
