@@ -88,19 +88,20 @@ if (!reduced) {
     ft.textContent = t; fp.textContent = s;
   });
 
-  // 6. The first impression: the box opens as you scroll (96 transparent frames), then three stills crossfade full-bleed.
+  // 6. The first impression: the unboxing film (180 transparent frames, 4:3 wide, 3:4 on phones). The box opens, every piece is laid out,
+  //    and the camera rises to the whole flat lay. Then the detail and pour stills crossfade full-bleed.
   {
     const box = $('#c-box'), cv = $('#c-box canvas'), cx = cv.getContext('2d'), copy = $('#c-box .boxcopy'), beats = $$('#c-box .beats li');
-    const N = 96, size = innerWidth <= 860 ? 800 : 1200, frames = new Array(N); let want = 0, key = '', bi = -2;
-    const src = i => `renders/box/${size}/f${String(i).padStart(3, '0')}.webp`;
+    const tall = innerWidth <= 860 || innerHeight > innerWidth, N = 180, frames = new Array(N); let want = 0, key = '', bi = -2;
+    const src = i => `renders/film/${tall ? 'tall' : 'wide'}/f${String(i).padStart(3, '0')}.webp`;
     const draw = () => {
       let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
       const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
       const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
       const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
-      const k = portrait ? w / iw * 1.4 : Math.min(w / iw, h / ih) * 1.04, dw = iw * k, dh = ih * k;
-      const x = (w - dw) / 2, y = portrait ? h * 0.08 : (h - dh) / 2;  // phones: the lid top is cut by the frame, so the frame sits at the top of the screen
+      const k = portrait ? Math.min(w / iw, h * .7 / ih) : Math.min(w * .8 / iw, h / ih), dw = iw * k, dh = ih * k;
+      const x = portrait ? (w - dw) / 2 : w - dw, y = portrait ? h * .03 : (h - dh) / 2;  // wide: the film sits right of the words; phones: above them
       cx.drawImage(im, x, y, dw, dh);  // floats on the page background
       // feather the frame's edges so its faint ground light never shows a rectangle
       cx.globalCompositeOperation = 'destination-out'; const f = Math.min(dw, dh) * 0.14;
@@ -110,11 +111,11 @@ if (!reduced) {
     };
     const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
     new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
-      [0, 47, 95].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(box);
+      [0, 60, 120, 179].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(box);
     drive(box, p => {
-      want = Math.round(95 * seg(p, .08, .94)); load(want); draw();
+      want = Math.round(179 * seg(p, .04, .96)); load(want); draw();
       const c = 1 - seg(p, .04, .12); copy.style.opacity = c; copy.style.transform = `translateY(${-16 * (1 - c)}px)`;
-      const b = p < .12 ? -1 : p < .42 ? 0 : p < .66 ? 1 : 2;
+      const b = p < .1 ? -1 : p < .2 ? 0 : p < .36 ? 1 : p < .86 ? 2 : 3;
       if (b !== bi) { bi = b; beats.forEach((li, i) => li.classList.toggle('on', i === b)); }
     });
     addEventListener('resize', () => { key = ''; draw(); });
