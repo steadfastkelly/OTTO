@@ -37,5 +37,6 @@ Newest last. Format: date, what was shown, the pick, the owner's words.
 ## Deal-breakers
 
 - **No strokes on buttons, ever** (owner, 2026-12-10: "Never build buttons like this ever again. It's ai slop."). No borders, inner rims, highlight lines or one-sided edges. A solid face, rounded corners, one focus ring with an equal gap on every side. Stop adding borders to things by default.
+- **No sharp edges against rounded ones, ever** (owner, 2026-12-10: "NEVER put sharp edges against a rounded corner box or container ever again. This is another junior designer, ai slop habit."). Rounded corners apply to almost every container: fields at `radius-button` (8px) like buttons; cards, panels, swatches and coloured grounds that hold a control at `radius-card` (16px); media at `radius-media`. An outer corner is never smaller than the corners inside it. Square (`radius-none`) is for hairline rules only. Check every new card, field and panel for this before showing it.
 
 Ask the owner for two more.
