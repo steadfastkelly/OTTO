@@ -8,7 +8,7 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 
 | Item | Request |
 |---|---|
-| Quantities to price | 100, 300 and 500 sets |
+| Quantities to price | 100, 300 and 500 sets. Please also give a 1,000-set price as a reference for your price breaks. |
 | Price basis | EXW and FOB, in USD, per set |
 | Options to price | A, B and C in section 5, each priced separately |
 | Sample | One full pre-production sample of Option A, plus cost and time |
@@ -109,10 +109,11 @@ Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is 
 | A | 160 tiles in four shrink-wrapped packs. Plain export carton. |
 | B | Option A plus the tile pouch and two dice in the dice pouch |
 | C | Everything in section 4 |
+| D | Wholesale edition: Option A plus the tile pouch and dice pouch, in a simple rigid two-piece box with a one-colour logo. No tray, shufflers, rods or dealer tile. Suggest your most economical box. |
 
 If you do not make a part yourself, tell us which parts you buy in, and price them separately.
 
-**Alternative bronze layer.** Price Option A again with each of these in place of the bronze coating. Everything else on the tile stays the same, including the 14 mm total thickness. Tell us which you recommend and why.
+**Bronze layer: standard and limited edition.** Our standard sets will use one of the variants below in place of the bronze coating in section 2. The bronze coating in section 2 is kept for small limited-edition runs: price it at 100 sets only. Price Option A with each variant; everything else on the tile stays the same, including the 14 mm total thickness. Tell us which you recommend and why.
 
 | Variant | Bronze layer made as |
 |---|---|
@@ -158,6 +159,7 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 21. Is the sample fee credited in full against the first production order?
 22. Will you hold your quoted prices for 90 days after we approve the sample?
 23. Deposit terms: we propose 20% deposit with the order and the balance after a third-party inspection against the signed approved sample. What is the best you can offer?
+24. Where does our specification cost more than it needs to? Suggest changes that lower the price without changing the look.
 
 ## 8. What we will send with this request
 
