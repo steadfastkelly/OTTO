@@ -112,6 +112,16 @@ Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is 
 
 If you do not make a part yourself, tell us which parts you buy in, and price them separately.
 
+**Alternative bronze layer.** Price Option A again with each of these in place of the bronze coating. Everything else on the tile stays the same, including the 14 mm total thickness. Tell us which you recommend and why.
+
+| Variant | Bronze layer made as |
+|---|---|
+| A-1 | Metallic bronze ink printed on the inside face of the clear amber layer before bonding |
+| A-2 | A thin bronze mirror or metallic acrylic sheet (about 1 mm) bonded between the navy and amber layers. A thin bronze line will show at the tile edge; that is acceptable. |
+| A-3 | The amber back layer replaced by one opaque bronze metallic or pearl acrylic sheet. No separate coating. |
+
+For each variant, tell us: the price difference from Option A, the bond strength compared with Option A, and whether you have made it before (photos, please).
+
 ## 6. Sample
 
 We want one sample set of Option A before any order. The sample must show: the three bonded layers, the bronze layer under the clear back, the recessed paint fill in all three colours, and the blind logo.
