@@ -115,8 +115,11 @@ if (!reduced) {
       const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
       const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
-      const k = portrait ? Math.min(w / iw, h * .7 / ih) : Math.min(w * .8 / iw, h / ih), dw = iw * k, dh = ih * k;
-      const x = portrait ? (w - dw) / 2 : w - dw, y = portrait ? h * .03 : (h - dh) / 2;  // wide: the film sits right of the words; phones: above them
+      // phones: the film fills the width and sits centred in the space above the words (owner, 2026-12-11: no empty gap)
+      const wt = $('#c-box .beats').getBoundingClientRect().top - cv.getBoundingClientRect().top;
+      const avail = portrait ? Math.max(h * .5, Math.min(h, wt * h / cv.clientHeight)) : h;
+      const k = portrait ? Math.min(w / iw, avail * .98 / ih) : Math.min(w * .8 / iw, h / ih), dw = iw * k, dh = ih * k;
+      const x = portrait ? (w - dw) / 2 : w - dw, y = portrait ? (avail - dh) / 2 : (h - dh) / 2;  // wide: the film sits right of the words
       cx.drawImage(im, x, y, dw, dh);  // floats on the page background
       // feather the frame's edges so its faint ground light never shows a rectangle
       cx.globalCompositeOperation = 'destination-out'; const f = Math.min(dw, dh) * 0.14;
