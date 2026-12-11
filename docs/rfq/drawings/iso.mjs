@@ -103,7 +103,8 @@ const halo = (plan, z, P) => `<path class="iso-halo" d="${k.haloOf(plan, z, 0.1,
   // pouch folded flat
   const pouch = { x: (ow - S.pouch.w) / 2, y: (od - S.pouch.h) / 2, w: S.pouch.w, d: S.pouch.h, r: 14 };
   b.push(Sd(k.slabOf(pouch, zPouch, S.pouch.t, P, 8, 1.6), { tone: "mid" }));
-  b.push(L(k.lineOnTop([pouch.x + 14, pouch.y + pouch.d - 10], [pouch.x + pouch.w - 14, pouch.y + pouch.d - 10], zPouch + S.pouch.t, P), { tone: "lo" }));
+  // zip runs along the top seam, which lies on the rear long edge when the pouch is folded flat
+  b.push(L(k.lineOnTop([pouch.x + 14, pouch.y + pouch.d - 1.2], [pouch.x + pouch.w - 14, pouch.y + pouch.d - 1.2], zPouch + S.pouch.t, P), { tone: "mid" }));
   // lid with front flap (front face is y = 0)
   const lid = { x: -1, y: -1, w: ow + 2, d: od + 2, r: 2 };
   b.push(Sd(k.slabOf({ x: -1, y: -1 - S.lid, w: ow + 2, d: S.lid, r: 0.5 }, zLid + S.lid - S.flap, S.flap, P, 2), { tone: "mid" }));

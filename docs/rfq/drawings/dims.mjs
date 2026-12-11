@@ -214,11 +214,13 @@ const sheets = {};
   const qx = px + 360 * pk + 14, qy = py + (195 - 165) * pk;
   b.push(rr(qx, qy, 360 * pk, 165 * pk, 2, `fill="#27304d" fill-opacity="0.15" stroke="${INK}" stroke-width="0.3"`));
   b.push(ln(qx + 4, qy + 1.2, qx + 360 * pk - 4, qy + 1.2, `stroke="${BRONZE}" stroke-width="0.4"`));
+  b.push(tx(qx + 360 * pk / 2, qy + 5, "ZIP ON TOP SEAM, not the front panel", { size: 1.8, fill: BRONZE }));
   b.push(dimH(qx, qx + 360 * pk, qy + 165 * pk, qy + 165 * pk + 5, 360, 0));
   b.push(dimV(qy, qy + 165 * pk, qx + 360 * pk, qx + 360 * pk + 5, 165, 0));
   const ex = qx + 360 * pk + 14;
   b.push(`<path d="M${f(ex + 24 * pk)} ${f(qy)} L${f(ex + 32 * pk)} ${f(qy)} L${f(ex + 56 * pk)} ${f(qy + 165 * pk)} L${f(ex)} ${f(qy + 165 * pk)} Z" fill="#27304d" fill-opacity="0.15" stroke="${INK}" stroke-width="0.3"/>`);
   b.push(dimH(ex, ex + 56 * pk, qy + 165 * pk, qy + 165 * pk + 5, 56, 0));
+  b.push(`<circle cx="${f(ex + 28 * pk)}" cy="${f(qy)}" r="0.8" fill="${BRONZE}"/>`, tx(ex + 28 * pk, qy - 2, "zip", { size: 1.7, fill: BRONZE }));
   b.push(note(248, 140, ["A5 DICE POUCH", "70 × 90 (2.76 × 3.54)", "drawstring"], 1.9));
   b.push(note(20, 172, ["OPEN FIT RISK, A8 tile pouch", "The 56 (2.2) gusset equals four tile thicknesses. After tweed, 3 foam and lining, about 46 (1.8) is left inside.", "160 loose tiles take about 1.6 L of solid and need roughly 2.5 L loose. Please advise the gusset that closes with all 160 inside.", "We propose 80 (3.15), owner to confirm. Folded flat it must stay within 8 (0.31) for the box (sheet 3)."], 2));
   sheets.acc = sheet(5, "A1 to A8 Accessories", "as noted", b.join(""));
@@ -231,7 +233,7 @@ const isoIn = (file, x, y, w, h) => readFileSync(new URL(`./${file}`, import.met
 {
   const b = [isoIn("iso-box.svg", 12, 12, 150, 178)];
   b.push(tx(170, 26, "ANATOMY: VIGNETTE SET, EXPLODED (top to bottom)", { weight: 600, size: 2.8, anchor: "start" }));
-  const rows = [["P1", "Lid, 3 greyboard, navy soft-touch, with 45 front flap", "1"], ["A8", "Tile pouch, folded flat (stands when filled)", "1"], ["P5", "Lift-out tray, 25 deep: rods, sleeve and shufflers, dice pouch, dealer tile", "1"], ["T2", "Tile packs of 40, face up, 8 × 5, shrink film", "4"], ["P4", "Base insert, charcoal foam, two wells 181 × 162 × 30", "1"], ["P1", "Base, 409 × 213 × 72 to wall top, 3 walls and floor", "1"]];
+  const rows = [["P1", "Lid, 3 greyboard, navy soft-touch, with 45 front flap", "1"], ["A8", "Tile pouch, folded flat; zip on the top seam", "1"], ["P5", "Lift-out tray, 25 deep: rods, sleeve and shufflers, dice pouch, dealer tile", "1"], ["T2", "Tile packs of 40, face up, 8 × 5, shrink film", "4"], ["P4", "Base insert, charcoal foam, two wells 181 × 162 × 30", "1"], ["P1", "Base, 409 × 213 × 72 to wall top, 3 walls and floor", "1"]];
   rows.forEach((r, i) => { const y = 36 + i * 7; b.push(tx(170, y, r[0], { anchor: "start", size: 2.4, weight: 600 }), tx(180, y, r[1], { anchor: "start", size: 2.2 }), tx(288, y, "×" + r[2], { anchor: "end", size: 2.2 })); });
   b.push(note(170, 88, ["Assembled", "Outer 409 × 213 × 75 (16.10 × 8.39 × 2.95). Rear hinge, magnetic front flap.", "Every height is on sheet 3, the tray layout on sheet 4, parts on sheet 5.", "Renderings explain the build; the dimensioned sheets govern."], 2.2));
   b.push(note(170, 122, ["Sheets in this pack", "1  Anatomy, exploded set", "2  T1 Tile: front, section, back", "3  P1 Box and P4 insert: plan and stack", "4  P5 Tray: wells and clearances", "5  A1 to A8 Accessories", "6  Anatomy, tile layers and accessories"], 2.2));
@@ -242,7 +244,7 @@ const isoIn = (file, x, y, w, h) => readFileSync(new URL(`./${file}`, import.met
   b.push(tx(14, 20, "T1 TILE, LAYERS APART, AND ASSEMBLED", { weight: 600, size: 2.6, anchor: "start" }));
   b.push(tx(140, 20, "A1 TO A8 ACCESSORIES", { weight: 600, size: 2.6, anchor: "start" }));
   b.push(note(14, 112, ["Tile, top to bottom of the exploded stack", "Ivory front layer: artwork band 24.119 tall inside a 2.5 safe margin.", "Navy core layer.", "Bronze coat on the seam: the only metal; adds no thickness.", "Clear amber back layer: blind mark engraved on its outside face.", "Assembled: one continuous rounded solid, 22.225 × 31.75 × 14."], 2.1));
-  b.push(note(140, 136, ["Accessories, back to front", "A8 tile pouch standing: 360 × 165 on a 56 gusset (open fit risk).", "A3 shufflers ×4 with 150 × 6 card slot · A1 sleeve with A2 cards.", "A6 rods ×4 · A5 dice pouch · A4 dice ×2 · A7 dealer tile."], 2.1));
+  b.push(note(140, 136, ["Accessories, back to front", "A8 tile pouch standing: zip on the top seam, 56 gusset (open fit risk).", "A3 shufflers ×4 with 150 × 6 card slot · A1 sleeve with A2 cards.", "A6 rods ×4 · A5 dice pouch · A4 dice ×2 · A7 dealer tile."], 2.1));
   sheets.anat2 = sheet(6, "Anatomy: tile and accessories", "NTS (rendering)", b.join(""));
 }
 const order = ["anat", "tile", "box", "tray", "acc", "anat2"];

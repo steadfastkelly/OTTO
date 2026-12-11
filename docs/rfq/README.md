@@ -94,7 +94,7 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 | Dice | Two, 16 mm (0.63 in), in a drawstring dice pouch, 70 × 90 mm (2.76 × 3.54 in), navy cotton |
 | Rods | Four, bone-colour silicone, 152.4 mm long × 6 mm diameter (6 × 0.24 in) |
 | Dealer tile | One, same face size as a tile, 5 mm (0.20 in) thick, stainless steel with bronze finish |
-| Tile pouch | Navy canvas, nylon zip on the top seam, plain lining. Holds all 160 tiles. Filled, it stands on a 56 mm (2.2 in) gusset with a stiffened base board, about 360 × 165 mm (14.17 × 6.5 in). Empty, the gusset folds in and it lies flat at 360 × 195 mm (14.17 × 7.68 in) on top of the tray. |
+| Tile pouch | Navy canvas, nylon zip on the top seam (never on the front panel), plain lining. Holds all 160 tiles. Filled, it stands on a 56 mm (2.2 in) gusset with a stiffened base board, about 360 × 165 mm (14.17 × 6.5 in). Empty, the gusset folds in and it lies flat at 360 × 195 mm (14.17 × 7.68 in) on top of the tray. |
 
 Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is standard for you.
 
