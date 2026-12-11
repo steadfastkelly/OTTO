@@ -1,25 +1,16 @@
 /* Warm pass (owner, 2026-12-11, reference printworksmarket.com): analog grain, warm light, editorial type.
-   Loaded only with ?warm while the owner reviews it. Keeps every scene and its motion; changes surface, light and type. */
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&display=swap');
+   Loaded only with ?warm while the owner reviews it. Owner 2026-12-11: no sound, no thin display serif, warmth pulled well back. Keeps every scene and its motion; changes surface, light and type. */
 /* 1. Film grain over everything below the hero, moving like projected film */
-main::after{content:'';position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.11;mix-blend-mode:overlay;
+main::after{content:'';position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
  animation:grain .9s steps(6) infinite;transition:opacity .8s}
 body:not(.past-hero) main::after{opacity:0}   /* the hero stays untouched */
 @keyframes grain{0%{transform:translate(0,0)}17%{transform:translate(-4%,3%)}33%{transform:translate(3%,-5%)}50%{transform:translate(-6%,-2%)}67%{transform:translate(5%,4%)}83%{transform:translate(-2%,6%)}100%{transform:translate(0,0)}}
 /* 2. Warm light: a low amber glow from the upper left and a soft vignette on the dark stages; renders graded a touch warmer */
 .cine .pin::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
- background:radial-gradient(120% 90% at 18% 8%,#c8823a22,transparent 55%),radial-gradient(140% 120% at 50% 50%,transparent 55%,#05060acc 100%)}
-.cine canvas,.cine .still,.cine .board,#gathering img{filter:sepia(.14) saturate(1.06) contrast(1.04) brightness(1.02)}
-#c-turn .pin,#c-set .pin,#c-box .pin{background:#100f12!important}
-/* 3. Editorial type: high-contrast serif display, small tracked caps for labels, the serif body as before */
-#end h2,#end h3,#system h2,#presentation h2,#presentation strong,#gathering h2,#purchase h2,#questions h2,#c-turn .say,#c-turn h3,#c-box .beats strong,#c-set .fam h2,#c-turn .dcopy h3{
- font-family:'Bodoni Moda',Didot,Georgia,serif!important;font-weight:400!important;letter-spacing:-.015em!important}
-#c-turn .say em{font-family:'Bodoni Moda',Didot,Georgia,serif!important;font-style:italic!important;color:#e0a77a!important}
+ background:radial-gradient(120% 90% at 18% 8%,#c8823a0d,transparent 55%),radial-gradient(140% 120% at 50% 50%,transparent 65%,#05060a66 100%)}
+.cine canvas,.cine .still,.cine .board,#gathering img{filter:sepia(.04) contrast(1.02)}
+/* 3. Type: the brand's Jost and Besley stay; headings one step sturdier, labels in small tracked caps */
+#end h2,#end h3,#system h2,#presentation h2,#gathering h2,#purchase h2,#questions h2,#c-turn .say,#c-turn h3,#c-box .beats strong,#c-set .fam h2,#c-turn .dcopy h3{font-weight:400!important}
 .kicker,#c-box .concept-note{font:500 11px/1.4 Jost,Arial,sans-serif!important;letter-spacing:.2em!important;text-transform:uppercase}
-#c-turn h3,#c-box .beats strong,#c-turn .dcopy h3{font-size:clamp(22px,2.2vw,30px)!important}
-/* 4. Sound: an opt-in needle crackle (browsers never let it start by itself) */
-#crackle{position:fixed;right:18px;bottom:18px;z-index:70;font:500 11px/1 Jost,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f5eddf;
- background:#0c0b0dcc;border:1px solid #f5eddf40;padding:10px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
-#crackle[aria-pressed=true]{border-color:#e0a77a;color:#e0a77a}
 @media(prefers-reduced-motion:reduce){main::after{animation:none}}
