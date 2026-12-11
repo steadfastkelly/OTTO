@@ -16,7 +16,7 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 
 ## 2. The tile
 
-Drawing: `tile-section.svg` in this folder. Source: `handoff/OTTO_Tile_Rendering_Specification.md`, section 2 (locked values).
+Drawing: sheet 2 of the drawing pack (Rev B). Source: `handoff/OTTO_Tile_Rendering_Specification.md`, section 2 (locked values).
 
 **Shape.** One continuous rounded solid, made of three equal layers. It must not look like three separate rounded blocks.
 
@@ -85,7 +85,7 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 
 | Part | Specification |
 |---|---|
-| Tile packing | Four shrink-wrapped packs of 40. Tiles stand upright, 8 across × 5 deep. |
+| Tile packing | Four shrink-wrapped packs of 40. Tiles lie face up in one layer, 8 across × 5 deep (pack about 178 × 159 × 14.2 mm). |
 | Box | Rigid, magnetic closure, rear hinge. 409 × 213 × 75 mm (16.10 × 8.39 × 2.95 in). Navy soft-touch wrap. Front flap 45 mm (1.77 in). Logo debossed with no foil or ink. One line of text printed inside the lid. |
 | Base insert | Charcoal foam. Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in), two packs per well. Finger notches 25 mm (0.98 in) wide on the rear edge only. |
 | Lift-out tray | 25 mm (0.98 in) deep, charcoal foam, cut-outs for the items below |
@@ -166,7 +166,7 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 | File | State |
 |---|---|
 | This document as PDF | Ready |
-| Tile drawing (`tile-section.svg`) | Ready, simple. A dimensioned CAD drawing does not exist yet. |
+| Drawing pack, Rev B (`drawings/OTTO-RFQ-drawings-revB.pdf`), 6 sheets | Ready. Anatomy renderings plus dimensioned tile, box, tray and accessory sheets. The dimensioned sheets govern. |
 | 50 artwork SVG files | Ready. Sent after the NNN is signed. Send exactly the 50 production files from `handoff/assets/tiles/`: 27 suits, 4 Winds, 3 Dragons, `Flower1-8`, `Joker1-8`. Do not send `FlowerStroke1-8`, `Joker9` or `Joker10`. |
 | Logo vector for the back and the box | Ready |
 | Box fit study as PDF | Ready to export |

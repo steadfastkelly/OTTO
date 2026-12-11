@@ -14,7 +14,7 @@ const S = {
   lidGap: 2, lid: 3, flap: 45,
   rod: { len: 152.4, dia: 6, count: 4, channel: 7, rib: 9 }, // drinking-straw thickness, 6 in long
   sleeve: { w: 184, h: 133, t: 5 }, card: { w: 127, h: 177.8 },
-  shuffler: { w: 177.8, h: 127, t: 2.5, count: 2 }, // two navy plastic shufflers, 5 x 7 in, under the sleeve; thickness assumed
+  shuffler: { w: 177.8, h: 127, t: 2.5, count: 4 }, // four navy acrylic shufflers, 5 x 7 in, under the sleeve; thickness assumed
   dealer: { t: 5 }, die: 16,
 };
 S.packW = S.cols * tile.w + 2 * S.film;
@@ -296,7 +296,7 @@ const parts = [
   [4, 'Accessory tray', `${dm(S.trayW, S.trayH, S.trayD)}. Charcoal foam with a flocked face on a ${dm(S.trayFloor)} board. Rests on the foam rim and divider, never on tile faces.`],
   [5, 'Four rods', `Bone silicone, ${dm(S.rod.len)} long and ${dm(S.rod.dia)} across, the thickness of a regular drinking straw. For nudging tiles across a mat. Each has its own channel.`],
   [6, 'Guide sleeve', `${dm(S.sleeve.w, S.sleeve.h, S.sleeve.t)} navy sleeve with a blind-embossed mark. Holds four 5 × 7 in cards. Sits on top of the shufflers.`],
-  [15, 'Tile shufflers', `${S.shuffler.count} navy plastic Otto shufflers, each ${dm(S.shuffler.w, S.shuffler.h, S.shuffler.t)}, stacked under the sleeve in the same well. The thickness is my assumption.`],
+  [15, 'Tile shufflers', `${S.shuffler.count} navy acrylic Otto shufflers, each ${dm(S.shuffler.w, S.shuffler.h, S.shuffler.t)}, stacked under the sleeve in the same well. The thickness is my assumption.`],
   [7, 'Tile packs', `Four shrink-wrapped packs of 40. Each ${dm(S.packW, S.packH, S.packT)}: tiles touching, upright, 8 across and 5 deep.`],
   [8, 'Foam insert', `${dm(S.innerW, S.innerH, S.foamT)} charcoal foam. Two wells of ${dm(S.wellW, S.wellH, S.wellD)}, a ${dm(S.divider)} divider and a ${dm(S.foamFloor)} floor under the tiles.`],
   [9, 'Finger notches', `${dm(2 * S.notchR)} across, full depth, on the rear edge of each tile well only, as in your reference. ${dm(S.rearMargin - S.notchR)} of foam left behind each. The sleeve, dealer tile and rods get a smaller rear notch.`],
@@ -313,7 +313,7 @@ const decisions = [
   ['Spare slots', 'Jokers, flowers or blanks', 'Four jokers join the Craks. Blanks fill the Bams and Dots packs.'],
   ['Tile direction', 'Upright as the box opens', `8 across, 5 deep. The box is ${dm(S.outerW, S.outerH)}.`],
   ['Dice', '16 mm', `Drawn at ${dm(S.die)}.`],
-  ['Shufflers', 'Two, plastic, navy, 5 × 7 in', `Stacked beneath the sleeve at an assumed ${dm(S.shuffler.t)} each. I’d make them matte navy ABS with a blind Otto mark: cheap to mould and it matches the box.`],
+  ['Shufflers', 'Four, acrylic, navy, 5 × 7 in', `Stacked beneath the sleeve at an assumed ${dm(S.shuffler.t)} each. Navy acrylic with a 150 × 6 mm card slot, printed both sides (see the kit specification).`],
   ['Flowers', 'Solid only', 'The 8 solid flowers. The stroke set is out.'],
   ['Zip pouch', 'Carries all 160 tiles', `Kept at ${dm(S.pouch.w, S.pouch.h)}. Loose, the set packs as four layers of ten by four: ${dm(load.w, load.h, load.t)}.`],
   ['Jokers', 'Jokers 1 to 8', 'Jokers 1 to 4 ride with the Craks, 5 to 8 with the winds, dragons and flowers. Jokers 9 and 10 stay out of the set.'],
