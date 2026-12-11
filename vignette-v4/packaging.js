@@ -253,7 +253,8 @@ export async function makePackaging({THREE,studio,hero,geos,markImage,shot}){
  const zipPouch=()=>{
   const g=group(),flat=add(g,new THREE.ExtrudeGeometry(rounded(360,195,10),{depth:6,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:4}),tweed,0,0,1);
   flat.geometry.attributes.uv.array.forEach((v,k,a)=>a[k]=v/48);
-  board(g,330,3,.8,0,82,8.3,brass);board(g,12,50,2.2,150,58,9.2,tan);board(g,9,7,2.4,150,84,9.4,brass);return g;
+  // Zip on the top seam (drawings rev B, owner 2026-12-11): folded flat it runs along the top edge, not across the front panel; the pull hangs over it.
+  board(g,330,2.2,4,0,98.3,4.5,brass);board(g,10,4,6,150,99,4.5,brass);board(g,12,26,2.2,150,86,8.9,tan);return g;
  };
  // Standing, filled: a 56 mm gusset base, about 360 mm wide and 165 mm tall, the sides closing to the zip.
  // Tan twill zip tape and pull, with OTTO embroidered on the pull (owner, 2026-12-08).

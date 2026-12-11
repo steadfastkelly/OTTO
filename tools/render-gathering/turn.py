@@ -116,6 +116,9 @@ target = Vector((0, 0, ext_up))
 cam.location = target + Vector((0, -dist * math.cos(math.radians(8)), dist * math.sin(math.radians(8))))
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.resolution_x = W; r.resolution_y = H; sc.view_settings.exposure = exposure
+if os.environ.get('TURN_CARDS'):   # reflection cards: see studio_cards.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import studio_cards
+    studio_cards.add_cards(target, ext_up * 2, k=float(os.environ.get('TURN_CARDS_K', 1)))
 os.makedirs(outdir, exist_ok=True)
 R = 0.32
 for i in range(frames):
