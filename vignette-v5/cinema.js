@@ -103,23 +103,27 @@ if (!reduced) {
     ft.textContent = t; fp.textContent = s;
   });
 
-  // 6. The first impression: the unboxing film (180 transparent frames, 4:3 wide, 3:4 on phones). The box opens, every piece is laid out,
-  //    and the camera rises to the whole flat lay.
+  // 6. The first impression: the unboxing film (180 frames, 4:3 wide, 3:4 on phones). The box opens, every piece is laid out,
+  //    and the camera rises to the whole flat lay. Delivered as one H.264 video (keyframe every 10 frames, composited on the
+  //    #presentation background) and scrubbed by seeking, as Apple does; about a quarter of the weight of 180 stills
+  //    (owner, 2026-12-13). If the video can't play, it falls back to the still frames.
   {
     const box = $('#c-box'), cv = $('#c-box canvas'), cx = cv.getContext('2d'), copy = $('#c-box .boxcopy'), beats = $$('#c-box .beats li');
-    const tall = innerWidth <= 860 || innerHeight > innerWidth, N = 180, frames = new Array(N); let want = 0, key = '', bi = -2;
+    const tall = innerWidth <= 860 || innerHeight > innerWidth, N = 180, FPS = 30, frames = new Array(N); let want = 0, key = '', bi = -2;
     const src = i => `renders/film/${tall ? 'tall' : 'wide'}/f${String(i).padStart(3, '0')}.webp`;
-    const draw = () => {
-      let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
-      const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
-      const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
+    let vid = null, vReady = false, seeking = false, shown = -1, useStills = false;
+    const place = (iw, ih) => {
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
-      const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
+      const portrait = h > w;
       // phones: the film fills the width and sits centred in the space above the words (owner, 2026-12-11: no empty gap)
       const wt = $('#c-box .beats').getBoundingClientRect().top - cv.getBoundingClientRect().top;
       const avail = portrait ? Math.max(h * .5, Math.min(h, wt * h / cv.clientHeight)) : h;
       const k = portrait ? Math.min(w / iw, avail * .98 / ih) : Math.min(w * .8 / iw, h / ih), dw = iw * k, dh = ih * k;
       const x = portrait ? (w - dw) / 2 : w - dw, y = portrait ? (avail - dh) / 2 : (h - dh) / 2;  // wide: the film sits right of the words
+      return [x, y, dw, dh];
+    };
+    const paint = (im, iw, ih) => {
+      const [x, y, dw, dh] = place(iw, ih);
       cx.drawImage(im, x, y, dw, dh);  // floats on the page background
       // feather the frame's edges so its faint ground light never shows a rectangle
       cx.globalCompositeOperation = 'destination-out'; const f = Math.min(dw, dh) * 0.14;
@@ -127,11 +131,33 @@ if (!reduced) {
         const g = cx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); cx.fillStyle = g; cx.fillRect(rx, ry, rw, rh); }
       cx.globalCompositeOperation = 'source-over';
     };
+    const drawStill = () => {
+      let i = want; while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+      const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
+      const k2 = [i, cv.clientWidth, cv.clientHeight].join(); if (k2 === key) return; key = k2;
+      paint(im, im.naturalWidth, im.naturalHeight);
+    };
+    const seek = () => {  // one seek in flight; when it lands, chase the latest scroll position
+      if (!vReady || seeking || want === shown) return;
+      seeking = true; shown = want; vid.currentTime = (want + .5) / FPS;
+    };
+    const drawVid = () => { key = [shown, cv.clientWidth, cv.clientHeight].join(); paint(vid, vid.videoWidth, vid.videoHeight); };
+    const draw = () => useStills ? drawStill() : (vReady && key !== [shown, cv.clientWidth, cv.clientHeight].join() && drawVid(), seek());
     const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i <= want) { key = ''; draw(); } }; im.src = src(i); frames[i] = im; };
-    new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
-      [0, 60, 120, 179].forEach(load); for (let i = 0; i < N; i++) load(i); }, { rootMargin: '150% 0px' }).observe(box);
+    const stills = () => { if (useStills) return; useStills = true; key = ''; for (let i = 0; i < N; i++) load(i); };
+    const start = () => {
+      // fetch the whole file first so seeking works everywhere (iOS won't buffer a muted video it isn't playing)
+      fetch(`renders/film/${tall ? 'tall' : 'wide'}.mp4`).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
+        vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        vid.addEventListener('seeked', () => { seeking = false; drawVid(); seek(); });
+        vid.addEventListener('loadeddata', () => { vReady = true; shown = -1; seek(); }, { once: true });
+        vid.addEventListener('error', stills, { once: true });
+        vid.src = URL.createObjectURL(b); vid.load();
+      }).catch(stills);
+    };
+    new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); start(); }, { rootMargin: '150% 0px' }).observe(box);
     drive(box, p => {
-      want = Math.round(179 * seg(p, .04, .96)); load(want); draw();
+      want = Math.round(179 * seg(p, .04, .96)); if (useStills) load(want); draw();
       const c = 1 - seg(p, .04, .12); copy.style.opacity = c; copy.style.transform = `translateY(${-16 * (1 - c)}px)`;
       const b = p < .1 ? -1 : p < .2 ? 0 : p < .36 ? 1 : p < .86 ? 2 : 3;
       if (b !== bi) { bi = b; beats.forEach((li, i) => li.classList.toggle('on', i === b)); }
