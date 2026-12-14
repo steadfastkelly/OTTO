@@ -19,7 +19,7 @@ module.exports={
  dealer:{frames:120,
   async setup(r,w,h){const {THREE,renderer,scene,cam,hero,W,H,R}=r;scene.background=null;renderer.setClearColor(0x0c101a,1);renderer.setPixelRatio(1);renderer.setSize(w,h,false);
    cam.aspect=w/h;cam.position.set(0,0,75);cam.lookAt(0,0,0);cam.updateProjectionMatrix();hero.root.visible=false;
-   const D=4.4,E=.3,DEPTH=.35,a=W/2-E,b=H/2-E,rr=R-E,STEP=.05;
+   const D=4.4,E=.3,DEPTH=.35,a=W/2-E,b=H/2-E,rr=R-E,STEP=.025;
    const clamp=(x,y)=>{let cx=Math.min(Math.abs(x),a),cy=Math.min(Math.abs(y),b);const qx=Math.max(cx-(a-rr),0),qy=Math.max(cy-(b-rr),0),d=Math.hypot(qx,qy);if(d>rr){cx=(a-rr)+qx*rr/d;cy=(b-rr)+qy*rr/d}return [Math.sign(x)*cx,Math.sign(y)*cy]};
    // A height-field face over the whole flat of the tile, its outline clamped to the rounded edge so it closes on the body.
    const cap=(profile,pw,ph,sign)=>{const nx=Math.ceil(2*a/STEP),ny=Math.ceil(2*b/STEP),pos=[],uv=[],idx=[],z=sign*D/2,m=profile.data;
@@ -27,14 +27,19 @@ module.exports={
     for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x0=-a+2*a*i/nx,y0=-b+2*b*j/ny,[x,y]=clamp(x0,y0),edge=i===0||j===0||i===nx||j===ny||x!==x0||y!==y0;pos.push(x,y,z-sign*(edge?0:DEPTH*val(x,y)));uv.push(x/W+.5,y/H+.5)}
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=j*(nx+1)+i,q=p+1,s2=q+nx+1,t=p+nx+1;if(sign>0)idx.push(p,q,s2,p,s2,t);else idx.push(p,s2,q,p,t,s2)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-    const mat=r.bronze.clone();r.cavityMaterial(mat,profile,DEPTH,sign,r.grooveFillet);mat.customProgramCacheKey=()=>'otto-dealer-face-'+sign;return new THREE.Mesh(g,mat)};
+    const mat=r.bronze.clone();r.cavityMaterial(mat,profile,DEPTH,sign,r.grooveFillet);
+    mat.customProgramCacheKey=()=>'otto-dealer-face-'+sign;return new THREE.Mesh(g,mat)};
    const shape=new THREE.Shape(),sx=a-rr,sy=b-rr;shape.moveTo(-sx,-b);shape.lineTo(sx,-b);shape.absarc(sx,-sy,rr,-Math.PI/2,0);shape.lineTo(a,sy);shape.absarc(sx,sy,rr,0,Math.PI/2);shape.lineTo(-sx,b);shape.absarc(-sx,sy,rr,Math.PI/2,Math.PI);shape.lineTo(-a,-sy);shape.absarc(-sx,-sy,rr,Math.PI,1.5*Math.PI);
    const body=new THREE.ExtrudeGeometry(shape,{depth:D-2*E,bevelEnabled:true,bevelThickness:E,bevelSize:E,bevelSegments:6,curveSegments:24});body.translate(0,0,-(D-2*E)/2);
    const hidden=new THREE.MeshBasicMaterial({visible:false}),side=r.bronze.clone();
    const g=new THREE.Group(),spin=new THREE.Group();g.add(spin);spin.add(new THREE.Mesh(body,[hidden,side]));
    // Faces: the mark as on the amber back (drawn mirrored, read from -z), DEALER in the brand's Jost on +z.
-   spin.add(cap(r.reverseProfile,r.mark.w,r.mark.h,-1));
-   await document.fonts.load('500 200px Jost');const c=document.createElement('canvas');c.width=r.mark.w;c.height=r.mark.h;const x=c.getContext('2d');
+   {// The mark from the brand guide's vector (mark-brand.svg), cut the same way as DEALER. The page's mark is a pixel trace whose stair-steps read as a rough,
+    // jittery engraving on polished steel (owner, 2026-12-14).
+    const im=await r.imageOf(await (await fetch('/tools/render-three/mark-brand.svg')).text()),mc=document.createElement('canvas');mc.width=r.mark.w*2;mc.height=r.mark.h*2;const mx=mc.getContext('2d');const mw=mc.width*.64;
+    mx.translate(mc.width,0);mx.scale(-1,1);mx.drawImage(im,(mc.width-mw)/2,(mc.height-mw)/2,mw,mw);const d=mx.getImageData(0,0,mc.width,mc.height).data;
+        spin.add(cap(r.cutProfile(d,mc.width,mc.height,3,r.grooveFillet),mc.width,mc.height,-1))}
+   await document.fonts.load('500 200px Jost');const c=document.createElement('canvas');c.width=r.mark.w*2;c.height=r.mark.h*2;const x=c.getContext('2d');
    x.fillStyle='#fff';x.font='500 '+Math.round(c.width*.135)+'px Jost';x.textAlign='center';x.textBaseline='middle';x.letterSpacing=Math.round(c.width*.018)+'px';x.fillText('DEALER',c.width/2,c.height/2);
    const px=x.getImageData(0,0,c.width,c.height).data;spin.add(cap(r.cutProfile(px,c.width,c.height,3,r.grooveFillet),c.width,c.height,1));
    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);r.dealer={root:g,spin};g.scale.setScalar(.93)},
@@ -53,8 +58,11 @@ module.exports={
    const gap=1.7,pitch=W+gap,half=5*pitch*1.025,aspect=w/h,cam=new THREE.OrthographicCamera(-half,half,half/aspect,-half/aspect,1,400);cam.position.set(0,0,150);cam.lookAt(0,0,0);r.setCam=cam;
    const sw=r.lights.setWash;Object.assign(sw.shadow.camera,{left:-140,right:140,top:60,bottom:-60});sw.shadow.mapSize.set(4096,1024);sw.shadow.camera.updateProjectionMatrix();
    r.rows=[];for(const names of rows){const g=new THREE.Group();g.visible=false;scene.add(g);
-    for(const [k,n] of names.entries()){const t=await r.tile(n==='Back'?'Joker1':n,1024);t.root.position.set((k-4.5)*pitch,0,0);t.spin.rotation.set(-.42,0,0);if(n==='Back'){t.spin.rotation.set(-.42,Math.PI,0);/* head-on bronze mirrors the dark room: lift its reflections so the back reads as clear amber over bronze */const bz=r.bronze.clone();bz.envMapIntensity=(r.bronze.envMapIntensity||1)*2.6;t.root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m===r.bronze?bz:m):(o.material===r.bronze?bz:o.material)})}
+    for(const [k,n] of names.entries()){const t=await r.tile(n==='Back'?'Joker1':n,1024);t.root.position.set((k-4.5)*pitch,0,0);t.spin.rotation.set(0,0,0);if(n==='Back'){t.spin.rotation.set(0,Math.PI,0);/* head-on bronze mirrors the dark room: lift its reflections so the back reads as clear amber over bronze */const bz=r.bronze.clone();bz.envMapIntensity=(r.bronze.envMapIntensity||1)*+(window.BZ||5);t.root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m===r.bronze?bz:m):(o.material===r.bronze?bz:o.material)});r.backTile=t.root}
      t.root.traverse(o=>{if(o.isMesh){const ms=[].concat(o.material);o.castShadow=ms.every(v=>!v.transmission);o.receiveShadow=true}});g.add(t.root)}
     r.rows.push(g)}},
-  frame(r,i,n){r.rows.forEach((g,k)=>g.visible=k===i);r.state(window.LIGHT_P??.3,window.LIGHT_Q??1);r.lights.rimLight.intensity=.25;const c=r.cam;r.cam=r.setCam;const out=r.shoot();r.cam=c;return out}},
+  frame(r,i,n){r.rows.forEach((g,k)=>g.visible=k===i);r.state(window.LIGHT_P??.3,window.LIGHT_Q??1);r.lights.rimLight.intensity=.25;// Row 4: the back tile's amber refracts less, so screen-space transmission stops pulling the dark page in at its right edge. Only this row shows amber
+  // face-on, so the shared material is changed for this frame and put back.
+  const thin=[];if(i===3&&r.backTile)r.backTile.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m.transmission&&!thin.some(x=>x[0]===m)){thin.push([m,m.thickness]);m.thickness*=+(window.THIN||.6)}})});
+  const c=r.cam;r.cam=r.setCam;const out=r.shoot();r.cam=c;thin.forEach(([m,v])=>m.thickness=v);return out}},
 };
