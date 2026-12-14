@@ -518,7 +518,7 @@ for(let i=0;i<mask.data.length;i+=4){const m=mask.data[i+3]/255;const height=190
 bc.putImageData(bp,0,0);sc.putImageData(rp,0,0);qc.putImageData(cp,0,0);pc.putImageData(sp,0,0);
 const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoat=.78;m.clearcoatRoughness=.095;m.clearcoatMap=texture(coat,false);m.specularIntensity=1;m.specularIntensityMap=texture(spec,false);m.envMapIntensity=.85;const frontFillet=.095,profile=cutProfile(mask.data,c.width,c.height,3,frontFillet);m.userData.cutTexture=profile.texture;const cap=recessedCap(profile.data,c.width,c.height,1,.43,detail===1024?.045:.085,0);cap.userData.fillet=frontFillet;cavityMaterial(m,profile,.43,1);const result={material:m,cap};faceCache.set(key,result);return result}
 // The supplied Otto mark drives an achromatic relief map on the outside of the clear cap.
-const markim=await imageOf(art.mark),mc=document.createElement('canvas');mc.width=1280;mc.height=Math.round(mc.width*H/W);const mx=mc.getContext('2d',{willReadFrequently:true});const mw=mc.width*.64;
+const markim=await imageOf(await (await fetch('mark-vector.svg')).text())/* the brand guide's vector mark: art.mark is a pixel trace whose stair-steps read as a rough engraving (owner, 2026-12-14) */,mc=document.createElement('canvas');mc.width=1280;mc.height=Math.round(mc.width*H/W);const mx=mc.getContext('2d',{willReadFrequently:true});const mw=mc.width*.64;
 mx.save();mx.translate(mc.width,0);mx.scale(-1,1);mx.drawImage(markim,(mc.width-mw)/2,(mc.height-mw)/2,mw,mw);mx.restore();
 // Distance-to-edge field from the original mark. Rounded cutter shoulder, flat or gently
 // rounded groove floor, no outward displacement or pigment. Distance is measured in mm.
