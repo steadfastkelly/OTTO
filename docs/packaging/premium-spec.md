@@ -1,10 +1,10 @@
 # Vignette packaging: premium specification (quote ceiling)
 
-Version 1, 7 December 2026. Status: for quotation only. Not approved for production.
+Version 1.1, 14 December 2026. Status: for quotation only. Not approved for production.
 
-This is the most expensive version of the Vignette packaging. Quote every line as its own price so we can remove items later. Sizes and layout are the owner-approved revision 5 fit study (`docs/packaging/index.html`). Only materials and finishes are upgraded here.
+This is the most expensive version of the Vignette packaging. Quote every line as its own price so we can remove items later. Sizes and layout follow the RFQ drawing pack (Rev B) and the box fit study. Only materials and finishes are upgraded here.
 
-Hex colours are screen references. Pantone references will follow. Patterns are supplied as vector files in `docs/packaging/patterns/`.
+Hex colours are screen references. Please send physical chips of your closest stock colours; we will choose against them. Pattern vector files are sent after the NNN agreement is signed.
 
 ## 1. What goes in one set
 
@@ -27,8 +27,8 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 
 | Pattern | File | Repeat | Colours |
 |---|---|---|---|
-| Windowpane | `patterns/windowpane.svg` | 32 mm (1.26 in) module: 20 mm (0.79 in) navy block, 1.25 mm (0.05 in) bronze line | Ivory #f0e4cf, navy #171839, bronze #ac7352 |
-| Herringbone | `patterns/herringbone.svg` | 6 mm (0.24 in) module, 1 mm (0.04 in) rib | Walnut #6a3d22, bronze #ac7352 |
+| Windowpane | windowpane.svg | 32 mm (1.26 in) module: 20 mm (0.79 in) navy block, 1.25 mm (0.05 in) bronze line | Ivory #f0e4cf, navy #171839, bronze #ac7352 |
+| Herringbone | herringbone.svg | 6 mm (0.24 in) module, 1 mm (0.04 in) rib | Walnut #6a3d22, bronze #ac7352 |
 
 ## 3. Premium specification, line by line
 
@@ -41,14 +41,14 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 | 5 | Lid text | "One Table. Three Others." about 120 mm (4.72 in) wide | Copper hot-foil stamp on a plain navy panel set into the pattern, 150 × 40 mm (5.91 × 1.57 in) | One-colour print |
 | 6 | Base insert | Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in). Finger notches 25 mm (0.98 in) wide on rear edges only. | High-density EVA foam, die cut, with forest green flocked (velvet) surface on all visible faces. Green #163224. | Charcoal EVA, no flocking |
 | 7 | Lift-out tray | 25 mm (0.98 in) deep, cut-outs for guide sleeve, shufflers, dice pouch, rods, dealer tile | EVA foam core. Top face in walnut veneer, 0.6 mm (0.024 in), matte lacquer. Cut-outs lined in forest green flocking. Two rust grosgrain ribbon lift tabs, 15 mm (0.59 in) wide. | Charcoal EVA, finger notches, no ribbon |
-| 8 | Tile pouch | Stands on its own when filled: 56 mm (2.2 in) gusset base with a stiffened base board, about 360 mm (14.17 in) wide and 165 mm (6.5 in) tall. The gusset folds in so the empty pouch lies flat at 360 × 195 mm (14.17 × 7.68 in) on the tray. Holds 160 tiles. | Outer: navy tweed, woven herringbone, wool blend or polyester jacquard, about 350 gsm, the weave of `herringbone.svg` in navy yarns. Lining: cotton twill printed with the windowpane pattern. Metal zip on the top seam, never on the front panel: antique copper teeth, size 5, on tan cotton twill tape. Tan twill pull tab, 16 × 52 mm (0.63 × 2.05 in), OTTO embroidered in navy thread. 3 mm (0.12 in) foam interlining. | Navy canvas, nylon zip, plain lining |
+| 8 | Tile pouch | Stands on its own when filled: 56 mm (2.2 in) gusset base with a stiffened base board, about 360 mm (14.17 in) wide and 165 mm (6.5 in) tall. The gusset folds in so the empty pouch lies flat at 360 × 195 mm (14.17 × 7.68 in) on the tray. Holds 160 tiles. | Outer: navy tweed, woven herringbone, wool blend or polyester jacquard, about 350 gsm, the weave of herringbone.svg in navy yarns. Lining: cotton twill printed with the windowpane pattern. Metal zip on the top seam, never on the front panel: antique copper teeth, size 5, on tan cotton twill tape. Tan twill pull tab, 16 × 52 mm (0.63 × 2.05 in), OTTO embroidered in navy thread. 3 mm (0.12 in) foam interlining. | Navy canvas, nylon zip, plain lining |
 | 9 | Dice pouch | 70 × 90 mm (2.76 × 3.54 in), drawstring | Forest green velvet, copper-colour cord | Navy cotton |
 | 10 | Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds 5 × 7 in cards | 2 mm (0.08 in) board, navy soft-touch wrap, windowpane paper inside, blind-debossed mark | Printed card sleeve |
-| 11 | Shufflers | Four, one per seat (E, S, W, N). 177.8 × 127 mm (7 × 5 in), 12 mm (0.47 in) corners, about 2.5 mm (0.10 in) thick. Slot 150 × 6 mm (5.9 × 0.24 in), 14 mm (0.55 in) from the top edge, shows one line of a hand card | Navy acrylic, polished edges, two-colour print both sides (ivory and bronze): front has the Otto logo, wind letter and a line of copy; back has rule reminders. Art: `docs/packaging/shufflers/` | Navy moulded plastic, one-colour ivory print |
+| 11 | Shufflers | Four, one per seat (E, S, W, N). 177.8 × 127 mm (7 × 5 in), 12 mm (0.47 in) corners, about 2.5 mm (0.10 in) thick. Slot 150 × 6 mm (5.9 × 0.24 in), 14 mm (0.55 in) from the top edge, shows one line of a hand card | Navy acrylic, polished edges, two-colour print both sides (ivory and bronze): front has the Otto logo, wind letter and a line of copy; back has rule reminders. Art sent after the NNN is signed. | Navy moulded plastic, one-colour ivory print |
 | 12 | Dice | Two, 16 mm (0.63 in) | Navy acrylic, engraved pips with ivory paint fill | Stock navy dice |
 | 13 | Tile rods | Four, 152.4 × 6 mm diameter (6 × 0.24 in) | Bone-colour silicone, matte | Same |
 | 14 | Dealer tile | Same face size as a tile, 5 mm (0.20 in) thick | Stainless steel, bronze PVD finish, engraved mark | Zinc alloy, plated |
-| 15 | Tile packs | Four packs of 40, tiles upright, 8 across × 5 deep | Shrink film, plus a windowpane paper band on each pack, 30 mm (1.18 in) wide | Shrink film only |
+| 15 | Tile packs | Four packs of 40, tiles face up in one layer, 8 across × 5 deep | Shrink film, plus a windowpane paper band on each pack, 30 mm (1.18 in) wide | Shrink film only |
 | 16 | Belly band | Wraps the closed box, 60 mm (2.36 in) wide | 250 gsm uncoated ivory card, windowpane print, product name in navy | None |
 | 17 | Shipping carton | Fits one boxed set with 15 mm (0.59 in) protection on every side | Double-wall corrugated, one-colour print, moulded pulp or foam corners. Must pass a 1 m (39 in) drop test. | Single-wall carton, paper fill |
 
@@ -56,8 +56,7 @@ Hex colours are screen references. Pantone references will follow. Patterns are 
 
 - Shuffler thickness, rod diameter and pouch depth. Tell us your standard.
 - Whether the box height of 75 mm (2.95 in) still closes with the padded pouch folded flat, base board included (line 8). The fit study allows 8 mm (0.31 in); our estimate for the folded pouch is 10 to 12 mm (0.39 to 0.47 in).
-- Pantone references for navy, ivory, bronze, forest green, walnut and rust.
-- The site's 3D box images show revision 5 in plain navy and charcoal. They do not show these premium finishes.
+- Final colours for navy, ivory, bronze, forest green, walnut and rust, chosen against your stock chips.
 
 ## 5. Questions for the factory
 

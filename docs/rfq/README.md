@@ -1,6 +1,6 @@
 # Request for quotation: OTTO Mahjong "Vignette" American Mahjong set
 
-Version 2.1, 9 December 2026.
+Version 2.2, 14 December 2026.
 
 ## 1. What we need from you
 
@@ -10,13 +10,13 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 |---|---|
 | Quantities to price | 100, 300 and 500 sets. Please also give a 1,000-set price as a reference for your price breaks. |
 | Price basis | EXW and FOB, in USD, per set |
-| Options to price | A, B and C in section 5, each priced separately |
+| Options to price | A, B, C and D in section 5, each priced separately |
 | Sample | One full pre-production sample of Option A, plus cost and time |
 | Reply by | Tuesday 22 December 2026 |
 
 ## 2. The tile
 
-Drawing: sheet 2 of the drawing pack (Rev B). Source: `handoff/OTTO_Tile_Rendering_Specification.md`, section 2 (locked values).
+Drawing: sheet 2 of the drawing pack (Rev B). The values in this section are fixed.
 
 **Shape.** One continuous rounded solid, made of three equal layers. It must not look like three separate rounded blocks.
 
@@ -81,7 +81,7 @@ Artwork is supplied as vector SVG, one file per design. We can also supply AI, P
 
 ## 4. Packaging and accessories
 
-Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`, exported to PDF for sending).
+Drawings: sheets 3 to 5 of the drawing pack (Rev B).
 
 | Part | Specification |
 |---|---|
@@ -89,8 +89,8 @@ Full drawings: the "Vignette Box Anatomy" fit study (`docs/packaging/index.html`
 | Box | Rigid, magnetic closure, rear hinge. 409 × 213 × 75 mm (16.10 × 8.39 × 2.95 in). Navy soft-touch wrap. Front flap 45 mm (1.77 in). Logo debossed with no foil or ink. One line of text printed inside the lid. |
 | Base insert | Charcoal foam. Two wells, each 181 × 162 × 30 mm (7.13 × 6.38 × 1.18 in), two packs per well. Finger notches 25 mm (0.98 in) wide on the rear edge only. |
 | Lift-out tray | 25 mm (0.98 in) deep, charcoal foam, cut-outs for the items below |
-| Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds four ivory 5 × 7 in tile-key cards, printed both sides (proofs in `docs/packaging/guide-card/`) |
-| Shufflers | Four, one per seat, navy acrylic, 177.8 × 127 mm (7 × 5 in), about 2.5 mm thick, card slot, printed both sides. Full detail: `docs/manufacturing/` kit specification |
+| Guide sleeve | 184 × 133 × 5 mm (7.24 × 5.24 × 0.20 in), holds four ivory 5 × 7 in tile-key cards, printed both sides |
+| Shufflers | Four, one per seat, navy acrylic, 177.8 × 127 mm (7 × 5 in), about 2.5 mm thick, card slot, printed both sides. Slot and print detail: premium specification line 11 and drawing sheet 5. |
 | Dice | Two, 16 mm (0.63 in), in a drawstring dice pouch, 70 × 90 mm (2.76 × 3.54 in), navy cotton |
 | Rods | Four, bone-colour silicone, 152.4 mm long × 6 mm diameter (6 × 0.24 in) |
 | Dealer tile | One, same face size as a tile, 5 mm (0.20 in) thick, stainless steel with bronze finish |
@@ -100,7 +100,7 @@ Shuffler thickness, rod diameter and pouch depth are not fixed. Tell us what is 
 
 **Fit check.** The box allows 8 mm (0.31 in) for the folded pouch, base board included. Our estimate is 10 to 12 mm (0.39 to 0.47 in). Tell us the real folded thickness and whether the 75 mm (2.95 in) box still closes flat.
 
-**Premium version.** Please also price the upgraded materials and finishes in `docs/packaging/premium-spec.md`, one price per line. Sizes are the same as above.
+**Premium version.** Please also price the upgraded materials and finishes in the premium specification at the end of this PDF, one price per line. Sizes are the same as above.
 
 ## 5. Options to price
 
@@ -132,13 +132,15 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 ## 7. Questions. Please answer each one.
 
 **Company**
+
 1. Are you the factory, or a trading company? What is the factory's registered name and address?
 2. Can we have a video call showing the engraving and paint line?
 3. Which American Mahjong brands have you produced for? Photos of past layered tiles, please.
 
 **Tile**
+
 4. Can you bond three layers of different acrylic (opaque, opaque, clear) at 4.667 mm each? How do you bond them, and will the bond line show through the clear layer?
-5. How would you make the thin bronze coating on the seam under the clear back (metallic paint, vacuum coating, film)? It must not add a visible layer, show as foil at the edge, or change the 14 mm total.
+5. For the limited edition (section 5): how would you make the thin bronze coating on the seam under the clear back (metallic paint, vacuum coating, film)? It must not add a visible layer, show as foil at the edge, or change the 14 mm total.
 6. Is your colour fill done by hand or by machine? What recess depth do you recommend? Can it be glossy and stay below the surface?
 7. Can you engrave our mark into the clear back with no paint, with smooth shoulders, and keep it readable against the bronze? If not, we may consider bronze paint in the mark as a fallback.
 8. What tolerances can you hold on width, height, thickness and artwork position?
@@ -146,10 +148,11 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 10. Which stock acrylic colours are closest to our ivory, navy and amber? Please send chips. If a custom-matched colour is needed, what is the minimum and the extra cost per sheet colour?
 
 **Commercial**
+
 11. Minimum order per design and per colour.
-12. Unit price at 100, 300 and 500 sets for Options A, B and C.
+12. Unit price at 100, 300 and 500 sets for Options A, B, C and D.
 13. Tooling, set-up or artwork fees.
-14. Sample cost and sample lead time. Is the sample cost refunded on order?
+14. Sample cost and sample lead time.
 15. Production lead time after sample approval.
 16. Payment terms.
 17. Spare tiles: can you supply 2% extra loose tiles per design for replacements, and at what price?
@@ -161,16 +164,14 @@ If a full set is too costly as a first step, quote a short sample of 10 tiles co
 23. Deposit terms: we propose 20% deposit with the order and the balance after a third-party inspection against the signed approved sample. What is the best you can offer?
 24. Where does our specification cost more than it needs to? Suggest changes that lower the price without changing the look.
 
-## 8. What we will send with this request
+## 8. What comes with this request
 
-| File | State |
+| File | When |
 |---|---|
-| This document as PDF | Ready |
-| Drawing pack, Rev B (`drawings/OTTO-RFQ-drawings-revB.pdf`), 6 sheets | Ready. Anatomy renderings plus dimensioned tile, box, tray and accessory sheets. The dimensioned sheets govern. |
-| 50 artwork SVG files | Ready. Sent after the NNN is signed. Send exactly the 50 production files from `handoff/assets/tiles/`: 27 suits, 4 Winds, 3 Dragons, `Flower1-8`, `Joker1-8`. Do not send `FlowerStroke1-8`, `Joker9` or `Joker10`. |
-| Logo vector for the back and the box | Ready |
-| Box fit study as PDF | Ready to export |
-| Manufacturer kit specification (`docs/manufacturing/vignette-kit-spec.pdf`) | Ready |
-| Watermarked preview of six tile faces | To make. Sent with this request instead of the artwork. |
-| Colour references | Hex in this document. Final colours chosen against your stock chips. |
-| Mutual NNN agreement | Owner to supply, lawyer-drafted. Sent with this request. |
+| This document as PDF, with the premium packaging specification at the end | Now |
+| Drawing pack, Rev B, 6 sheets (`OTTO-RFQ-drawings-revB.pdf`). Anatomy renderings plus dimensioned tile, box, tray and accessory sheets. The dimensioned sheets govern. | Now |
+| Watermarked preview of six tile faces | Now |
+| Mutual NNN agreement | Now |
+| 50 artwork files (vector SVG), one per design, and the logo vector for the back and the box | After the NNN is signed |
+
+Colours: hex values in this document are screen references. Final colours are chosen against your stock chips.
