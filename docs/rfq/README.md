@@ -11,7 +11,7 @@ A price, a sample cost and a lead time for a custom American Mahjong set. Please
 | Quantities to price | 100, 300 and 500 sets. Please also give a 1,000-set price as a reference for your price breaks. |
 | Price basis | EXW and FOB, in USD, per set |
 | Options to price | A, B, C and D in section 5, each priced separately |
-| Sample | One full pre-production sample of Option A, plus cost and time |
+| Sample | One full pre-production sample of Option A in your recommended bronze variant, plus cost and time |
 | Reply by | Tuesday 22 December 2026 |
 
 ## 2. The tile
@@ -125,7 +125,7 @@ For each variant, tell us: the price difference from Option A, the bond strength
 
 ## 6. Sample
 
-We want one sample set of Option A before any order. The sample must show: the three bonded layers, the bronze layer under the clear back, the recessed paint fill in all three colours, and the blind logo.
+We want one sample set of Option A before any order, made with the bronze variant (A-1, A-2 or A-3) you recommend in section 5. The sample must show: the bonded layers, the metallic bronze layer, the recessed paint fill in all three colours, and the blind logo on the back.
 
 If a full set is too costly as a first step, quote a short sample of 10 tiles covering one Crak, one Bam, one Dot, one Wind, the three Dragons, one Flower, one Joker and one Blank.
 
