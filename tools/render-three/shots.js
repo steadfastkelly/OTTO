@@ -11,7 +11,7 @@ module.exports={
    cam.aspect=w/h;cam.position.set(0,0,75);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
    hero.root.position.set(0,0,0);hero.root.scale.setScalar(.93);hero.layers.forEach(l=>l.position.z=0);hero.layers[2].children[1].position.z=0;hero.root.visible=true},
   frame(r,i,n){const {renderer,scene,cam,hero}=r,t=i/(n-1),s=t*t*(3-2*t);
-   hero.spin.rotation.set(-.28,-.36,-.26);hero.root.rotation.set(0,-Math.PI*t,0);r.state(1,0);r.lights.rimLight.intensity=.25;/* one fixed studio for the whole turn: lights that move with the scroll made the tile pulse brighter and darker; the hero's warm rim, at full strength, flared off the bronze through the amber edge */return r.shoot()}},
+   hero.spin.rotation.set(-.28,-.36,-.26);hero.root.rotation.set(0,-Math.PI*t,0);r.state(window.LIGHT_P??0,window.LIGHT_Q??0);r.lights.rimLight.intensity=window.RIM??.25;/* the hero's own front studio, held fixed: deeper amber and a darker groove (owner, 2026-12-14) *//* one fixed studio for the whole turn: lights that move with the scroll made the tile pulse brighter and darker; the hero's warm rim, at full strength, flared off the bronze through the amber edge */return r.shoot()}},
 
  // Dealer tile: bronze-finished steel, 4.4 mm thick with a 0.3 mm eased edge, the Otto mark engraved on one face and DEALER on
  // the other, built from the same groove profile, cavity shading and bronze as the hero's amber back. Mark face first, through
