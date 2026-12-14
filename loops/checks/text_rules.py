@@ -8,8 +8,9 @@ Usage:
 Rules:
   project text      no em dashes in vignette-v4/, docs/, loops/, memory/ and tools/
                     (CLAUDE.md, handoff/ and the old vignette folders are the owner's source text and are skipped)
-  the public page   vignette-v4/index.html visible text: no retired "warm clear" wording,
-                    no [bracket] placeholders, no "lorem ipsum"
+  the public pages  vignette-v4/ and vignette-v5/index.html visible text: no retired "warm clear" wording,
+                    no [bracket] placeholders, no "lorem ipsum", and no wording that frames OTTO as
+                    fixing mahjong or uses the culture as decoration (brand guide, "Respect the game")
 
 Prints JSON and exits 1 if anything fails.
 """
@@ -19,9 +20,11 @@ EM = chr(0x2014)   # the em dash, written as a code point so this file passes it
 
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
 TEXT = (".md", ".html", ".css", ".js", ".json", ".py", ".csv", ".txt", ".svg")
-PUBLIC = re.compile(r"^vignette-v4/index\.html$")
-CHECKED = re.compile(r"^(vignette-v4|docs|loops|memory|tools)/")
-WORDS = [("retired wording, the back is amber", r"(?i)warm clear"), ("placeholder text", r"(?i)lorem ipsum")]
+PUBLIC = re.compile(r"^vignette-v[45]/index\.html$")
+CHECKED = re.compile(r"^(vignette-v4|vignette-v5|docs|loops|memory|tools)/")
+WORDS = [("retired wording, the back is amber", r"(?i)warm clear"), ("placeholder text", r"(?i)lorem ipsum"),
+         ("frames OTTO as fixing the game", r"(?i)\b(refresh\w*|elevat\w*|reimagin\w*|moderni[sz]\w*|reinvent\w*|finally|at last|grandm\w*'s)\b"),
+         ("uses the culture as decoration", r"(?i)\b(oriental|exotic|ancient)\b")]
 BRACKET = re.compile(r"\[[A-Za-z][^\]\n]{2,60}\]")
 
 
