@@ -26,7 +26,7 @@ if (!reduced) {
   // 120 frames, 0 mark face, 60 edge, 119 DEALER face. Phones: the tile leaves to the left and the dealer takes the centre.
   const turn = $('#c-turn'), faces = $$('#c-turn .faces li'), dcopy = $('#c-turn .dcopy');
   const say = $('#c-turn .say'), words = $$('#c-turn .w');
-  const size = innerWidth <= 860 ? 960 : 1440;
+  const size = innerWidth <= 860 ? 1440 : 2160;  // three.js re-render (owner, 2026-12-14): 2160x1350 desktop, 1440x900 phone
   const seq = (cv, dir, N) => {   // a transparent frame sequence drawn on its own canvas, offset by dx/dy screen widths/heights
     const cx = cv.getContext('2d'), frames = new Array(N), o = { want: 0, dx: 1, dy: 0, fade: 0, key: '' };
     const src = i => `renders/${dir}/${size}/f${String(i).padStart(3, '0')}.webp`;
