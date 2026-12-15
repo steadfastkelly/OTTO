@@ -19,17 +19,6 @@ const tiersEl = document.getElementById('presale-tiers');
 const status = document.getElementById('presale-status');
 
 let start = 0;
-// Before the factory quote (no checkout links yet), show the tiers as one quiet list and send people to the waitlist,
-// instead of three cards of placeholder values (owner, 2026-12-15).
-const priced = presale.tiers.some(t => t.checkout);
-if (!priced) {
-  document.getElementById('presale').classList.add('unpriced');
-  const rows = presale.tiers.map(t => {
-    const range = t.sets ? `Sets ${start + 1} to ${(start += t.sets)}` : 'After the early sets';
-    return `<li><b>${t.name}</b><span>${range}</span></li>`;
-  }).join('');
-  tiersEl.innerHTML = `<ol class="tier-list" aria-label="Pre-order tiers">${rows}</ol><p class="tier-note">Prices, discounts and the deposit post when the factory quotes are in. Leave your email below and you hear first. Nothing is charged before then.</p>`;
-} else
 tiersEl.innerHTML = presale.tiers.map(t => {
   const range = t.sets ? `Sets ${start + 1} to ${(start += t.sets)}` : 'After the early sets';
   const price = t.discount != null && presale.launchPrice != null ? money(Math.round(presale.launchPrice * (1 - t.discount / 100))) : later;
