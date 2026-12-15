@@ -87,7 +87,7 @@ if (!reduced) {
 
   // 5. Families spotlight. Row bands measured on family-1600.webp (percent of the image).
   const fams = [
-    [0, 0, 100, 100, 'Distinct by design.', 'Eight families of symbols, brought together in one consistent form.'],
+    [0, 0, 100, 100, 'Distinct by design. <span class="nyc">Now you can read every tile at a glance.</span>', 'Eight families of symbols, brought together in one consistent form.'],
     [3.6, 7.4, 92.8, 21.1, 'Craks and the Red Dragon.', 'Copper strokes, one to nine.'],
     [3.6, 28.8, 92.8, 21.1, 'Bams and the Green Dragon.', 'Forest green lines, counted at a glance.'],
     [3.6, 50.1, 92.8, 21.1, 'Dots and the Soap.', 'Navy circles, open and filled.'],
@@ -100,7 +100,7 @@ if (!reduced) {
     if (f === fi) return; fi = f;
     const t = fams[f][4], s = fams[f][5];
     board.classList.toggle('focus', f > 0); rows.forEach((r, i) => { r.classList.toggle('up', i === f - 1); r.classList.toggle('past', i < f - 1); });
-    ft.textContent = t; fp.textContent = s;
+    ft.innerHTML = t; fp.textContent = s;
   });
 
   // 6. The first impression: the unboxing film (180 frames, 4:3 wide, 3:4 on phones). The box opens, every piece is laid out,
