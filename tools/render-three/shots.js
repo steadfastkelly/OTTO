@@ -9,7 +9,11 @@ module.exports={
  turn:{frames:144,
   setup(r,w,h){const {renderer,scene,cam,hero}=r;scene.background=null;renderer.setClearColor(0x0c101a,1);renderer.setPixelRatio(1);renderer.setSize(w,h,false);
    cam.aspect=w/h;cam.position.set(0,0,75);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
-   hero.root.position.set(0,0,0);hero.root.scale.setScalar(.93);hero.layers.forEach(l=>l.position.z=0);hero.layers[2].children[1].position.z=0;hero.root.visible=true},
+   hero.root.position.set(0,0,0);hero.root.scale.setScalar(.93);hero.layers.forEach(l=>l.position.z=0);hero.layers[2].children[1].position.z=0;hero.root.visible=true;
+   // Soften the key light's glint on the navy edge while the tile turns (owner, 2026-12-15: "too harsh"): a rougher edge spreads the same light wider and dimmer. Render only.
+   const k=+(window.EDGE_SOFT??1.9);hero.root.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m.color&&m.color.getHex()===0x171839&&!m.userData.soft){m.userData.soft=1;m.roughness*=k;m.clearcoatRoughness*=k}});
+    // the amber's side and bevel (first material of the shell) carries the brightest glint: widen it the same way
+    if(o.isMesh&&Array.isArray(o.material)&&o.material.length===3&&o.material[0].transmission&&!o.material[0].userData.soft){const b=o.material[0];b.userData.soft=1;const a=+(window.BEVEL_SOFT??3);b.roughness=Math.min(1,Math.max(b.roughness,.05)*a);if(b.clearcoat)b.clearcoatRoughness=Math.min(1,Math.max(b.clearcoatRoughness,.05)*a)}})},
   frame(r,i,n){const {renderer,scene,cam,hero}=r,t=i/(n-1),s=t*t*(3-2*t);
    hero.spin.rotation.set(-.28,-.36,-.26);hero.root.rotation.set(0,-Math.PI*t,0);r.state(window.LIGHT_P??0,window.LIGHT_Q??0);r.lights.rimLight.intensity=window.RIM??.25;/* the hero's own front studio, held fixed: deeper amber and a darker groove (owner, 2026-12-14) *//* one fixed studio for the whole turn: lights that move with the scroll made the tile pulse brighter and darker; the hero's warm rim, at full strength, flared off the bronze through the amber edge */return r.shoot()}},
 
@@ -61,7 +65,14 @@ module.exports={
     for(const [k,n] of names.entries()){const t=await r.tile(n==='Back'?'Joker1':n,1024);t.root.position.set((k-4.5)*pitch,0,0);t.spin.rotation.set(0,0,0);if(n==='Back'){t.spin.rotation.set(0,Math.PI,0);/* head-on bronze mirrors the dark room: lift its reflections so the back reads as clear amber over bronze */const bz=r.bronze.clone();bz.envMapIntensity=(r.bronze.envMapIntensity||1)*+(window.BZ||5);t.root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m===r.bronze?bz:m):(o.material===r.bronze?bz:o.material)});r.backTile=t.root}
      t.root.traverse(o=>{if(o.isMesh){const ms=[].concat(o.material);o.castShadow=ms.every(v=>!v.transmission);o.receiveShadow=true}});g.add(t.root)}
     r.rows.push(g)}},
-  frame(r,i,n){r.rows.forEach((g,k)=>g.visible=k===i);r.state(window.LIGHT_P??.3,window.LIGHT_Q??1);r.lights.rimLight.intensity=.25;// Row 4: the back tile's amber refracts less, so screen-space transmission stops pulling the dark page in at its right edge. Only this row shows amber
+  frame(r,i,n){r.rows.forEach((g,k)=>g.visible=k===i);r.state(window.LIGHT_P??.3,window.LIGHT_Q??1);r.lights.rimLight.intensity=.25;
+  // One soft light above the top-left corner of the whole 4x10 board (owner, 2026-12-15): each tile sees it from a slightly different angle, the engraving
+  // shadows fall down-right, and the rounded edges fall off into shade instead of the diagonal wash, which made the faces read as dished.
+  if(!window.SET_WASH){const {THREE}=r,L=r.lights,rowY=(1.5-i)*(r.H+2.5),pos=new THREE.Vector3(+(window.LX??-170),+(window.LY??120)-rowY,+(window.LZ??140));
+   L.setWash.intensity=0;L.setWash.castShadow=false;r.setWashMix.value=0;L.rimLight.intensity=0;L.keyLight.intensity=+(window.KEY??.35);L.fillLight.intensity=+(window.FILL??.18);
+   const sp=L.cornerKey;sp.position.copy(pos);sp.target.position.set(0,-rowY*.15,0);sp.target.updateMatrixWorld();sp.angle=Math.PI/3;sp.penumbra=1;sp.decay=2;
+   sp.intensity=+(window.SPOT??120000);sp.castShadow=true;sp.shadow.mapSize.set(4096,4096);sp.shadow.radius=+(window.SOFT??6);sp.shadow.blurSamples=16;sp.shadow.bias=-.0004;sp.shadow.camera.near=60;sp.shadow.camera.far=500;sp.shadow.camera.updateProjectionMatrix();
+   r.cutSpotPosition.copy(pos);r.cutSpotMix.value=+(window.CUTSPOT??.6);r.cutLightDirection.copy(pos).sub(new THREE.Vector3(0,-rowY*.15,0)).normalize()}// Row 4: the back tile's amber refracts less, so screen-space transmission stops pulling the dark page in at its right edge. Only this row shows amber
   // face-on, so the shared material is changed for this frame and put back.
   const thin=[];if(i===3&&r.backTile)r.backTile.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m.transmission&&!thin.some(x=>x[0]===m)){thin.push([m,m.thickness]);m.thickness*=+(window.THIN||.6)}})});
   const c=r.cam;r.cam=r.setCam;const out=r.shoot();r.cam=c;thin.forEach(([m,v])=>m.thickness=v);return out}},
