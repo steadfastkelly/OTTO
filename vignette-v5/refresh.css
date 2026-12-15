@@ -57,3 +57,25 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
  .waitlist-row button{width:100%}
 }
 
+
+/* 4. One OTTO system (owner 2026-12-15, brand guide "Updated 15 December 2026")
+   Headlines finish with what the reader can now do (.nyc). Labels in sentence case. One bold button per view.
+   No accented word. Pricing shows no placeholder values until the factory quote is in. */
+.nyc,.cine h2 span.nyc,h2 span.nyc{display:block;margin-top:.35em;font-size:.5em!important;line-height:1.15;opacity:.82}
+#c-turn .say em{font-family:inherit!important;font-style:normal!important;color:inherit}
+.presale-steps{font:400 14px/1.3 Jost,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.tier .count{font:400 14px/1.3 Jost,Arial,sans-serif;letter-spacing:0;text-transform:none}
+.concept-note{font:400 14px/1.45 Jost,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#d5a896!important}
+.intro.origin{font-size:17px!important;opacity:.85;max-width:52ch}
+/* Before the quote: the tiers are one quiet list, and the waitlist is the one action. */
+.tier-list{list-style:none;margin:8px 0 6px;padding:0;max-width:720px}
+.tier-list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid #1a213726}
+.tier-list li:last-child{border-bottom:1px solid #1a213726}
+.tier-list b{font:300 clamp(24px,3vw,32px)/1.1 Jost,Arial,sans-serif;color:#1a2137}
+.tier-list span{font:400 17px/1.4 Besley,Georgia,serif;color:#1a2137cc}
+.tier-note{font:400 17px/1.45 Besley,Georgia,serif;color:#1a2137cc;margin:14px 0 0;max-width:56ch}
+.presale-tiers:has(.tier-list){display:block!important;overflow:visible;margin:0;padding:0}
+.presale.unpriced + .waitlist button{background:linear-gradient(180deg,#d4a074,#c08a5c);color:#1a2137}
+.presale.unpriced + .waitlist button:hover{background:linear-gradient(180deg,#dcab80,#c99466)}
+/* Secondary buttons are quiet tiles, not navy fills. */
+.tier:not(:first-child) a{background:#1a213714;color:#1a2137}
