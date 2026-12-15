@@ -49,7 +49,7 @@
 /* 6. Presentation: vertical scroll moves the gallery sideways */
 #presentation{background:#151925!important;color:#f5eddf}
 /* 6. The first impression: the box opens as you scroll (a transparent frame sequence on the page), then three stills crossfade full-bleed. */
-#c-box{height:480svh}
+#c-box{height:860svh}  /* half the scroll speed of 480svh (owner, 2026-12-15): 760svh of travel instead of 380 */
 #c-box canvas,#c-box .still{position:absolute;inset:0;width:100%;height:100%}
 #c-box .still{opacity:0;object-fit:contain}
 #c-box .boxcopy,#c-box .beats{position:absolute;left:4%;bottom:calc(8svh + 100lvh - 100svh);width:min(30ch,17vw);margin:0;z-index:2}
