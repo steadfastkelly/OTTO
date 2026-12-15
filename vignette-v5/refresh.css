@@ -79,3 +79,6 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
 .presale.unpriced + .waitlist button:hover{background:linear-gradient(180deg,#dcab80,#c99466)}
 /* Secondary buttons are quiet tiles, not navy fills. */
 .tier:not(:first-child) a{background:#1a213714;color:#1a2137}
+/* Wide room shot before the overhead table (owner, 2026-12-15): full width, its own 4:3 shape, no crop. */
+#gathering .room{margin:0}
+#gathering .room img{display:block;width:100%;height:auto}
