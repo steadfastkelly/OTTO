@@ -39,7 +39,7 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
 #gathering{padding:0;background:#1b2336!important}
 #c-table{height:auto}
 #c-table .pin{position:relative;height:auto;display:block;overflow:visible;padding:0}
-#c-table .disc{width:100%;aspect-ratio:2000/1890;border-radius:0;transform:none;box-shadow:none;margin:0}
+#c-table .disc{width:100%;aspect-ratio:4/3;border-radius:0;transform:none;box-shadow:none;margin:0}
 #c-table .disc::after{display:none}
 #c-table .disc img{object-fit:contain}
 #c-table .tablecopy{position:absolute;left:4.5%;top:5%;bottom:auto;right:auto;width:26%;text-align:left;padding:0;opacity:1;transform:none;margin:0}
@@ -79,6 +79,5 @@ h1,h2,h3,h1 *,h2 *,h3 *,#end #c-nums b{font-family:Jost,Arial,sans-serif!importa
 .presale.unpriced + .waitlist button:hover{background:linear-gradient(180deg,#dcab80,#c99466)}
 /* Secondary buttons are quiet tiles, not navy fills. */
 .tier:not(:first-child) a{background:#1a213714;color:#1a2137}
-/* Wide room shot before the overhead table (owner, 2026-12-15): full width, its own 4:3 shape, no crop. */
-#gathering .room{margin:0}
-#gathering .room img{display:block;width:100%;height:auto}
+/* Room photo (owner, 2026-12-15): the copy sits over bright windows, so a soft shade grows from the top-left corner behind it. Desktop only. */
+@media(min-width:861px){#c-table .disc::after{display:block;content:'';position:absolute;inset:0;opacity:1;background:radial-gradient(ellipse 60% 55% at 0% 0%,#0c1222d9 0%,#0c122299 40%,#0c122200 100%)}}
