@@ -1,5 +1,7 @@
-// Waitlist form. The endpoint is the form's data-endpoint attribute in index.html.
-// It posts JSON {email, source}. Adjust the body here if the chosen tool wants another shape.
+// Waitlist form. Posts to the Supabase function public.join_waitlist (project otto-gatherings).
+// The form's data-endpoint is the RPC URL and data-key the publishable key (safe in a browser:
+// the key can only call that function, which stores the email and never returns rows).
+// Export the list later from the Supabase dashboard: SQL editor, `select * from waitlist.signups`, Download CSV.
 const form = document.getElementById('waitlist');
 const status = document.getElementById('waitlist-status');
 const email = document.getElementById('waitlist-email');
@@ -30,10 +32,15 @@ form.addEventListener('submit', async (event) => {
   try {
     const reply = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: email.value.trim(), source: 'vignette-landing' }),
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', apikey: form.dataset.key || '' },
+      body: JSON.stringify({ p_email: email.value.trim(), p_source: 'vignette-landing' }),
     });
-    if (!reply.ok) throw new Error(String(reply.status));
+    if (!reply.ok) {
+      const detail = await reply.text().catch(() => '');
+      if (/too many/i.test(detail)) { say('Too many tries from here. Wait ten minutes and try again.', 'error'); return; }
+      if (/invalid email/i.test(detail)) { email.setAttribute('aria-invalid', 'true'); say('Enter an email address like name@example.com.', 'error'); return; }
+      throw new Error(String(reply.status));
+    }
     form.reset();
     say('You are on the list. We will write when Vignette has a price and a ship date.', 'done');
   } catch {
