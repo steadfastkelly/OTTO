@@ -36,8 +36,8 @@ if (!reduced) {
       const k2 = [i, o.dx.toFixed(4), o.dy.toFixed(4), o.fade.toFixed(3), cv.clientWidth, cv.clientHeight].join(); if (k2 === o.key) return; o.key = k2;
       const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio);
       const iw = im.naturalWidth, ih = im.naturalHeight, portrait = h > w;
-      const k = portrait ? w / iw * 1.6 : Math.max(w / iw, h / ih), dw = iw * k, dh = ih * k;
-      const x = (w - dw) / 2 + o.dx * w, y = (portrait ? h * 0.42 - dh / 2 : (h - dh) / 2) + o.dy * h;
+      const k = portrait ? w / iw * 2.25 : Math.max(w / iw, h / ih), dw = iw * k, dh = ih * k;
+      const x = (w - dw) / 2 + o.dx * w, y = (portrait ? h * 0.47 - dh / 2 : (h - dh) / 2) + o.dy * h;
       cx.drawImage(im, x, y, dw, dh);  // transparent frames: the piece floats on the page background
       cv.style.opacity = 1 - o.fade;
     };
@@ -59,9 +59,9 @@ if (!reduced) {
     words.forEach((w, i) => w.classList.toggle('on', q > (i / words.length) * 0.12));
     if (!box) measure();
     const W = innerWidth, H = say.parentElement.clientHeight, phone = W <= 860 || H > W, m = ease(seg(q, .14, .3));
-    const s = 1 - (phone ? .45 : .38) * m;
+    const s = 1 - (phone ? .3 : .38) * m;
     const x0 = (W - box.w) / 2, y0 = (H - box.h) / 2;
-    const x1 = phone ? (W - box.w * s) / 2 : W * .06, y1 = phone ? H * .07 : H * .5 - box.h * s - 24;
+    const x1 = phone ? (W - box.w * s) / 2 : W * .06, y1 = phone ? H * .05 : H * .5 - box.h * s - 24;
     say.style.transform = `translate(${x0 + (x1 - x0) * m}px,${y0 + (y1 - y0) * m}px) scale(${s})`;
     const out = ease(seg(p, .70, .80)), fade = sm(seg(p, .95, 1));   // the pair forms, then settles down into the next section
     tile.dx = 1.05 * (1 - ease(seg(q, .16, .36))) - (phone ? 1.1 : .2) * out;
@@ -93,9 +93,26 @@ if (!reduced) {
     [3.6, 50.1, 92.8, 21.1, 'Dots and the Soap.', 'Navy circles, open and filled.'],
     [3.6, 71.3, 92.8, 21.1, 'Winds, Flowers and Jokers.', 'And one tile turned over to show its amber back.']];
   const rows = $$('#c-set .row'), board = $('#c-set .board'), ft = $('#c-set h2'), fp = $('#c-set .fam p'); let fi = -1;
+  // Phones (Look A, owner 2026-12-17): the full grid first, then the camera dollies into each row and tracks along it,
+  // left to right, so every tile reads at full size; it pulls back out to the whole set at the end.
+  const phoneDolly = p => {
+    board.style.transformOrigin = '0 0';
+    const W = innerWidth, H = board.parentElement.clientHeight, bw = board.offsetWidth, L = board.offsetLeft, T = board.offsetTop;
+    const S = 2.7, pad = W * .05;
+    const rowY = r => rows[r].offsetTop + rows[r].offsetHeight / 2;
+    const at = (r, u) => [ (pad - L) + ((W - pad - L - S * bw) - (pad - L)) * u, H * .36 - T - S * rowY(r), S ];
+    const over = [0, 0, 1];
+    const keys = [[0, over], [.17, over]];
+    for (let r = 0; r < 4; r++) { const a = .2 + r * .2; keys.push([a + .02, at(r, 0)], [a + .16, at(r, 1)]); }
+    keys[keys.length - 1][0] = .9; keys.push([.98, over], [1, over]);
+    let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
+    const [p0, k0] = keys[i], [p1, k1] = keys[i + 1], t = sm(seg(p, p0, p1));
+    const v = k0.map((x, j) => x + (k1[j] - x) * t);
+    board.style.transform = `translate(${v[0]}px,${v[1]}px) scale(${v[2]})`;
+  };
   drive($('#c-set'), p => {
-    const pan = Math.max(0, board.offsetWidth - innerWidth); // phones: the board is wider than the screen, so pan across it
-    board.style.transform = `translateX(${-pan * p}px) scale(${1 + (innerWidth > 860 ? 0.08 : 0) * Math.sin(p * Math.PI)})`; // phones: no push, so no column is cut
+    if (innerWidth <= 860) phoneDolly(p); else
+    board.style.transform = `scale(${1 + 0.08 * Math.sin(p * Math.PI)})`;
     const f = Math.min(fams.length - 1, Math.floor(p * fams.length));
     if (f === fi) return; fi = f;
     const t = fams[f][4], s = fams[f][5];
@@ -166,6 +183,16 @@ if (!reduced) {
   }
 
   // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
+  // Phones (Look A, owner 2026-12-17): the scene opens close on the table, filling the screen, and pulls back
+  // until the whole photo shows uncropped; then the words arrive.
+  if (innerWidth <= 860) {
+    const tb = $('#c-table'), im = $('#c-table .disc img'), tc = $('#c-table .tablecopy');
+    drive(tb, p => {
+      const fill = innerHeight / (innerWidth * .75), q = sm(seg(p, .05, .62));
+      im.style.transform = `scale(${fill + (1 - fill) * q})`;
+      const c = sm(seg(p, .6, .78)); tc.style.opacity = c; tc.style.transform = `translateY(${16 * (1 - c)}px)`;
+    });
+  }
 
   // Lazy images inside pinned scenes change layout once loaded.
   addEventListener('load', () => window.ScrollTrigger && ScrollTrigger.refresh());

@@ -1,0 +1,67 @@
+/* Look A (owner pick 2026-12-17): larger statements, "Now you can" at full size, light and shadow behind the tile,
+   set grid on warm ground, straight tile edge only at the two dark-to-light handovers, table on forest.
+   Loaded after refresh.css; overrides only. Hero untouched. */
+/* Look A staging preview (Kelly 2026-12-17): depth first, tile edge in moderation, straight lines only.
+   Loaded after refresh.css. Hero untouched. */
+
+/* 1. Statement type: one size per scene, "Now you can" same size, weight and colour as the line above. */
+.nyc,.cine h2 span.nyc,h2 span.nyc{display:block;margin-top:0;font-size:inherit!important;line-height:inherit;opacity:1}
+#c-set .fam h2{font-size:clamp(34px,4vw,60px)!important;line-height:1.02!important}
+#c-table .tablecopy h2{font-size:clamp(34px,3.6vw,60px)!important;line-height:1.02!important}
+@media(min-width:861px){#c-box .boxcopy{width:min(520px,34vw)!important}#c-box .beats{width:min(480px,32vw)!important}}
+#c-box .boxcopy h2{font-size:clamp(34px,3.8vw,60px)!important;line-height:1!important}
+#c-box .beats strong{font-size:clamp(24px,2.2vw,32px)!important;line-height:1.1!important}
+@media(min-width:861px){#c-set .board{width:min(80vw,104svh);margin-bottom:20svh}}
+#c-box .beats span,#c-turn .faces p,#c-turn .dcopy p,#c-set .fam p,#c-table .tablecopy p,#c-box .boxcopy p:not(.concept-note){font-size:clamp(17px,1.4vw,20px)!important}
+#c-turn .faces h3,#c-turn .dcopy h3{font-size:clamp(24px,2.2vw,32px)!important}
+
+/* 2. Pacing: one idea per 1 to 1.5 screens. */
+#c-turn{height:430svh}
+#c-box{height:520svh}
+
+/* 3. Depth: the tile sits in a pool of light and casts a shadow. */
+#c-turn .pin{background:radial-gradient(ellipse 42% 48% at 66% 48%,#1b2233 0%,#0c101a 70%)}
+#c-turn canvas{filter:drop-shadow(0 3vw 3vw #000a)}
+
+/* 4. The tile edge: three equal bands, ivory, navy, amber. Straight, full width, only where a dark scene hands over to a light one. */
+:root{--edge:linear-gradient(#f5eddf 0 33.33%,#1a2137 33.33% 66.66%,#c27a3a 66.66% 100%)}
+#system,#purchase{position:relative}
+#system::before,#purchase::before{content:'';position:absolute;left:0;right:0;top:0;height:clamp(12px,1.2vw,21px);background:var(--edge);z-index:5}
+
+/* 5. Rhythm: the set grid goes to warm ground, as the brand guide assigns. Ivory tiles on a warm table. */
+#system{background:#e9dac2!important}
+#c-set .pin{background:#e9dac2}
+#c-set .row{filter:drop-shadow(0 .3vw .4vw #1a213740)}
+#c-set .board.focus .row{opacity:.5}
+#c-set .board.focus .row.up{filter:drop-shadow(0 2vw 1.6vw #1a213759) drop-shadow(0 .5vw .5vw #1a213733)}
+#c-set .fam,#c-set .fam h2{color:#1a2137!important;text-shadow:none!important}
+#c-set .fam p{color:#1a2137!important;text-shadow:none!important}
+
+/* 6. The table is the peak: forest ground, a slow push in as it arrives. */
+#gathering{background:#163224!important}
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  #c-table .disc img{animation:otto-push linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+  @keyframes otto-push{from{transform:scale(1.12)}to{transform:scale(1)}}
+ }
+}
+#c-table .disc{overflow:hidden}
+/* Phones: the immersive pass (owner 2026-12-17: phone as special as desktop) */
+@media(max-width:860px){
+ #c-turn .pin{background:radial-gradient(ellipse 80% 42% at 50% 50%,#1d2538 0%,#0c101a 72%)}
+ #c-turn canvas{filter:drop-shadow(0 6vw 6vw #000b)}
+ #c-turn .faces,#c-turn .dcopy{bottom:calc(6svh + 100lvh - 100svh)}
+ #c-set{height:520svh}
+ #c-set .board{width:94vw;margin-bottom:0}
+ #c-set .pin{background:radial-gradient(ellipse 90% 40% at 50% 42%,#f3e7d3 0%,#e9dac2 70%)}
+ #c-set .fam{bottom:calc(5svh + 100lvh - 100svh);z-index:3}
+ #c-set .pin::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#e9dac200,#e9dac2f2 45%,#e9dac2);z-index:2;pointer-events:none}
+ #c-set .board.focus .row{opacity:.35}
+ #c-set .board.focus .row.up{opacity:1;transform:none;filter:drop-shadow(0 1.4vw 1.2vw #1a213766)}
+ #c-table{height:300svh!important}
+ #c-table .pin{position:sticky!important;top:0;height:100vh;height:100lvh!important;overflow:hidden!important;display:grid!important;place-items:center}
+ #c-table .disc{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;display:grid;place-items:center;overflow:hidden}
+ #c-table .disc img{width:100vw;height:75vw;object-fit:cover;animation:none!important;will-change:transform;transform-origin:50% 50%}
+ #c-table .tablecopy{position:absolute!important;top:auto!important;left:6%!important;right:6%!important;width:auto!important;bottom:calc(7svh + 100lvh - 100svh)!important;text-align:center!important;opacity:0}
+ #c-table .tablecopy h2{font-size:clamp(30px,8.4vw,44px)!important}
+}
