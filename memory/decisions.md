@@ -230,3 +230,7 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Depth leads: light pool behind the turning tile, deep shadow under it. Tile edge (ivory, navy, amber bands) is a straight horizontal line, never tilted, only at dark-to-light handovers: into the set grid and into Reserve.
 - Set grid on warm ground #E9DAC2, table on forest #163224. Turn 430svh, box 520svh on desktop.
 - Phones (owner: "as special as desktop, if not better"): tile 2.25x screen width; set grid camera dollies into each row and tracks along it, full grid at start and end (replaces 2026-12-10 "fit width, no push"); table opens full-screen close-up and pulls back to the whole uncropped photo, then the words.
+
+## 2026-12-23: the mat joins the page (owner: "great images to add")
+- New `#mat` scene between the table and Reserve: seated view of the Half Step mat, then a pull back to the whole dining room. `vignette-v5/mat.css`, CSS only, no script. Phones and reduced motion get the pictures and words in normal flow.
+- The mat and walnut racks are concepts and not in the Vignette box, so the scene says so. Keep that line until they are for sale.
