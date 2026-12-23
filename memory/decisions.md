@@ -223,3 +223,14 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Phones: the gathering photo sits high so its heading never overlaps it. Presale tiers are a swipe row with the next card peeking.
 - Buttons follow the design system: solid tiles, 8px corners, Jost 700 caps, no strokes; founding tier is the bronze dealer tile, other tiers navy, unavailable ones warm ground with walnut text. Tier cards 16px corners with a soft shadow, fields 8px. Questions have 56px rows and a plus that turns to a cross.
 - Not done yet: Purchase and Questions are still light document sections on phones; a full-bleed opening image for Purchase would make it immersive but needs an owner pick of render.
+
+## 2026-12-17: Look A (owner pick, built on claude/project-thread-6beqpb, PR into the preview branch)
+- Overrides live in `vignette-v5/look-a.css` (loaded after refresh.css) plus phone moves in `cinema.js`. Hero untouched, no copy changed.
+- "Now you can" lines at full size and colour, one weight one colour per heading. Statements up to 60px inside scenes.
+- Depth leads: light pool behind the turning tile, deep shadow under it. Tile edge (ivory, navy, amber bands) is a straight horizontal line, never tilted, only at dark-to-light handovers: into the set grid and into Reserve.
+- Set grid on warm ground #E9DAC2, table on forest #163224. Turn 430svh, box 520svh on desktop.
+- Phones (owner: "as special as desktop, if not better"): tile 2.25x screen width; set grid camera dollies into each row and tracks along it, full grid at start and end (replaces 2026-12-10 "fit width, no push"); table opens full-screen close-up and pulls back to the whole uncropped photo, then the words.
+
+## 2026-12-23: the mat joins the page (owner: "great images to add")
+- New `#mat` scene between the table and Reserve: seated view of the Half Step mat, then a pull back to the whole dining room. `vignette-v5/mat.css`, CSS only, no script. Phones and reduced motion get the pictures and words in normal flow.
+- The mat and walnut racks are concepts and not in the Vignette box, so the scene says so. Keep that line until they are for sale.

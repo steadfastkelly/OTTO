@@ -1,0 +1,25 @@
+/* The mat (owner 2026-12-23): two photo-look pictures of Half Step. Loaded after look-a.css.
+   At rest the pictures and words simply follow each other. Wide screens pin the seated view, then pull back to the whole room.
+   CSS scroll timeline only, no script. */
+#mat{background:#0c101a!important;color:#f5eddf}
+#c-mat .pin{position:relative;height:auto;overflow:visible;display:block}
+#c-mat img{display:block;width:100%;height:auto}
+#c-mat .matcopy{padding:40px 6% 48px;max-width:680px}
+#c-mat .matcopy h2{margin:0;font-size:clamp(34px,3.8vw,60px)!important;line-height:1.02!important;text-wrap:balance}
+#c-mat .matcopy p{margin:20px 0 0;max-width:46ch;font-size:clamp(17px,1.4vw,20px)!important;line-height:1.5}
+#c-mat .matcopy .concept-note{font-size:14px!important;margin-top:16px}
+@supports (animation-timeline:view()){
+ @media (min-width:861px) and (prefers-reduced-motion:no-preference){
+  #c-mat{height:260lvh;view-timeline:--mat block}
+  #c-mat .pin{position:sticky;height:100vh;height:100lvh;overflow:hidden}
+  #c-mat .seat,#c-mat .room{position:absolute;inset:0}
+  #c-mat img{height:100%;object-fit:cover}
+  #c-mat .seat img{object-position:50% 62%;transform-origin:32% 55%;animation:mat-back linear both;animation-timeline:--mat;animation-range:entry 0% contain 55%}
+  #c-mat .room{animation:mat-room linear both;animation-timeline:--mat;animation-range:contain 48% contain 66%}
+  #c-mat .room img{object-position:50% 100%;animation:mat-back linear both;animation-timeline:--mat;animation-range:contain 48% contain 100%}
+  #c-mat .pin::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0c101af0 0%,#0c101aa6 34%,#0c101a00 66%),radial-gradient(ellipse 55% 62% at 12% 88%,#0c101acc 0%,#0c101a80 55%,#0c101a00 100%);pointer-events:none}
+  #c-mat .matcopy{position:absolute;z-index:2;left:0;bottom:calc(5svh + 100lvh - 100svh);padding:0 0 0 6%;max-width:min(760px,60vw)}
+  @keyframes mat-back{from{transform:scale(1.16)}to{transform:scale(1)}}
+  @keyframes mat-room{from{opacity:0}to{opacity:1}}
+ }
+}
