@@ -9,7 +9,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from svgelements import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shapes import link, lin, outline, artwork, place, cutter, cut
+from shapes import link, lin, outline, artwork, place, cutter, cut, slab
 kind, out, WD, SPP = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 sel = sys.argv[5] if len(sys.argv) > 5 else 'all'
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
@@ -22,23 +22,6 @@ if sel == 'all': want = list(range(FRAMES))
 elif '-' in sel: a, b = sel.split('-'); want = list(range(int(a), int(b) + 1))
 else: want = [int(v) for v in sel.split(',')]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.unit_settings.scale_length = .001
-
-def slab(name, w, h, r, z0, z1, b0=0, b1=0, mat=None, seg=14):
-    q = [i / seg * math.pi / 2 for i in range(seg + 1)]
-    prof = [(b0 - b0 * math.sin(a), z0 + b0 - b0 * math.cos(a)) for a in q] if b0 else [(0, z0)]
-    prof += [(b1 - b1 * math.cos(a), z1 - b1 + b1 * math.sin(a)) for a in q] if b1 else [(0, z1)]
-    v, f, cs = [], [], 18; n = 4 * (cs + 1)
-    for d, z in prof:
-        rr = max(r - d, .02); a, b = w / 2 - d - rr, h / 2 - d - rr
-        for k, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
-            for i in range(cs + 1): t = (k + i / cs) * math.pi / 2; v.append((sx * a + rr * math.cos(t), sy * b + rr * math.sin(t), z))
-    for k in range(len(prof) - 1):
-        for i in range(n): j = (i + 1) % n; f.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
-    f.append(tuple(range(n))[::-1]); f.append(tuple((len(prof) - 1) * n + i for i in range(n)))
-    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); me.validate(); o = link(bpy.data.objects.new(name, me))
-    for p in me.polygons: p.use_smooth = len(p.vertices) < 5
-    if mat: me.materials.append(mat)
-    return o
 
 # ---- materials
 def material(name, col, rough, metal=0, coat=0, edge=.08, smudge=.05, brush=0, scale=.3, wave=.12, cutz=None, **kw):
@@ -64,7 +47,7 @@ def material(name, col, rough, metal=0, coat=0, edge=.08, smudge=.05, brush=0, s
         if nrm: K(nrm, b.inputs['Normal'])
         return b.outputs[0]
     r = N('ShaderNodeMapRange'); r.inputs['From Min'].default_value = .3; r.inputs['From Max'].default_value = .7; r.inputs['To Min'].default_value = max(.02, rough - smudge); r.inputs['To Max'].default_value = rough + smudge
-    K(noise((scale,) * 3, 6), r.inputs[0]); rs = r.outputs[0]
+    K(noise((scale * 3, .02, scale * 3) if brush else (scale,) * 3, 6), r.inputs[0]); rs = r.outputs[0]   # on brushed metal the wear follows the grain
     bv = N('ShaderNodeBevel'); bv.samples = 6; bv.inputs['Radius'].default_value = edge; nrm = bv.outputs[0]
     if brush:
         hx = noise((38, .35, 38), 3); rs = math_('MULTIPLY_ADD', hx, .16, math_('SUBTRACT', rs, .08)); nrm = bump(hx, brush, .006, nrm)
@@ -83,18 +66,18 @@ def bronze(name='bronze', col=BRONZE, rough=.27, brush=.5, metal=1, **k): return
 def amber():
     # Clear acrylic built from its parts. The flat face mirrors the panel that lights the bronze under it, which laid a grey veil over the
     # window (owner: no hazy box), so its outside reflection is held to VEIL of the real one, as a photographer does with a polariser. Rounded edges keep more.
-    m = material('amber', '#ffffff', .03, edge=.16, smudge=.012, cutz=(-T / 2, 1, E('CUTR', .3), tuple(v * E('TINT', 1) for v in (.5, .24, .1)))); nt = m.node_tree; N, K = nt.nodes.new, nt.links.new
+    m = material('amber', '#ffffff', .03, edge=.16, smudge=.012, cutz=(-T / 2, 1, E('CUTR', .3), tuple(v * E('TINT', .62) for v in (.5, .24, .1)))); nt = m.node_tree; N, K = nt.nodes.new, nt.links.new
     p = nt.nodes['Principled BSDF']; col, rough, nrm = (p.inputs[k].links[0].from_socket for k in ('Base Color', 'Roughness', 'Normal')); out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
     rf = N('ShaderNodeBsdfRefraction'); gl = N('ShaderNodeBsdfAnisotropic'); fr = N('ShaderNodeFresnel'); mix = N('ShaderNodeMixShader'); rf.inputs['IOR'].default_value = fr.inputs['IOR'].default_value = 1.49
     K(col, rf.inputs['Color']); [K(rough, n.inputs['Roughness']) for n in (rf, gl)]; [K(nrm, n.inputs['Normal']) for n in (rf, gl, fr)]
     tc = N('ShaderNodeTexCoord'); s = N('ShaderNodeSeparateXYZ'); K(tc.outputs['Normal'], s.inputs[0]); ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; K(s.outputs[2], ab.inputs[0])
-    mr = N('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs['From Min'].default_value = .8; mr.inputs['From Max'].default_value = 1; mr.inputs['To Min'].default_value = E('SIDE', .22); mr.inputs['To Max'].default_value = E('VEIL', .05); K(ab.outputs[0], mr.inputs[0])
+    mr = N('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs['From Min'].default_value = .8; mr.inputs['From Max'].default_value = 1; mr.inputs['To Min'].default_value = E('SIDE', .1); mr.inputs['To Max'].default_value = E('VEIL', .05); K(ab.outputs[0], mr.inputs[0])
     ge = N('ShaderNodeNewGeometry'); mx = N('ShaderNodeMath'); mx.operation = 'MAXIMUM'; K(mr.outputs[0], mx.inputs[0]); K(ge.outputs['Backfacing'], mx.inputs[1]); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; K(fr.outputs[0], mu.inputs[0]); K(mx.outputs[0], mu.inputs[1])
     K(mu.outputs[0], mix.inputs[0]); K(rf.outputs[0], mix.inputs[1]); K(gl.outputs[0], mix.inputs[2]); K(mix.outputs[0], out.inputs['Surface']); nt.nodes.remove(p)
-    v = N('ShaderNodeVolumeAbsorption'); v.inputs['Color'].default_value = (.985, .72, .2, 1); v.inputs['Density'].default_value = E('DENS', .1); K(v.outputs[0], out.inputs['Volume']); return m
-PAINT = {'#171839': '#12132c'}; MATS = {}
+    v = N('ShaderNodeVolumeAbsorption'); v.inputs['Color'].default_value = (.985, .72, .2, 1); v.inputs['Density'].default_value = E('DENS', .07 if kind == 'set' else .085); K(v.outputs[0], out.inputs['Volume']); return m
+PAINT = {'#171839': '#171a42'}; MATS = {}
 def paint(c):
-    if c not in MATS: MATS[c] = material('paint' + c, PAINT.get(c, c), .24, edge=.06, smudge=.06, Specular_IOR_Level=.4)
+    if c not in MATS: MATS[c] = material('paint' + c, PAINT.get(c, c), .24, edge=.1, smudge=.06, Specular_IOR_Level=.28)
     return MATS[c]
 def shared(k, f):
     if k not in MATS: MATS[k] = f()
@@ -103,7 +86,7 @@ MARK = artwork(ROOT + '/tools/render-three/mark-brand.svg', whole=True)
 def mark(): return [p for ps in place(MARK, width=14.224, mirror=True).values() for p in ps]
 def tile(name):
     e = link(bpy.data.objects.new('tile-' + name, None)); parts = []
-    iv = slab('ivory', W, H, R, L / 2, T / 2, 0, B, shared('ivory', lambda: material('ivory', '#f6e9d2', .2, coat=.25, edge=.14, smudge=.06, Subsurface_Weight=.12, Subsurface_Scale=1.2, Subsurface_Radius=(1, .75, .5)))); parts.append(iv)
+    iv = slab('ivory', W, H, R, L / 2, T / 2, 0, B, shared('ivory', lambda: material('ivory', '#fcf0da', .2, coat=.25, edge=.14, smudge=.06, Subsurface_Weight=.12, Subsurface_Scale=1.2, Subsurface_Radius=(1, .75, .5)))); parts.append(iv)
     f = f'{ROOT}/handoff/assets/tiles/{name}.svg'
     if os.path.exists(f): cut(iv, [cutter(ps, T / 2, FRONT, paint(c)) for c, ps in place(artwork(f), height=24.119).items()])
     parts.append(slab('navy', W, H, R, -L / 2 + .15, L / 2, 0, 0, shared('navy', lambda: material('navy', '#1b1d47', .34, Specular_IOR_Level=.14))))
@@ -112,14 +95,14 @@ def tile(name):
     for p in parts: p.parent = e
     return e
 def dealer():
-    e = link(bpy.data.objects.new('dealer', None)); D = 4.4; g = bronze('groove', col='#8a5528', rough=.42, brush=0, edge=.16)   # a milled floor: duller than the brushed face, same metal
+    e = link(bpy.data.objects.new('dealer', None)); D = 4.4; g = bronze('groove', col='#74451f', rough=.42, brush=0, edge=.16)   # a milled floor: duller than the brushed face, same metal
     o = slab('d', W, H, R, -D / 2, D / 2, .3, .3, bronze(edge=.16))
     from fontTools.ttLib import TTFont; from fontTools.pens.svgPathPen import SVGPathPen
     f = TTFont(ROOT + '/vignette-v5/fonts/jost-latin-500-normal.woff2'); gs = f.getGlyphSet(); cm = f.getBestCmap(); u = f['head'].unitsPerEm; x, d = 0, Polygon()
     for ch in 'DEALER':
         pen = SVGPathPen(gs); gs[cm[ord(ch)]].draw(pen); pa = Path(pen.getCommands()); g1 = affinity.affine_transform(outline(pa, 12), [1, 0, 0, -1, x, 0]); d = unary_union([d, g1]); x += gs[cm[ord(ch)]].width + .133 * u
     word = [p for ps in place({'k': d}, width=12.9).values() for p in ps]
-    cut(o, [cutter(mark(), -D / 2, DEALER, g), cutter(word, D / 2, DEALER, bronze('letters', col='#8a5528', rough=.42, brush=0, edge=.05))]); o.parent = e; return e
+    cut(o, [cutter(mark(), -D / 2, DEALER, g), cutter(word, D / 2, DEALER, bronze('letters', col='#5a3616', rough=.42, brush=0, edge=.05))]); o.parent = e; return e
 
 # ---- studio: big soft panels that only reflections and light see, dark between them so shapes keep an edge
 def card(loc, w, h, power, col=(1, .95, .88), soft=.5, target=(0, 0, 0)):
@@ -149,6 +132,8 @@ if kind == 'set':
         rows.append((y, g))
     cd.type = 'ORTHO'; cd.ortho_scale = 2 * half; cd.sensor_fit = 'HORIZONTAL'
     card((-420, 310, 350), 440, 370, E('SET', 48), col=(1, .94, .84)); card((-120, 420, 330), 420, 200, 3., col=(1, .95, .88)); card((260, 40, 90), 90, 220, 2.5); world((.16, .15, .14), 1)
+    glow = card((0, 0, 330), 330, 330, E('GLOW', 4), col=(1, .9, .76)); only = bpy.data.collections.new('amber only'); glow.light_linking.receiver_collection = only   # lights the bronze under the amber back; the ivory beside it never sees it
+    [only.objects.link(o) for _, g in rows for o in g if o.name.startswith(('amber', 'plate')) and o.matrix_world.to_3x3().col[2].z < 0]
     def pose(i):
         for k, (y, g) in enumerate(rows):
             for o in g: o.hide_render = k != i
@@ -162,13 +147,15 @@ else:
     card((-60, 112, 78), 110, 120, E('MAIN', 5.5)); card((-88, -50, 88), 110, 100, E('LOW', 5), col=(1, .86, .7)); card((-20, 100, 82), 130, 80, E('KEY', 21), col=(1, .91, .79))
     card((0, -24, 125), 130, 90, E('MID', 1.6))   # what a face mirrors mid-turn, so it never goes dead
     card((112, 10, 30), 50, 150, 9); card((0, -112, 50), 150, 50, 4); card((0, 60, -112), 160, 60, 5); world((.16, .145, .13), 1)
+    if kind == 'dealer':   # edge-on, the wide face mirrors the dark side of the room and went dead: one tall panel stands where it looks
+        q = (rot(math.pi * (1 - 60 / 119), 4, 'Y') @ spin).to_3x3() @ Vector((0, 0, 1)); q = q if q.z > 0 else -q; q = 2 * q.z * q - Vector((0, 0, 1)); card(q * 130, 70, 150, E('SIDEP', 2.3), col=(1, .9, .78))
     def pose(i):
         t = i / (FRAMES - 1); s = -math.pi * t if kind == 'turn' else math.pi * (1 - t)
         piece.matrix_world = rot(s, 4, 'Y') @ spin @ S
 r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = E('NOISE', .02); c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
 c.max_bounces = 14; c.transmission_bounces = 12; c.caustics_reflective = False; c.caustics_refractive = True; c.sample_clamp_indirect = 8; r.use_persistent_data = True
 r.film_transparent = True; r.resolution_x = WD; r.resolution_y = round(WD * aspect); r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 15
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = E('EV', 0)
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = E('EV', .2 if kind == 'set' else .06)
 os.makedirs(out, exist_ok=True)
 for i in want:
     f = os.path.join(out, f'f{i:03d}.png')

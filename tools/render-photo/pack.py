@@ -5,7 +5,7 @@
 # A missing frame takes the nearest earlier one, so a rough pass can go into the page before every frame exists.
 import sys, os, glob, subprocess
 from concurrent.futures import ProcessPoolExecutor
-from PIL import Image
+from PIL import Image, ImageChops
 BG = (21, 25, 37)   # #151925, the page behind the film
 def near(src, i):
     while i > 0 and not os.path.exists(f'{src}/f{i:03d}.png'): i -= 1
@@ -16,8 +16,11 @@ def clean(im, floor):   # drop the almost invisible fringe: it costs bytes and s
 def seq(a):
     src, dst, i = a; im = clean(Image.open(near(src, i)).convert('RGBA'), 6)
     for w in (2160, 1440): fit(im, w).save(f'{dst}/{w}/f{i:03d}.webp', 'WEBP', quality=84, alpha_quality=80, method=4)
+def blue(im):   # the floor's shadow lands on navy, so it falls to a deeper navy and never to black
+    r, g, b, a = im.split(); dark = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v < 3 else 0)
+    tint = Image.new('RGB', im.size, (7, 9, 17)); out = Image.merge('RGB', (r, g, b)); out.paste(tint, (0, 0), dark); return Image.merge('RGBA', (*out.split(), a))
 def film(a):
-    src, dst, i, w = a; im = fit(clean(Image.open(near(src, i)).convert('RGBA'), 4), w); im.save(f'{dst}/f{i:03d}.webp', 'WEBP', quality=78, method=4, alpha_quality=60)
+    src, dst, i, w = a; im = fit(blue(clean(Image.open(near(src, i)).convert('RGBA'), 4)), w); im.save(f'{dst}/f{i:03d}.webp', 'WEBP', quality=78, method=4, alpha_quality=60)
     b = Image.new('RGB', im.size, BG); b.paste(im, (0, 0), im); return b.tobytes()
 if __name__ == '__main__':
     kind, src, dst = sys.argv[1:4]

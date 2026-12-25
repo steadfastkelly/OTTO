@@ -1,5 +1,5 @@
 # Artwork outlines and real cuts, shared by photo.py (tiles, dealer) and film_look.py (box lid). Nothing here draws new art: it reads the approved SVGs.
-import bpy, bmesh
+import bpy, bmesh, math
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from svgelements import SVG, Shape, Path, Color
@@ -42,7 +42,7 @@ def rings(g):
 def place(layers, height=None, width=None, mirror=False):
     x0, y0, x1, y1 = unary_union(list(layers.values())).bounds; k = height / (y1 - y0) if height else width / (x1 - x0)
     f = lambda p: ((-1 if mirror else 1) * (p[0] - (x0 + x1) / 2) * k, -(p[1] - (y0 + y1) / 2) * k)
-    return {c: [[[f(p) for p in ring] for ring in poly] for poly in rings(g.simplify(.004 / k))] for c, g in layers.items()}
+    return {c: [[[f(p) for p in ring] for ring in poly] for poly in rings(g.simplify(.004 / k).buffer(-.003 / k, join_style=2))] for c, g in layers.items()}
 def cutter(polys, z, depth, mat=None):
     cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = depth
     for poly in polys:
@@ -55,9 +55,25 @@ def cutter(polys, z, depth, mat=None):
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     o = link(bpy.data.objects.new('cut', me)); o.location.z = z; o.hide_render = True
     me.materials.clear(); me.materials.append(mat) if mat else None; return o
-def cut(o, cs):
+def cut(o, cs, solver='EXACT'):
     for c in cs:
-        m = o.modifiers.new('b', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'; m.solver = 'EXACT'; m.material_mode = 'TRANSFER'
+        m = o.modifiers.new('b', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'; m.solver = solver;  m.material_mode = 'TRANSFER'
     bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     o.modifiers.clear(); o.data = me
     for c in cs: bpy.data.objects.remove(c)
+def slab(name, w, h, r, z0, z1, b0=0, b1=0, mat=None, seg=14):
+    q = [i / seg * math.pi / 2 for i in range(seg + 1)]
+    prof = [(b0 - b0 * math.sin(a), z0 + b0 - b0 * math.cos(a)) for a in q] if b0 else [(0, z0)]
+    prof += [(b1 - b1 * math.cos(a), z1 - b1 + b1 * math.sin(a)) for a in q] if b1 else [(0, z1)]
+    v, f, cs = [], [], 18; n = 4 * (cs + 1)
+    for d, z in prof:
+        rr = max(r - d, .02); a, b = w / 2 - d - rr, h / 2 - d - rr
+        for k, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
+            for i in range(cs + 1): t = (k + i / cs) * math.pi / 2; v.append((sx * a + rr * math.cos(t), sy * b + rr * math.sin(t), z))
+    for k in range(len(prof) - 1):
+        for i in range(n): j = (i + 1) % n; f.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
+    f.append(tuple(range(n))[::-1]); f.append(tuple((len(prof) - 1) * n + i for i in range(n)))
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); me.validate(); o = link(bpy.data.objects.new(name, me))
+    for p in me.polygons: p.use_smooth = len(p.vertices) < 5
+    if mat: me.materials.append(mat)
+    return o

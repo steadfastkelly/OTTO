@@ -289,6 +289,7 @@ if os.environ.get('FILM_LOOK'):   # photographic materials and light (tools/rend
 os.makedirs(outdir, exist_ok=True)
 for i in range(frames):
     if only is not None and i not in only: continue
+    if os.environ.get('SKIP') and os.path.exists(os.path.join(outdir, f'f{i:03d}.png')): continue   # pick up a render that was cut off
     t = i / (frames - 1); cache = {}
     lid.matrix_local = lid_at(t)
     for n in NAMES:
