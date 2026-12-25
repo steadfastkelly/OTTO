@@ -144,11 +144,12 @@ else:
     S = Matrix.Scale(.93 * (.92 if kind == 'dealer' else .895), 4)   # the framing of the frames now on the page
     # One fixed studio for the whole turn (lights that moved made the tile pulse). The tall panel on the left is what each face mirrors
     # when it settles toward the camera; it fades across its height, so the face carries a gradient and not an even glare.
-    card((-60, 112, 78), 110, 120, E('MAIN', 5.5)); card((-88, -50, 88), 110, 100, E('LOW', 5), col=(1, .86, .7)); card((-20, 100, 82), 130, 80, E('KEY', 21), col=(1, .91, .79))
+    card((-60, 112, 78), 110, 120, E('MAIN', 5.5)); card((-88, -50, 88), 110, 100, E('LOW', 5), col=(1, .86, .7)); card((-20, 100, 82), 130, 80, E('KEY', 12 if kind == 'dealer' else 21), col=(1, .91, .79))
     card((0, -24, 125), 130, 90, E('MID', 1.6))   # what a face mirrors mid-turn, so it never goes dead
     card((112, 10, 30), 50, 150, 9); card((0, -112, 50), 150, 50, 4); card((0, 60, -112), 160, 60, 5); world((.16, .145, .13), 1)
-    if kind == 'dealer':   # edge-on, the wide face mirrors the dark side of the room and went dead: one tall panel stands where it looks
-        q = (rot(math.pi * (1 - 60 / 119), 4, 'Y') @ spin).to_3x3() @ Vector((0, 0, 1)); q = q if q.z > 0 else -q; q = 2 * q.z * q - Vector((0, 0, 1)); card(q * 130, 70, 150, E('SIDEP', 2.3), col=(1, .9, .78))
+    if kind == 'dealer':   # a flat metal face shows only what it mirrors: soft panels stand where it looks at the points of the turn where the room was dark
+        for fr, w, h, p in ((9, 80, 150, E('DIM', 1.5)), (20, 110, 150, E('DIM', 1.5)), (60, 70, 150, E('SIDEP', 2.3)), (93, 90, 150, E('DIM', 1.5))):
+            q = (rot(math.pi * (1 - fr / 119), 4, 'Y') @ spin).to_3x3() @ Vector((0, 0, 1)); q = q if q.z > 0 else -q; q = 2 * q.z * q - Vector((0, 0, 1)); card(q * 135, w, h, p, col=(1, .9, .78))
     def pose(i):
         t = i / (FRAMES - 1); s = -math.pi * t if kind == 'turn' else math.pi * (1 - t)
         piece.matrix_world = rot(s, 4, 'Y') @ spin @ S
