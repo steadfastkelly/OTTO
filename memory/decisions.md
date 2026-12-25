@@ -234,3 +234,8 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 ## 2026-12-23: the mat joins the page (owner: "great images to add")
 - New `#mat` scene between the table and Reserve: seated view of the Half Step mat, then a pull back to the whole dining room. `vignette-v5/mat.css`, CSS only, no script. Phones and reduced motion get the pictures and words in normal flow.
 - The mat and walnut racks are concepts and not in the Vignette box, so the scene says so. Keep that line until they are for sale.
+
+## 2026-12-25: photographic renders with deeper cuts (owner: "a bit deeper so they show from far away")
+- Every render below the hero in `vignette-v5/renders/` (tile turn, dealer turn, four set rows, box film wide and tall) is a new Cycles render. Pipeline: `tools/render-photo/`, with `FILM_LOOK=1` for `tools/render-gathering/film.py`. This replaces the three.js turn, dealer and set renders. The live hero is unchanged, so its tile no longer matches.
+- Render-only cut depths, not a factory spec: face 0.7 mm, amber back 1.2, dealer 0.75, lid 1.6, card sleeve 1.1. The RFQ says 0.43, 0.55 and 0.5 for the box. Open: change the RFQ or make the renders shallower.
+- Still on the old tile, box and tray sizes, not Rev C.
