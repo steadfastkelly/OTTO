@@ -182,18 +182,6 @@ if (!reduced) {
     addEventListener('resize', () => { key = ''; draw(); });
   }
 
-  // 7. The table is a plain full-width image at its own shape (owner, 2026-12-10): no pin, no push-in, nothing cropped.
-  // Phones (Look A, owner 2026-12-17): the scene opens close on the table, filling the screen, and pulls back
-  // until the whole photo shows uncropped; then the words arrive.
-  if (innerWidth <= 860) {
-    const tb = $('#c-table'), im = $('#c-table .disc img'), tc = $('#c-table .tablecopy');
-    drive(tb, p => {
-      const fill = innerHeight / (innerWidth * .75), q = sm(seg(p, .05, .62));
-      im.style.transform = `scale(${fill + (1 - fill) * q})`;
-      const c = sm(seg(p, .6, .78)); tc.style.opacity = c; tc.style.transform = `translateY(${16 * (1 - c)}px)`;
-    });
-  }
-
   // Lazy images inside pinned scenes change layout once loaded.
   addEventListener('load', () => window.ScrollTrigger && ScrollTrigger.refresh());
 }
