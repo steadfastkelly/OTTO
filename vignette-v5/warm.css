@@ -9,8 +9,8 @@ body:not(.past-hero) main::after{opacity:0}   /* the hero stays untouched */
 /* 2. Warm light: a low amber glow from the upper left and a soft vignette on the dark stages; renders graded a touch warmer */
 .cine .pin::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
  background:radial-gradient(120% 90% at 18% 8%,#c8823a0d,transparent 55%),radial-gradient(140% 120% at 50% 50%,transparent 65%,#05060a66 100%)}
-.cine canvas,.cine .still,.cine .board,#gathering img{filter:sepia(.04) contrast(1.02)}
+.cine canvas,.cine .still,.cine .board{filter:sepia(.04) contrast(1.02)}
 /* 3. Type: the brand's Jost and Besley stay; headings one step sturdier, labels in small tracked caps */
-#end h2,#end h3,#system h2,#presentation h2,#gathering h2,#purchase h2,#questions h2,#c-turn .say,#c-turn h3,#c-box .beats strong,#c-set .fam h2,#c-turn .dcopy h3{font-weight:400!important}
+#end h2,#end h3,#system h2,#presentation h2,#purchase h2,#questions h2,#c-turn .say,#c-turn h3,#c-box .beats strong,#c-set .fam h2,#c-turn .dcopy h3{font-weight:400!important}
 .kicker,#c-box .concept-note{font:500 11px/1.4 Jost,Arial,sans-serif!important;letter-spacing:.2em!important;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){main::after{animation:none}}

@@ -239,3 +239,6 @@ Round log moved to `memory/archive/decisions-loop-rounds.md`. Superseded by the 
 - Every render below the hero in `vignette-v5/renders/` (tile turn, dealer turn, four set rows, box film wide and tall) is a new Cycles render. Pipeline: `tools/render-photo/`, with `FILM_LOOK=1` for `tools/render-gathering/film.py`. This replaces the three.js turn, dealer and set renders. The live hero is unchanged, so its tile no longer matches.
 - Render-only cut depths, not a factory spec: face 0.7 mm, amber back 1.2, dealer 0.75, lid 1.6, card sleeve 1.1. The RFQ says 0.43, 0.55 and 0.5 for the box. Open: change the RFQ or make the renders shallower.
 - Still on the old tile, box and tray sizes, not Rev C.
+
+## 2026-12-28: the table section is gone (owner: "Get rid of the 'At the table. Now you can make Tuesday a tradition.' section")
+- Removed `#gathering` from `vignette-v5` with its CSS and phone script. The box film now runs straight into the mat. The `renders/gathering-room-*.webp` files stay in the repo, unused.
